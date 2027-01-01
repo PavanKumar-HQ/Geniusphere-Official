@@ -165,3 +165,25 @@ test('authSession validates Google user payload cleanly', async () => {
   assert.equal(normalizeGoogleUser({ email: '' }), null);
 });
 
+test('financeSim computes compound growth series and 50/30/20 budget splits accurately', async () => {
+  const { calculateCompoundGrowth, calculateBudgetSplit } = await import('../utils/financeSim.ts');
+  const series = calculateCompoundGrowth(100, 12, 2);
+  assert.equal(series.length, 3);
+  assert.equal(series[0].contributed, 0);
+  assert.equal(series[2].contributed, 2400);
+  assert.ok(series[2].totalValue > 2400);
+
+  const split = calculateBudgetSplit(1000, 50, 30, 20);
+  assert.equal(split.needsAmount, 500);
+  assert.equal(split.wantsAmount, 300);
+  assert.equal(split.savingsAmount, 200);
+  assert.equal(split.isBalanced, true);
+});
+
+test('pwaInstall detects iOS vs Chromium vs installed standalone mode', async () => {
+  const { detectInstallPlatform } = await import('../utils/pwaInstall.ts');
+  assert.equal(detectInstallPlatform('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)', false), 'ios');
+  assert.equal(detectInstallPlatform('Mozilla/5.0 (Linux; Android 14) Chrome/120.0.0.0', false), 'chromium');
+  assert.equal(detectInstallPlatform('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)', true), 'installed');
+});
+

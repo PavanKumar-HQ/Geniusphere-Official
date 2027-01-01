@@ -6,6 +6,7 @@ import { CourseCard } from './components/CourseCard';
 import { CourseLeaderboard } from './components/CourseLeaderboard';
 import { MyLearningProgress } from './components/MyLearningProgress';
 import { GoogleAuthBadge } from './components/GoogleAuthBadge';
+import { BeforeInstallPromptEvent, detectInstallPlatform } from './utils/pwaInstall';
 import { ServicesGrid } from './components/ServicesGrid';
 import { LoadingScreen } from './components/LoadingScreen';
 import { LoginFlow } from './components/LoginFlow';
@@ -71,6 +72,7 @@ function App() {
     const appParam = new URLSearchParams(window.location.search).get('app') === '1';
     return standalone || appParam;
   });
+  const [deferredInstallPrompt, setDeferredInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [authorizedDashboardMode, setAuthorizedDashboardMode] = useState<'workspace' | 'teacher'>(() => {
     const savedDashMode = localStorage.getItem('geniusphere_dashboard_mode');
     return (savedDashMode as 'workspace' | 'teacher') || 'workspace';
@@ -279,19 +281,46 @@ function App() {
     return () => window.removeEventListener('hashchange', syncModeFromUrl);
   }, []);
 
+  useEffect(() => {
+    const onBeforeInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setDeferredInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+  }, []);
+
   const handleExitDashboard = () => {
     setViewMode('explorer');
     setCurrentView('home');
     window.history.pushState({ view: 'home' }, '', '/#home');
   };
 
-  const handleOpenAppVersion = () => {
+  const handleOpenAppVersion = async () => {
+    if (deferredInstallPrompt) {
+      await deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      setDeferredInstallPrompt(null);
+      if (choice.outcome === 'accepted') {
+        setToastMessage('Geniusphere App installed! Launching Lite App Mode...');
+      }
+    } else {
+      const standalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        Boolean((window.navigator as any).standalone);
+      const platform = detectInstallPlatform(navigator.userAgent, standalone);
+      if (platform === 'ios') {
+        setToastMessage('To install on iPhone/iPad: tap Share -> Add to Home Screen.');
+      } else {
+        setToastMessage('Switched to Lite App Mode (courses, labs & resources only). Use browser Install App in address bar if not prompted.');
+      }
+    }
+
     setIsAppMode(true);
     setCurrentView('home');
     const url = new URL(window.location.href);
     url.searchParams.set('app', '1');
     window.history.pushState({ view: 'home' }, '', url.toString());
-    setToastMessage('Switched to Lite App Mode (courses, labs & resources only).');
   };
 
   const filteredCourses = selectedSector === 'All'

@@ -222,7 +222,7 @@ export const UniversalLab: React.FC<UniversalLabProps> = ({ simulationId, onClos
 
             {/* Visual Stage + Step Controls */}
             <div className="bg-white/90 backdrop-blur-xl border border-slate-200/80 rounded-3xl p-4 md:p-6 shadow-sm space-y-4">
-              <div className="relative w-full min-h-[260px] sm:aspect-video bg-slate-950 rounded-2xl border border-slate-200 overflow-hidden shadow-md">
+              <div className="relative w-full min-h-[280px] sm:min-h-[340px] bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
                 <LabAnimationPlayer module={currentModule} currentStep={currentStep} isPlaying={isPlaying} />
               </div>
 

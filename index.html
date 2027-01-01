@@ -119,8 +119,18 @@
       mask-image: radial-gradient(circle at center, black 45%, transparent 90%);
     }
 
-    /* Mobile App Optimizations */
+    /* Mobile App Optimizations — reduce heavy blur & hover lift on mobile GPUs */
     @media (max-width: 768px) {
+      .liquid-glass {
+        backdrop-filter: blur(10px) saturate(150%);
+        -webkit-backdrop-filter: blur(10px) saturate(150%);
+      }
+
+      .glass-card {
+        backdrop-filter: blur(8px) saturate(140%);
+        -webkit-backdrop-filter: blur(8px) saturate(140%);
+      }
+
       .lab-container {
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
@@ -130,11 +140,16 @@
         min-width: 100%;
       }
     }
+
+    @media (hover: none) {
+      .glass-card:hover {
+        transform: none;
+      }
+    }
   </style>
   <meta name="theme-color" content="#2563EB">
   <link rel="icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/logo-192.png">
-  <link rel="manifest" href="/manifest.json">
 </head>
 
 <body>
