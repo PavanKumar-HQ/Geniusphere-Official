@@ -9,14 +9,12 @@ import {
     Award, Download, User, Smartphone, Globe, Lightbulb, Lock, Thermometer, Calendar, Clock,
     Terminal, RefreshCw, Layers, MousePointer2, X
 } from 'lucide-react';
-import { UniversalLab } from './lab/UniversalLab';
+import { GeniusLabStudio } from './lab/GeniusLabStudio';
 import { LAB_CONFIGS } from './lab/LabData';
 import { TEACHING_LAB_CONFIGS } from './lab/TeachingLabData';
 import { STUDENT_LAB_CONFIGS } from './lab/StudentLabData';
 
-const SPECIAL_LABS: Record<string, { bg: string; hideExit?: boolean; Component: React.LazyExoticComponent<React.ComponentType<{ onClose?: () => void }>> }> = {
-    sim_ai_neural: { bg: 'bg-sky-50', hideExit: true, Component: lazy(() => import('../labs/geniusphere-ai-lab/App')) },
-};
+const SPECIAL_LABS: Record<string, { bg: string; hideExit?: boolean; Component: React.LazyExoticComponent<React.ComponentType<{ onClose?: () => void }>> }> = {};
 
 const LabWrapper: React.FC<{
     children: React.ReactNode,
@@ -1011,8 +1009,8 @@ export const InteractiveLearning: React.FC<InteractiveLearningProps> = ({ simula
         );
     }
 
-    if (isNewSystemLab) {
-        return <UniversalLab simulationId={simulationId} onClose={onClose} />;
+    if (isNewSystemLab || simulationId.startsWith('sim_')) {
+        return <GeniusLabStudio simulationId={simulationId} onClose={onClose} />;
     }
 
     if (!moduleData) {
