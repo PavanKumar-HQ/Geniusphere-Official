@@ -13,6 +13,7 @@ import { LAB_CONFIGS } from './LabData';
 import { TEACHING_LAB_CONFIGS } from './TeachingLabData';
 import { STUDENT_LAB_CONFIGS } from './StudentLabData';
 import { calculateCompoundGrowth, calculateBudgetSplit } from '../../utils/financeSim';
+import { calculateRuleOf72, calculateInflationBuyingPower } from '../../utils/advancedLabCalculators';
 import { TopicSvgVisual } from './TopicSvgVisual';
 import { useGamification } from '../../hooks/useGamification';
 
@@ -638,6 +639,154 @@ const ModuleExperimentSandbox: React.FC<{ title: string; stepLabels: string[]; m
   );
 };
 
+const InflationSandbox: React.FC = () => {
+  const [cash, setCash] = useState(1000);
+  const [inflation, setInflation] = useState(3);
+  const [years, setYears] = useState(10);
+  const buyingPower = useMemo(() => calculateInflationBuyingPower(cash, inflation, years), [cash, inflation, years]);
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3">
+        <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <div className="text-[10px] font-extrabold uppercase text-slate-500">Idle Cash Today</div>
+          <div className="text-xl font-black text-slate-900 tabular-nums">${cash.toLocaleString()}</div>
+        </div>
+        <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+          <div className="text-[10px] font-extrabold uppercase text-amber-800">Buying Power in {years} Yrs</div>
+          <div className="text-xl font-black text-amber-700 tabular-nums">${buyingPower.toLocaleString()}</div>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-3">
+        <label className="text-xs font-bold text-slate-700 flex flex-col gap-1">
+          <span>Cash: <strong className="text-slate-900">${cash}</strong></span>
+          <input type="range" min={200} max={5000} step={100} value={cash} onChange={(e) => setCash(Number(e.target.value))} className="accent-slate-900" />
+        </label>
+        <label className="text-xs font-bold text-slate-700 flex flex-col gap-1">
+          <span>Inflation: <strong className="text-amber-600">{inflation}%/yr</strong></span>
+          <input type="range" min={1} max={10} value={inflation} onChange={(e) => setInflation(Number(e.target.value))} className="accent-amber-500" />
+        </label>
+        <label className="text-xs font-bold text-slate-700 flex flex-col gap-1">
+          <span>Years: <strong className="text-blue-600">{years} yrs</strong></span>
+          <input type="range" min={1} max={25} value={years} onChange={(e) => setYears(Number(e.target.value))} className="accent-blue-600" />
+        </label>
+      </div>
+    </div>
+  );
+};
+
+const RuleOf72Sandbox: React.FC = () => {
+  const [rate, setRate] = useState(8);
+  const doubleYears = calculateRuleOf72(rate);
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-3 gap-2.5">
+        <div className="p-3 rounded-2xl bg-blue-50 border border-blue-200">
+          <div className="text-[10px] font-extrabold uppercase text-blue-700">Annual Return</div>
+          <div className="text-lg font-black text-blue-900 tabular-nums">{rate}%</div>
+        </div>
+        <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+          <div className="text-[10px] font-extrabold uppercase text-emerald-700">2x Doubling Time</div>
+          <div className="text-lg font-black text-emerald-700 tabular-nums">{doubleYears} yrs</div>
+        </div>
+        <div className="p-3 rounded-2xl bg-slate-900 text-white">
+          <div className="text-[10px] font-extrabold uppercase text-slate-300">4x Money In</div>
+          <div className="text-lg font-black tabular-nums">{(doubleYears * 2).toFixed(1)} yrs</div>
+        </div>
+      </div>
+      <label className="block bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs font-bold text-slate-700">
+        <span className="block mb-1.5">Slide Return Rate (72 &divide; {rate} = {doubleYears} years):</span>
+        <input type="range" min={2} max={16} value={rate} onChange={(e) => setRate(Number(e.target.value))} className="w-full accent-emerald-600" />
+      </label>
+    </div>
+  );
+};
+
+const NeedsVsWantsSandbox: React.FC = () => {
+  const [items, setItems] = useState([
+    { id: 'books', name: 'School Textbooks ($45)', isNeed: true, selected: true },
+    { id: 'skin', name: 'Game Cosmetic Skin ($20)', isNeed: false, selected: false },
+    { id: 'lunch', name: 'Healthy Lunch ($35)', isNeed: true, selected: true },
+    { id: 'sneakers', name: 'Limited Sneakers ($120)', isNeed: false, selected: false },
+  ]);
+  const savedMoney = items.filter((i) => !i.isNeed && !i.selected).reduce((s, i) => s + (i.id === 'skin' ? 20 : 120), 0);
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between text-xs font-extrabold text-slate-700">
+        <span>Tap to include/pause purchases this month:</span>
+        <span className="text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+          Saved by Pausing Wants: ${savedMoney}
+        </span>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {items.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setItems((prev) => prev.map((x) => (x.id === item.id ? { ...x, selected: !x.selected } : x)))}
+            className={`p-3 rounded-2xl border text-left text-xs font-bold flex items-center justify-between ${
+              item.selected ? 'bg-blue-50 border-blue-300 text-blue-900' : 'bg-slate-50 border-slate-200 text-slate-600'
+            }`}
+          >
+            <span>{item.name}</span>
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+              item.isNeed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+            }`}>
+              {item.isNeed ? 'NEED' : 'WANT'}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const HallucinationVerifierSandbox: React.FC = () => {
+  const [groundedSearch, setGroundedSearch] = useState(false);
+  const [citeSources, setCiteSources] = useState(false);
+  const verified = groundedSearch && citeSources;
+
+  return (
+    <div className="space-y-3">
+      <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-800">
+        <strong className="block text-[10px] uppercase text-slate-500 mb-1">Student Question</strong>
+        "In what year did the Eiffel Tower open, and how tall is it?"
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          onClick={() => setGroundedSearch(!groundedSearch)}
+          className={`p-3 rounded-2xl border text-xs font-extrabold flex items-center justify-between ${
+            groundedSearch ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-white border-slate-200 text-slate-700'
+          }`}
+        >
+          <span>Grounded Knowledge Search (RAG)</span>
+          <span>{groundedSearch ? 'ON' : 'OFF'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setCiteSources(!citeSources)}
+          className={`p-3 rounded-2xl border text-xs font-extrabold flex items-center justify-between ${
+            citeSources ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-white border-slate-200 text-slate-700'
+          }`}
+        >
+          <span>Require Verified Citations</span>
+          <span>{citeSources ? 'ON' : 'OFF'}</span>
+        </button>
+      </div>
+      <div className={`p-3.5 rounded-2xl border text-xs font-bold ${
+        verified ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'
+      }`}>
+        {verified
+          ? 'Verified Answer: Opened in 1889 (330m tall) — backed by 2 trusted encyclopedia sources.'
+          : 'Warning: Without Grounded Search + Citations, LLMs may guess dates from memory!'}
+      </div>
+    </div>
+  );
+};
+
 /* ---------- Main Unified Studio ---------- */
 
 export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, onClose }) => {
@@ -719,8 +868,17 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
   };
 
   const renderSandbox = () => {
-    if (simulationId === 'sim_ai_neural') return <AISandbox />;
-    if (simulationId === 'sim_intro_finance' || simulationId === 'sim_stock_market') return <CompoundWealthSandbox />;
+    if (simulationId === 'sim_ai_neural') {
+      if (currentModule.id === 'hallucination-check') return <HallucinationVerifierSandbox />;
+      return <AISandbox />;
+    }
+    if (simulationId === 'sim_intro_finance') {
+      if (currentModule.id === 'fin-2') return <NeedsVsWantsSandbox />;
+      if (currentModule.id === 'fin-5') return <InflationSandbox />;
+      if (currentModule.id === 'fin-6') return <RuleOf72Sandbox />;
+      return <CompoundWealthSandbox />;
+    }
+    if (simulationId === 'sim_stock_market') return <CompoundWealthSandbox />;
     if (simulationId === 'sim_finance_budget') return <BudgetSandbox />;
     if (simulationId === 'sim_blockchain_hash' || simulationId === 'sim_crypto') return <BlockchainTamperSandbox />;
     if (simulationId === 'sim_iot_smart') return <IoTSandbox />;
@@ -770,6 +928,21 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
       <div className="flex-1 flex min-h-0 relative">
         {/* Desktop Side Menu with Independent Scroll */}
         <aside className="hidden lg:flex lg:w-72 shrink-0 flex-col border-r border-slate-200/80 bg-white/85 overflow-y-auto p-3.5">
+          {(() => {
+            const topicDoneCount = activeConfig.modules.filter((m) => doneIds.includes(`${simulationId}:${m.id}`)).length;
+            const pct = Math.round((topicDoneCount / Math.max(1, activeConfig.modules.length)) * 100);
+            return (
+              <div className="mb-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-700 mb-1.5">
+                  <span>TOPIC MASTERY</span>
+                  <span className="text-emerald-600 tabular-nums">{topicDoneCount}/{activeConfig.modules.length}</span>
+                </div>
+                <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
+                  <div className="h-full bg-emerald-500 transition-all" style={{ width: `${pct}%` }} />
+                </div>
+              </div>
+            );
+          })()}
           <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 px-2 mb-2.5">
             {activeConfig.modules.length} Topic Labs
           </div>

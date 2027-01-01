@@ -216,3 +216,11 @@ test('LAB_CONFIGS provides 10 unique lab modules for every course topic', async 
   }
 });
 
+test('advancedLabCalculators computes Rule of 72 doubling years and inflation buying power', async () => {
+  const { calculateRuleOf72, calculateInflationBuyingPower } = await import('../utils/advancedLabCalculators.ts');
+  assert.equal(calculateRuleOf72(8), 9);
+  assert.equal(calculateRuleOf72(12), 6);
+  const realValue = calculateInflationBuyingPower(1000, 3, 10);
+  assert.ok(realValue < 760 && realValue > 720, `Expected ~744, got ${realValue}`);
+});
+
