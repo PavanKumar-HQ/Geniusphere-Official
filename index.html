@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Geniusphere — Interactive learning ecosystem for AI, Cybersecurity, Finance, and Professional Development." />
+  <title>Geniusphere | Interactive Learning App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Nunito', 'Inter', 'sans-serif'],
+            display: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            midnight: '#F8FAFC',
+            electric: '#2563EB',
+            cyanGlow: '#0284C7',
+            neonPurple: '#7C3AED',
+            softMint: '#059669',
+            warmYellow: '#D97706',
+            charcoal: '#FFFFFF',
+          },
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'scroll': 'scroll 30s linear infinite',
+            'scroll-slow': 'scroll 80s linear infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-15px)' },
+            },
+            scroll: {
+              '0%': { transform: 'translateX(0)' },
+              '100%': { transform: 'translateX(-50%)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #EEF2FF;
+      color: #0F172A;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2563EB;
+    }
+
+    /* Apple-Style Light Liquid Glass Utilities */
+    .liquid-glass {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.52) 0%, rgba(239, 246, 255, 0.28) 100%);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow:
+        0 12px 40px -8px rgba(37, 99, 235, 0.14),
+        inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 1px 0 rgba(148, 163, 184, 0.18);
+    }
+
+    /* Interactive Glass Card */
+    .glass-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(248, 250, 252, 0.34) 100%);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow:
+        0 8px 28px -4px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+      transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .glass-card:hover {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(239, 246, 255, 0.45) 100%);
+      border-color: rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 20px 40px -8px rgba(37, 99, 235, 0.18),
+        inset 0 1.5px 1px 0 rgba(255, 255, 255, 1);
+      transform: translateY(-5px) scale(1.01);
+    }
+
+    .text-glow {
+      text-shadow: 0 2px 12px rgba(37, 99, 235, 0.18);
+    }
+
+    .iso-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(37, 99, 235, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(37, 99, 235, 0.05) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at center, black 45%, transparent 90%);
+    }
+
+    /* Mobile App Optimizations */
+    @media (max-width: 768px) {
+      .lab-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .lab-content {
+        min-width: 100%;
+      }
+    }
+  </style>
+  <meta name="theme-color" content="#2563EB">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/logo-192.png">
+  <link rel="manifest" href="/manifest.json">
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+
+</html>
