@@ -814,6 +814,7 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
               moduleTitle={currentModule.title}
               stepIndex={stepIndex}
               stepLabel={steps[stepIndex]?.label || ''}
+              stepLabels={steps.map((s) => s.label)}
               microcopy={steps[stepIndex]?.microcopy}
             />
 
