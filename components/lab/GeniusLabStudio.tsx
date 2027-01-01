@@ -5,7 +5,8 @@ import {
 } from 'recharts';
 import {
   X, Play, Pause, RotateCcw, Award, Lightbulb, ShieldCheck, AlertTriangle,
-  Cpu, Wifi, Thermometer, Lock, Unlock, ArrowRight, CheckCircle2, Zap, Menu
+  Cpu, Wifi, Thermometer, Lock, Unlock, ArrowRight, CheckCircle2, Zap, Menu,
+  ChevronLeft, ChevronRight
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { LAB_CONFIGS } from './LabData';
@@ -858,11 +859,11 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
         {/* Scrollable Workspace */}
         <main className="flex-1 min-w-0 overflow-y-auto p-4 md:p-6 pb-24">
         <div className="max-w-5xl mx-auto space-y-5">
-          {/* Header + Analogy */}
+          {/* Lab Briefing */}
           <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-sm space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                Hands-On Simulation
+                Lab {moduleIndex + 1} of {activeConfig.modules.length} · Interactive Simulation
               </span>
               {isCompleted && (
                 <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
@@ -877,17 +878,20 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
             </div>
           </div>
 
-          {/* Interactive Subject Sandbox */}
-          <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-sm">
-            {renderSandbox()}
-          </div>
+          {/* Hero SVG Simulation Stage + Integrated Playback Controls */}
+          <div className="bg-white border border-slate-200/80 rounded-3xl p-4 md:p-5 shadow-sm space-y-4">
+            <TopicSvgVisual
+              simulationId={simulationId}
+              moduleIndex={moduleIndex}
+              moduleTitle={currentModule.title}
+              stepIndex={stepIndex}
+              stepLabel={steps[stepIndex]?.label || ''}
+              stepLabels={steps.map((s) => s.label)}
+              microcopy={steps[stepIndex]?.microcopy}
+              intensity={60 + stepIndex * 12}
+            />
 
-          {/* Visual Step-by-Step Process Strip */}
-          <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-sm space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-                <Zap size={15} className="text-blue-600" /> Visual SVG Process Simulation
-              </h3>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -896,7 +900,7 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
                     setStepIndex(0);
                   }}
                   className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 min-h-[40px]"
-                  aria-label="Reset steps"
+                  aria-label="Reset simulation"
                 >
                   <RotateCcw size={16} />
                 </button>
@@ -909,22 +913,69 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
                   className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center gap-1.5 min-h-[40px]"
                 >
                   {isPlaying ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
-                  {isPlaying ? 'Pause' : 'Play Process'}
+                  {isPlaying ? 'Pause' : 'Play Sim'}
+                </button>
+              </div>
+
+              <div className="hidden sm:flex items-center gap-1.5 flex-1 justify-center px-4">
+                {steps.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => {
+                      setIsPlaying(false);
+                      setStepIndex(idx);
+                    }}
+                    aria-label={`Step ${idx + 1}`}
+                    className={`h-2 rounded-full transition-all ${
+                      idx === stepIndex ? 'w-8 bg-blue-600' : idx < stepIndex ? 'w-3 bg-emerald-500' : 'w-3 bg-slate-200'
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsPlaying(false);
+                    setStepIndex((s) => Math.max(0, s - 1));
+                  }}
+                  disabled={stepIndex === 0}
+                  className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 min-h-[40px]"
+                  aria-label="Previous step"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsPlaying(false);
+                    setStepIndex((s) => Math.min(steps.length - 1, s + 1));
+                  }}
+                  disabled={stepIndex >= steps.length - 1}
+                  className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 min-h-[40px]"
+                  aria-label="Next step"
+                >
+                  <ChevronRight size={16} />
                 </button>
               </div>
             </div>
+          </div>
 
-            {/* Topic-Specific Light Vector SVG Visual */}
-            <TopicSvgVisual
-              simulationId={simulationId}
-              moduleIndex={moduleIndex}
-              moduleTitle={currentModule.title}
-              stepIndex={stepIndex}
-              stepLabel={steps[stepIndex]?.label || ''}
-              stepLabels={steps.map((s) => s.label)}
-              microcopy={steps[stepIndex]?.microcopy}
-            />
+          {/* Interactive Lab Experiment Console */}
+          <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-sm space-y-3">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <Zap size={14} className="text-blue-600" /> Hands-On Lab Controls
+            </div>
+            {renderSandbox()}
+          </div>
 
+          {/* Step-by-Step Telemetry Breakdown */}
+          <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-sm space-y-3">
+            <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-800">
+              Process Telemetry Breakdown
+            </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               {steps.map((step, idx) => {
                 const active = idx === stepIndex;

@@ -9,6 +9,7 @@ interface TopicSvgVisualProps {
   stepLabel: string;
   stepLabels: string[];
   microcopy?: string;
+  intensity?: number;
 }
 
 const TOPIC_START_OFFSET: Record<string, number> = {
@@ -42,7 +43,9 @@ export const TopicSvgVisual: React.FC<TopicSvgVisualProps> = ({
   stepLabel,
   stepLabels,
   microcopy,
+  intensity = 70,
 }) => {
+  const scaleFactor = Math.max(0.35, Math.min(1.15, intensity / 75));
   const baseOffset = TOPIC_START_OFFSET[simulationId] ?? 0;
   const variant = (baseOffset + moduleIndex * 3) % 10;
   const s0 = short(stepLabels[0] || 'Input', 13);
@@ -279,11 +282,20 @@ export const TopicSvgVisual: React.FC<TopicSvgVisualProps> = ({
   };
 
   return (
-    <div className="w-full rounded-2xl bg-gradient-to-br from-sky-50/80 via-white to-indigo-50/80 border border-slate-200/80 p-3 md:p-4 space-y-2">
+    <div className="w-full rounded-2xl bg-gradient-to-br from-sky-50/90 via-white to-indigo-50/90 border border-slate-200/80 p-3 md:p-5 space-y-3 shadow-inner">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-extrabold text-slate-700 shadow-sm">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span>LAB {String(moduleIndex + 1).padStart(2, '0')} · INTERACTIVE SVG STAGE</span>
+        </div>
+        <div className="flex items-center gap-2 text-[11px] font-bold text-slate-500">
+          <span>Signal Load: <strong className="text-blue-700 tabular-nums">{Math.round(scaleFactor * 75)}%</strong></span>
+        </div>
+      </div>
       {renderScene()}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-2 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-2 text-xs bg-white/85 border border-slate-200/80 rounded-xl py-2">
         <span className="font-extrabold text-blue-700">
-          Lab {moduleIndex + 1} · Step {stepIndex + 1}: {stepLabel}
+          Step {stepIndex + 1}: {stepLabel}
         </span>
         {microcopy && (
           <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold">
