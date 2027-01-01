@@ -719,17 +719,6 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
   };
 
   const renderSandbox = () => {
-    const mode = moduleIndex % 4;
-    if (mode !== 0) {
-      return (
-        <ModuleExperimentSandbox
-          key={`${simulationId}:${moduleIndex}`}
-          title={currentModule.title}
-          stepLabels={steps.map((s) => s.label)}
-          mode={mode}
-        />
-      );
-    }
     if (simulationId === 'sim_ai_neural') return <AISandbox />;
     if (simulationId === 'sim_intro_finance' || simulationId === 'sim_stock_market') return <CompoundWealthSandbox />;
     if (simulationId === 'sim_finance_budget') return <BudgetSandbox />;

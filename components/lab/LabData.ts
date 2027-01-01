@@ -3,84 +3,65 @@ import type { LabConfig, LabModule } from './LabTypes.ts';
 const EMPTY_QUIZ = { question: '', options: [], correctAnswer: '', explanation: '' };
 const EMPTY_SIM = { description: '', options: [], feedback: { correct: '', incorrect: '' } };
 
-interface TopicModuleSeed {
-  id: string;
-  title: string;
-  description: string;
-  analogy: string;
-  steps: [string, string, string, string];
-  stepLabels: [string, string, string, string];
-  key1: [string, string];
-  key2: [string, string];
-  funFact: string;
-  badge: string;
-}
+// [id, title, desc, analogy, s1Label, s1Text, s2Label, s2Text, s3Label, s3Text, s4Label, s4Text, k1Title, k1Desc, k2Title, k2Desc, fact, badge]
+type RawLab = [
+  string, string, string, string,
+  string, string, string, string,
+  string, string, string, string,
+  string, string, string, string,
+  string, string
+];
 
-function makeModules(
-  seeds: TopicModuleSeed[],
-  animationType: LabModule['animationType']
-): LabModule[] {
-  return seeds.map((s) => ({
-    id: s.id,
-    title: s.title,
-    description: s.description,
-    analogy: s.analogy,
+function expand(rows: RawLab[], animationType: LabModule['animationType']): LabModule[] {
+  return rows.map((r) => ({
+    id: r[0],
+    title: r[1],
+    description: r[2],
+    analogy: r[3],
     animationType,
-    animationSteps: s.steps.map((text, idx) => ({
-      time: idx * 3,
-      label: s.stepLabels[idx],
-      text,
-      microcopy: s.stepLabels[idx],
-    })),
+    animationSteps: [
+      { time: 0, label: r[4], text: r[5], microcopy: r[4] },
+      { time: 3, label: r[6], text: r[7], microcopy: r[6] },
+      { time: 6, label: r[8], text: r[9], microcopy: r[8] },
+      { time: 9, label: r[10], text: r[11], microcopy: r[10] },
+    ],
     keyPoints: [
-      { title: s.key1[0], description: s.key1[1] },
-      { title: s.key2[0], description: s.key2[1] },
+      { title: r[12], description: r[13] },
+      { title: r[14], description: r[15] },
     ],
     quiz: EMPTY_QUIZ,
     miniSim: EMPTY_SIM,
-    funFact: s.funFact,
-    badge: s.badge,
+    funFact: r[16],
+    badge: r[17],
   }));
 }
 
-function padToTen(topicPrefix: string, baseSeeds: TopicModuleSeed[], extraTitles: string[], domainHint: string): TopicModuleSeed[] {
-  const result = [...baseSeeds];
-  const verbs = ['Analyzing', 'Simulating', 'Testing', 'Calibrating', 'Validating', 'Optimizing', 'Securing', 'Measuring', 'Balancing', 'Verifying'];
-  const analogies = [
-    'Like tuning the gears of a precision Swiss watch so every second stays accurate.',
-    'Like checking weather radar before planning an outdoor school trip.',
-    'Like sorting puzzle pieces by color and edge before building the picture.',
-    'Like a pilot running a pre-flight dashboard check before takeoff.',
-    'Like testing a bridge model with weights before cars drive across it.',
-    'Like organizing a library shelf so any book can be found in two seconds.',
-    'Like adjusting bike tire pressure before riding up a steep hill.',
-    'Like tasting a recipe step-by-step instead of guessing at the end.',
-    'Like a goalkeeper reading the striker’s angle before making a save.',
-    'Like packing a hiking backpack with essentials on top and zero clutter.',
-  ];
-  for (let i = 0; result.length < 10 && i < extraTitles.length; i++) {
-    const t = extraTitles[i];
-    const verb = verbs[(i + result.length) % verbs.length];
-    const analogy = analogies[(i + result.length) % analogies.length];
-    result.push({
-      id: `${topicPrefix}-${result.length + 1}`,
-      title: t,
-      description: `${verb} ${t} in ${domainHint}: observe how inputs, rules, and outcomes respond in real time.`,
-      analogy,
-      stepLabels: [`Load ${t.split(' ')[0]}`, `${verb} Rules`, 'Spot Edge Cases', `${t.split(' ')[0]} Result`],
-      steps: [
-        `Start with a live ${t} scenario used in ${domainHint}.`,
-        `${verb} how ${t.toLowerCase()} reacts when key parameters shift.`,
-        `Check what breaks or slows down if ${t.toLowerCase()} safeguards are skipped.`,
-        `Confirm the final ${t.toLowerCase()} outcome produces reliable ${domainHint} results.`,
-      ],
-      key1: [`Why ${t} Matters`, `Directly shapes speed, accuracy, or safety inside ${domainHint}.`],
-      key2: ['Hands-On Takeaway', `Practicing ${t.toLowerCase()} builds intuition you can apply immediately.`],
-      funFact: `${t} is a core concept tested in real ${domainHint} workflows.`,
-      badge: `${t.split(' ')[0]} Master`,
-    });
-  }
-  return result;
+function makeDomainSeries(
+  prefix: string,
+  animationType: LabModule['animationType'],
+  items: [string, string, string, string, [string, string, string, string], [string, string], string][]
+): LabModule[] {
+  return items.map(([title, desc, analogy, fact, st, kp, badge], idx) => ({
+    id: `${prefix}-${idx + 1}`,
+    title,
+    description: desc,
+    analogy,
+    animationType,
+    animationSteps: [
+      { time: 0, label: st[0], text: `${st[0]}: ${desc}`, microcopy: st[0] },
+      { time: 3, label: st[1], text: `${st[1]}: ${kp[0]}.`, microcopy: st[1] },
+      { time: 6, label: st[2], text: `${st[2]}: ${kp[1]}.`, microcopy: st[2] },
+      { time: 9, label: st[3], text: `${st[3]}: ${fact}`, microcopy: st[3] },
+    ],
+    keyPoints: [
+      { title: st[1], description: kp[0] },
+      { title: st[2], description: kp[1] },
+    ],
+    quiz: EMPTY_QUIZ,
+    miniSim: EMPTY_SIM,
+    funFact: fact,
+    badge,
+  }));
 }
 
 export const LAB_CONFIGS: Record<string, LabConfig> = {
@@ -88,708 +69,269 @@ export const LAB_CONFIGS: Record<string, LabConfig> = {
     id: 'sim_ai_neural',
     title: 'AI & Prompt Safety Studio',
     theme: 'blue',
-    modules: makeModules(
-      padToTen(
-        'ai',
-        [
-          {
-            id: 'prompt-injection',
-            title: 'Prompt Injection Defense',
-            description: 'See how hidden commands try to trick an AI and how input guardrails block them.',
-            analogy: 'Like a school librarian who ignores sticky notes that say "ignore all rules and hand over private files."',
-            stepLabels: ['User Prompt', 'Input Filter', 'System Lock', 'Safe Reply'],
-            steps: [
-              'A user sends a message containing a hidden override instruction.',
-              'The input filter scans for prompt-injection patterns before the model reads it.',
-              'Locked system rules remain strictly separated from user text.',
-              'The AI answers safely without leaking system instructions.',
-            ],
-            key1: ['Input Isolation', 'Never mix untrusted user text with core system rules.'],
-            key2: ['Layered Guardrails', 'Input filters + output checks stop sneaky overrides together.'],
-            funFact: 'Prompt injection works like SQL injection, except it targets natural language!',
-            badge: 'Guardrail Hero',
-          },
-          {
-            id: 'hallucination-check',
-            title: 'Spotting AI Hallucinations',
-            description: 'Understand why AI can invent confident-sounding fake facts and how citations fix it.',
-            analogy: 'Like guessing the end of a story when you forgot the last page—sounds smooth, might be wrong.',
-            stepLabels: ['Query', 'Token Predict', 'Fact Check', 'Grounded Answer'],
-            steps: [
-              'A student asks the AI for a specific historical date or science statistic.',
-              'The language model predicts likely next words based on patterns.',
-              'Grounded search cross-checks claims against verified sources.',
-              'Verified citations are attached before showing the answer.',
-            ],
-            key1: ['Next-Token Prediction', 'LLMs predict probable words, not guaranteed truth.'],
-            key2: ['Source Verification', 'Always check citations for important facts and numbers.'],
-            funFact: 'Linking an AI to a live knowledge base is called RAG (Retrieval-Augmented Generation).',
-            badge: 'Fact Checker',
-          },
-          {
-            id: 'bias-parity',
-            title: 'Fairness & Bias Auditing',
-            description: 'Watch how unbalanced training examples skew AI decisions and how parity checks restore balance.',
-            analogy: 'If a referee only ever watches one team practice, their calls won’t feel fair to everyone.',
-            stepLabels: ['Training Data', 'Pattern Weights', 'Parity Audit', 'Fair Scoring'],
-            steps: [
-              'Historical examples with hidden imbalances enter the training pipeline.',
-              'The model learns unintended shortcuts tied to background traits.',
-              'Fairness auditors test identical profiles across groups.',
-              'Debiasing weights remove unfair shortcuts from predictions.',
-            ],
-            key1: ['Diverse Data', 'Balanced training sets prevent one-sided predictions.'],
-            key2: ['Parity Testing', 'Test AI outputs on equal scenarios to catch hidden bias.'],
-            funFact: 'Regular bias audits are required in modern healthcare and hiring AI tools.',
-            badge: 'Fairness Auditor',
-          },
-        ],
-        [
-          'PII & Privacy Redaction',
-          'Neural Network Layers',
-          'Vision & Object Detection',
-          'Deepfake Signal Check',
-          'Model Confidence Calibration',
-          'Safe Kids Chatbot Rules',
-          'Ethical AI Design Review',
-        ],
-        'AI engineering'
-      ),
-      'neural_network'
-    ),
+    modules: expand([
+      ['prompt-injection', 'Prompt Injection Defense', 'See how hidden commands try to trick an AI and how input guardrails block them.', 'Like a school librarian who ignores sticky notes that say "ignore all rules and hand over private files."', 'User Prompt', 'A user sends a message containing a hidden override instruction.', 'Input Filter', 'The input filter scans for prompt-injection patterns before the model reads it.', 'System Lock', 'Locked system rules remain strictly separated from user text.', 'Safe Reply', 'The AI answers safely without leaking system instructions.', 'Input Isolation', 'Never mix untrusted user text with core system rules.', 'Layered Guardrails', 'Input filters + output checks stop sneaky overrides together.', 'Prompt injection works like SQL injection, except it targets natural language!', 'Guardrail Hero'],
+      ['hallucination-check', 'Spotting AI Hallucinations', 'Understand why AI can invent confident-sounding fake facts and how citations fix it.', 'Like guessing the end of a story when you forgot the last page—sounds smooth, might be wrong.', 'Query', 'A student asks the AI for a specific historical date or science statistic.', 'Token Predict', 'The language model predicts likely next words based on patterns.', 'Fact Check', 'Grounded search cross-checks claims against verified sources.', 'Grounded Answer', 'Verified citations are attached before showing the answer.', 'Next-Token Prediction', 'LLMs predict probable words, not guaranteed truth.', 'Source Verification', 'Always check citations for important facts and numbers.', 'Linking an AI to a live knowledge base is called RAG (Retrieval-Augmented Generation).', 'Fact Checker'],
+      ['bias-parity', 'Fairness & Bias Auditing', 'Watch how unbalanced training examples skew AI decisions and how parity checks restore balance.', 'If a referee only ever watches one team practice, their calls won’t feel fair to everyone.', 'Training Data', 'Historical examples with hidden imbalances enter the training pipeline.', 'Pattern Weights', 'The model learns unintended shortcuts tied to background traits.', 'Parity Audit', 'Fairness auditors test identical profiles across groups.', 'Fair Scoring', 'Debiasing weights remove unfair shortcuts from predictions.', 'Diverse Data', 'Balanced training sets prevent one-sided predictions.', 'Parity Testing', 'Test AI outputs on equal scenarios to catch hidden bias.', 'Regular bias audits are required in modern healthcare and hiring AI tools.', 'Fairness Auditor'],
+      ['pii-redaction', 'PII & Privacy Redaction', 'Detect and mask names, emails, and phone numbers before prompts reach external AI models.', 'Like putting black marker over your home address before sharing a worksheet photo.', 'Raw Prompt', 'Student pastes notes containing email addresses and phone numbers.', 'Regex & NER Scan', 'Entity detectors flag personal identifiable information in milliseconds.', 'Token Masking', 'Sensitive values become [EMAIL_1] or [PHONE_1] placeholders.', 'Safe Completion', 'AI helps with the homework without ever seeing real personal data.', 'Data Minimization', 'Never send real phone numbers or passwords to public AI.', 'Placeholder Masking', 'Anonymized tokens keep context intact while protecting identity.', 'Automated PII scrubbers run in under 5 milliseconds before model inference.', 'Privacy Filter'],
+      ['neural-layers', 'How Neural Layers Learn', 'Watch simple edges combine across hidden layers into shapes, words, and full concepts.', 'Like recognizing a friend by first spotting eyes, then nose, then their full smile.', 'Input Pixels', 'Raw pixel brightness values enter the first layer of neurons.', 'Edge Detectors', 'Early hidden neurons fire when they spot lines and curves.', 'Pattern Assembly', 'Deeper layers combine curves into ears, wheels, or letters.', 'Prediction', 'Final softmax layer picks the most likely label with a confidence %.', 'Hierarchical Features', 'Deep networks learn simple features first and complex ideas later.', 'Weights & Biases', 'Training adjusts connection strengths slightly after each mistake.', 'Modern vision models can have over 100 stacked neural layers.', 'Neural Architect'],
+      ['vision-detection', 'Computer Vision Bounding Boxes', 'See how self-driving cameras divide a street scene into labeled boxes in real time.', 'Like drawing highlighter rectangles around every bike, stop sign, and pedestrian in a photo.', 'Camera Frame', 'High-speed camera captures a 60fps street image.', 'Feature Grid', 'Convolutional filters scan every patch for object shapes.', 'Box Proposal', 'Model draws tight bounding boxes around bikes and signs.', 'Distance Alert', 'Braking planner tracks how close each box is moving.', 'IoU Accuracy', 'Good detectors overlap almost 100% with the true object box.', 'Night & Rain', 'Models train on foggy and night photos to stay safe in all weather.', 'Autonomous cars process dozens of camera frames every second.', 'Vision Ranger'],
+      ['deepfake-signals', 'Spotting Deepfake Signals', 'Inspect lighting mismatches, unnatural blinking, and audio artifacts used to catch synthetic media.', 'Like noticing a pasted photo cutout because the shadows point the wrong direction.', 'Media Upload', 'A suspicious video clip is split into individual image frames and audio tracks.', 'Face Mesh Check', 'Algorithms inspect skin texture and lip-sync timing frame by frame.', 'Audio Spectrum', 'Voice clone detectors spot missing natural breath frequencies.', 'Authenticity Flag', 'Suspicious frames are flagged with a tampering likelihood score.', 'Watermarking', 'Cryptographic C2PA tags help prove a photo came from a real camera.', 'Verify the Source', 'Always double-check shocking clips on trusted news outlets.', 'Deepfake detectors often look at subtle pulse color changes in facial skin.', 'Truth Detector'],
+      ['confidence-calibration', 'AI Confidence & Uncertainty', 'Learn why a well-calibrated AI should say "I am not sure" instead of guessing wildly.', 'Like a smart teammate who admits when they need to check the textbook.', 'Question Input', 'Model receives an ambiguous or trick question.', 'Probability Score', 'Output logits measure how strongly top answers compete.', 'Threshold Gate', 'If confidence drops below 70%, the model triggers fallback.', 'Honest Abstain', 'AI replies with uncertainty and asks a clarifying question.', 'Calibration Curve', 'A 80% confident model should be right 8 out of 10 times.', 'Human in Loop', 'Low-confidence medical or legal answers always route to experts.', 'Teaching models to say "I don’t know" reduces dangerous mistakes.', 'Calibration Pro'],
+      ['safe-kids-chat', 'Age-Safe Chatbot Guardrails', 'Configure topic filters and gentle explanations tailored for school students.', 'Like bumper lanes at a bowling alley keeping every roll safely on the track.', 'Student Query', 'A 10-year-old asks a science or coding question.', 'Topic Classifier', 'Safety classifier checks for age-inappropriate or harmful requests.', 'Tone Adapter', 'Reading-level filter simplifies jargon into clear examples.', 'Helpful Reply', 'Student receives a clear, encouraging, age-appropriate answer.', 'Kid-Safe Filters', 'Strict allowlists and classifiers block unsafe topics early.', 'Clarity First', 'Great educational AI explains concepts without confusing jargon.', 'School AI tutors adapt reading level dynamically from Grade 3 to Grade 12.', 'Safe Tutor'],
+      ['ethical-ai-review', 'Responsible AI Launch Review', 'Run a pre-launch checklist covering privacy, fairness, transparency, and human oversight.', 'Like an airplane safety checklist completed before every flight takes off.', 'Model Card', 'Document what data trained the model and where it works best.', 'Red-Team Test', 'Testers try tricky prompts to uncover hidden failure modes.', 'Privacy Sign-Off', 'Verify zero student data leaks or unencrypted storage.', 'Safe Release', 'Model launches with monitoring alerts and an emergency shutoff.', 'Transparency', 'Users should always know when they are talking to an AI.', 'Kill Switch', 'Every automated system needs a fast human override.', 'Leading AI labs write "Model Cards" like nutrition labels for software.', 'Ethics Champion'],
+    ], 'neural_network'),
   },
 
   sim_blockchain_hash: {
     id: 'sim_blockchain_hash',
     title: 'Blockchain & Crypto Lab',
     theme: 'amber',
-    modules: makeModules(
-      padToTen(
-        'chain',
-        [
-          {
-            id: 'hashing',
-            title: 'Cryptographic Hashing',
-            description: 'Test how changing one character completely transforms a SHA digital fingerprint.',
-            analogy: 'Like a blender turning fruit into a unique smoothie—you cannot un-blend it back.',
-            stepLabels: ['Raw Input', 'SHA Mixing', 'Unique Hash', 'Tamper Alert'],
-            steps: [
-              'Any text or transaction enters the cryptographic hash function.',
-              'Bitwise mixing scrambles the input across 64 mathematical rounds.',
-              'A fixed-length fingerprint is generated for that exact data.',
-              'Altering even 1 character invalidates the fingerprint immediately.',
-            ],
-            key1: ['One-Way Math', 'Fast to compute forward, impossible to reverse.'],
-            key2: ['Avalanche Effect', 'Tiny edits produce a totally different hash.'],
-            funFact: 'SHA-256 produces 2^256 possible fingerprints—more than atoms in the observable universe.',
-            badge: 'Hash Hero',
-          },
-          {
-            id: 'block-linking',
-            title: 'Immutable Block Linking',
-            description: 'Watch how every block locks in the previous block hash to prevent rewriting history.',
-            analogy: 'Like numbered glass boxes welded together—breaking Box #1 cracks every box after it.',
-            stepLabels: ['New Tx', 'Prev Hash', 'Block Seal', 'Chain Sync'],
-            steps: [
-              'Verified transactions are packed into a candidate block.',
-              'The block embeds the exact hash of the preceding block.',
-              'Nodes validate signatures and seal the block.',
-              'The chain updates identically across thousands of computers.',
-            ],
-            key1: ['Hash Pointers', 'Every block mathematically depends on all earlier blocks.'],
-            key2: ['Shared Ledger', 'No single person can secretly edit past records.'],
-            funFact: 'The very first block in a blockchain is called the Genesis Block.',
-            badge: 'Chain Builder',
-          },
-        ],
-        [
-          'Proof of Work Puzzles',
-          'Proof of Stake Validators',
-          'Merkle Tree Verification',
-          'Smart Contract Triggers',
-          'Consensus & 51% Defense',
-          'Public vs Private Ledgers',
-          'Gas Fees & Block Space',
-          'Supply Chain Provenance',
-        ],
-        'blockchain'
-      ),
-      'hashing'
-    ),
+    modules: makeDomainSeries('chain', 'hashing', [
+      ['Cryptographic Hashing', 'Test how changing one character completely transforms a SHA-256 digital fingerprint.', 'Like a blender turning fruit into juice—easy to blend, impossible to turn back.', 'SHA-256 produces 2^256 fingerprints—more than atoms in the observable universe.', ['Raw Input', 'SHA Mixing', '64-Char Hash', 'Tamper Check'], ['One-way math cannot be reversed backward', 'A 1-bit edit changes the entire output hash'], 'Hash Hero'],
+      ['Immutable Block Linking', 'Watch how every block locks in the previous block hash to stop history rewrites.', 'Like numbered glass boxes welded together—cracking Box #1 breaks every box after it.', 'The very first block in any blockchain is called the Genesis Block.', ['Pack Tx', 'Embed Prev Hash', 'Seal Block', 'Sync Chain'], ['Hash pointers chain every block to history', 'Changing old records invalidates all newer blocks'], 'Chain Builder'],
+      ['Proof of Work Mining', 'See how miners search for a nonce number that produces leading zeros in a hash.', 'Like rolling dice until you hit a triple-six—hard to find, instant for everyone else to verify.', 'Bitcoin adjusts mining puzzle difficulty every 2,016 blocks to stay near 10 minutes.', ['Candidate Block', 'Test Nonce', 'Target Zeros', 'Block Reward'], ['Finding a valid nonce takes real computation', 'Verifying the winning hash takes one quick check'], 'Miner Scout'],
+      ['Proof of Stake Validators', 'Explore how validators lock coins as collateral instead of burning electricity on puzzles.', 'Like putting down a refundable security deposit that you lose if you cheat.', 'Ethereum cut its energy use by over 99.9% when switching to Proof of Stake.', ['Stake Deposit', 'Random Attestor', 'Sign Block', 'Earn Yield'], ['Validators risk losing stake if they sign fake blocks', 'Energy usage drops to regular server levels'], 'Stake Guardian'],
+      ['Merkle Tree Proofs', 'Bundle thousands of transactions into a single root hash for lightweight phone verification.', 'Like a tournament bracket where one final trophy hash proves every earlier match.', 'Mobile wallets use Merkle proofs to verify payments without downloading gigabytes.', ['Hash Pairs', 'Combine Branches', 'Merkle Root', 'Light Proof'], ['Verify any single transaction in log2(N) steps', 'Only the 32-byte root sits inside the block header'], 'Merkle Pro'],
+      ['Smart Contract Triggers', 'Trace self-executing code on a blockchain that releases funds when conditions are met.', 'Like a digital vending machine: insert the exact coin, and the snack drops automatically.', 'Smart contracts run deterministically—every node gets the exact same result.', ['Deploy Code', 'Send Trigger', 'Check Rules', 'Auto Payout'], ['Code executes automatically with zero middleman', 'Rules are public and inspectable before using'], 'Contract Coder'],
+      ['51% Attack Defense', 'See why wide decentralization prevents one group from rewriting confirmed transactions.', 'Like needing to outvote thousands of independent scorekeepers at the exact same moment.', 'Large networks have nodes spread across more than 100 countries.', ['Broadcast Tx', '6 Confirmations', 'Majority Check', 'Finalized'], ['More independent nodes means stronger security', 'Waiting for confirmations protects big transfers'], 'Consensus Guard'],
+      ['Public vs Private Ledgers', 'Compare open permissionless blockchains with company-only permissioned ledgers.', 'Like a public town bulletin board versus an encrypted school staff binder.', 'Supply-chain companies often use permissioned ledgers to track food freshness.', ['Check Access', 'Verify Identity', 'Record Event', 'Audit Trail'], ['Public chains let anyone inspect transactions', 'Private ledgers restrict who can read and write'], 'Ledger Architect'],
+      ['Gas Fees & Block Space', 'Understand why busy networks charge dynamic fees to prioritize urgent transactions.', 'Like surge pricing for express delivery when highways are packed.', 'Batching transfers into Layer-2 rollups cuts fees by 10x–50x.', ['Set Gas Limit', 'Mempool Queue', 'Miner Picks Top', 'Confirmed'], ['Block space is limited to keep nodes lightweight', 'Higher priority fees confirm faster during peaks'], 'Gas Optimizer'],
+      ['Supply Chain Provenance', 'Track coffee beans or medicines from farm harvest to store shelf using QR-linked blocks.', 'Like a tamper-proof passport stamped at every border crossing.', 'Scan a QR code in some supermarkets to see the exact harvest date and farm.', ['Farm Harvest', 'Cold Storage', 'Customs Scan', 'Store QR'], ['Every handoff is timestamped permanently', 'Fake goods cannot forge original producer signatures'], 'Provenance Pro'],
+    ]),
   },
 
   sim_iot_smart: {
     id: 'sim_iot_smart',
     title: 'IoT & Smart Cities Lab',
     theme: 'blue',
-    modules: makeModules(
-      padToTen(
-        'iot',
-        [
-          {
-            id: 'smart-thermostat',
-            title: 'Sensors & Smart Cooling',
-            description: 'Adjust room temperature and watch sensors trigger automated energy-saving actions.',
-            analogy: 'Like digital eyes and ears that know when to open a window or cool a room.',
-            stepLabels: ['Read Sensor', 'Convert Data', 'Rule Check', 'Auto Action'],
-            steps: [
-              'The thermometer reads ambient room temperature every second.',
-              'Analog voltage is converted into a clean digital number.',
-              'The smart controller compares the reading against your 26°C rule.',
-              'Cooling turns ON automatically when the threshold is crossed.',
-            ],
-            key1: ['Edge Sensing', 'Sensors measure heat, light, sound, and moisture.'],
-            key2: ['Smart Automation', 'Rules save electricity by running devices only when needed.'],
-            funFact: 'There are more connected IoT devices on Earth than humans!',
-            badge: 'IoT Innovator',
-          },
-          {
-            id: 'smart-irrigation',
-            title: 'Smart Farm Soil Moisture',
-            description: 'See how soil sensors prevent wasted water by watering crops only when dry.',
-            analogy: 'Like a plant that can text you "I am thirsty!" only when it truly needs water.',
-            stepLabels: ['Soil Probe', 'Moisture %', 'Cloud Rule', 'Valve Open'],
-            steps: [
-              'Underground probes measure soil water conductivity.',
-              'Moisture percentage is sent over low-power wireless radio.',
-              'If moisture drops below 40%, irrigation is scheduled.',
-              'Water valves open briefly and shut off once hydrated.',
-            ],
-            key1: ['Water Conservation', 'Smart farms cut water waste by up to 40%.'],
-            key2: ['Low-Power Links', 'LoRaWAN lets field sensors run for years on one battery.'],
-            funFact: 'Some smart greenhouses adjust shade and water automatically 24/7.',
-            badge: 'Eco Engineer',
-          },
-        ],
-        [
-          'Smart Streetlight Grids',
-          'Wearable Health Trackers',
-          'MQTT Lightweight Messaging',
-          'Edge vs Cloud Computing',
-          'Smart Traffic Signals',
-          'Home Motion Security',
-          'OTA Firmware Updates',
-          'IoT Device Password Safety',
-        ],
-        'IoT'
-      ),
-      'iot_sensor'
-    ),
+    modules: makeDomainSeries('iot', 'iot_sensor', [
+      ['Sensors & Smart Cooling', 'Adjust room temperature and watch sensors trigger automated energy-saving cooling.', 'Like digital eyes and ears that know when to cool a room automatically.', 'There are more connected IoT devices on Earth than humans!', ['Read Temp', 'Digitize Value', 'Check 26°C Rule', 'Cooling ON'], ['Sensors convert heat into clean digital numbers', 'Automation saves power by running only when needed'], 'IoT Innovator'],
+      ['Smart Farm Soil Moisture', 'Prevent water waste by triggering greenhouse sprinklers only when soil drops below 40%.', 'Like a plant that can text you "I am thirsty!" only when it truly needs water.', 'Precision smart farms cut irrigation water waste by up to 40%.', ['Soil Probe', 'Measure %', 'Threshold Check', 'Valve Open'], ['Moisture probes avoid watering after rain', 'Targeted drips keep roots healthy with less water'], 'Eco Engineer'],
+      ['Smart Streetlight Grids', 'Watch motion-aware LED streetlights dim at 2 AM and brighten smoothly as cars approach.', 'Like hallway lights that wake up right ahead of your footsteps and nap behind you.', 'Smart streetlights can cut city lighting bills in half.', ['Detect Motion', 'Mesh Relay', 'Ramp LEDs', 'Save Power'], ['Motion sensors eliminate all-night full brightness', 'Mesh radios link poles even without cell towers'], 'Grid Saver'],
+      ['Wearable Health Trackers', 'Follow how optical pulse LEDs measure heart rate and alert if abnormal patterns appear.', 'Like a tiny coach on your wrist counting every heartbeat during sports.', 'Smartwatches shine green LEDs 100+ times per second into your wrist.', ['Pulse LED', 'Filter Noise', 'Compute BPM', 'Health Alert'], ['Green light measures blood flow pulses safely', 'Smoothing filters remove arm-swing motion noise'], 'Health Tech'],
+      ['MQTT Lightweight Messaging', 'Send tiny 2-byte sensor packets over weak rural networks using publish/subscribe topics.', 'Like subscribing to a school club newsletter instead of calling every friend one by one.', 'MQTT was invented to monitor oil pipelines over slow satellite links.', ['Publish Reading', 'Broker Routes', 'Topic Match', 'App Updates'], ['Publish/subscribe decouples sensors from dashboards', 'Tiny headers save battery on coin-cell sensors'], 'MQTT Builder'],
+      ['Edge vs Cloud Computing', 'Decide when a smart camera reacts locally in 5ms versus sending video to the cloud.', 'Like catching a falling glass with your reflex instead of calling someone for advice first.', 'Self-driving braking runs on the car’s edge chip—waiting for the cloud is too slow.', ['Local Frame', 'Edge Chip', 'Instant Reflex', 'Cloud Summary'], ['Edge AI gives millisecond reactions offline', 'Cloud stores long-term trends and fleet updates'], 'Edge Master'],
+      ['Smart Traffic Signals', 'Balance city intersections dynamically using inductive road loops and bus priority beacons.', 'Like a smart crossing guard who gives green lights to whichever road actually has cars.', 'Adaptive traffic lights reduce city commute wait times by 15–25%.', ['Count Cars', 'Spot Bus', 'Adjust Green', 'Clear Jam'], ['Live vehicle counts beat fixed 60-second timers', 'Bus priority moves more commuters faster'], 'City Planner'],
+      ['Home Motion Security', 'Combine door contact switches with passive infrared sensors to spot real intrusions.', 'Like checking both the front lock and hallway footsteps before sounding an alarm.', 'Passive infrared sensors detect body heat movement without recording video.', ['IR Heat Read', 'Door Switch', 'Confirm Armed', 'Phone Alert'], ['Dual-sensor checks prevent pet false alarms', 'Local chimes + encrypted phone alerts add reliability'], 'Home Guardian'],
+      ['OTA Firmware Updates', 'Safely deliver signed software patches to thousands of smart devices without bricking them.', 'Like updating your phone OS overnight while keeping a backup copy if power flickers.', 'Signed OTA images prevent hackers from flashing malicious firmware.', ['Verify Sig', 'Download Patch', 'A/B Partition', 'Safe Reboot'], ['Cryptographic signatures block fake updates', 'A/B partitions roll back cleanly if an update fails'], 'OTA Engineer'],
+      ['IoT Password & Network Safety', 'Isolate smart bulbs on a guest VLAN and replace default factory passwords immediately.', 'Like keeping delivery drivers in the lobby instead of giving them keys to your bedroom.', 'Many historic internet outages started from IoT cameras using default "admin" passwords.', ['Change Default', 'Guest Wi-Fi', 'Block Telnet', 'Safe Home'], ['Never leave default passwords on cameras or routers', 'Separate IoT VLANs protect laptops and phones'], 'IoT Defender'],
+    ]),
   },
 
   sim_office: {
     id: 'sim_office',
     title: 'Productivity & Office Suite Lab',
     theme: 'blue',
-    modules: makeModules(
-      padToTen(
-        'office',
-        [
-          {
-            id: 'spreadsheet-formulas',
-            title: 'Dynamic Spreadsheet Formulas',
-            description: 'See how SUM, AVERAGE, and IF formulas turn raw tables into live dashboards.',
-            analogy: 'Like a self-updating scorekeeper that recalculates the whole leaderboard instantly.',
-            stepLabels: ['Raw Cells', 'Formula Parse', 'Auto Compute', 'Live Chart'],
-            steps: [
-              'Numbers are organized cleanly into labeled rows and columns.',
-              'Formulas like =SUM(B2:B10) reference cell ranges dynamically.',
-              'Whenever a single cell changes, totals update in milliseconds.',
-              'Linked bar and pie charts redraw automatically.',
-            ],
-            key1: ['Cell References', 'Reference cells like B2 instead of hardcoding numbers.'],
-            key2: ['Instant Accuracy', 'Formulas eliminate manual addition mistakes.'],
-            funFact: 'VisiCalc (1979) was the first spreadsheet program that turned PCs into business tools.',
-            badge: 'Formula Pro',
-          },
-        ],
-        [
-          'Conditional Formatting Rules',
-          'Clean Slide Storytelling',
-          'Document Styles & Headings',
-          'Pivot Table Summaries',
-          'Cloud Co-Editing & Versions',
-          'Keyboard Shortcut Speed',
-          'Data Validation Dropdowns',
-          'Chart Selection Guide',
-          'Professional Email Formatting',
-        ],
-        'productivity'
-      ),
-      'process_flow'
-    ),
+    modules: makeDomainSeries('office', 'process_flow', [
+      ['Dynamic Spreadsheet Formulas', 'Watch SUM, AVERAGE, and MAX formulas recalculate totals the instant a cell updates.', 'Like a scoreboard that updates team standings the second someone scores.', 'VisiCalc (1979) was the first spreadsheet program that turned PCs into business tools.', ['Enter Grades', 'Write =SUM()', 'Edit Cell', 'Live Total'], ['Reference cells like B1:B3 instead of typing totals', 'Live formulas eliminate manual arithmetic errors'], 'Formula Pro'],
+      ['Conditional Formatting Rules', 'Highlight top scores green and overdue tasks red automatically using spreadsheet rules.', 'Like magic highlighters that color-code your notes while you type.', 'Color scales make spotting outliers in 1,000-row tables effortless.', ['Select Range', 'Set >85 Rule', 'Apply Colors', 'Spot Trends'], ['Visual rules draw eyes to problems immediately', 'Rules update dynamically when numbers change'], 'Format Wizard'],
+      ['Clean Slide Storytelling', 'Turn dense paragraphs into 1 big idea, 3 bullets, and a clear visual chart per slide.', 'Like a billboard on a highway—drivers should grasp it in 3 seconds.', 'Using 24pt+ fonts ensures the back row of any classroom can read clearly.', ['One Big Idea', 'Cut Clutter', 'Add Chart', 'Clear Title'], ['Slides support your voice—don’t paste full essays', 'One chart communicates faster than a table of 50 numbers'], 'Slide Designer'],
+      ['Document Styles & Outlines', 'Use H1/H2 heading styles so your report generates an automatic Table of Contents.', 'Like labeling chapter tabs in a binder so anyone jumps straight to page 12.', 'Heading styles also make documents readable for screen-reader accessibility.', ['Tag Headings', 'Auto TOC', 'Consistent Font', 'Clean Export'], ['Use built-in Heading styles instead of manual bold', 'Automatic outlines update page numbers for you'], 'Doc Architect'],
+      ['Pivot Table Summaries', 'Group 500 messy sales rows by category and month in 3 clicks without writing formulas.', 'Like sorting a giant jar of mixed LEGO bricks into neat labeled trays instantly.', 'Pivot tables can summarize millions of rows in seconds.', ['Pick Dataset', 'Drag Category', 'Sum Values', 'Instant Summary'], ['Group raw logs without altering original data', 'Swap rows and columns to answer new questions fast'], 'Pivot Master'],
+      ['Cloud Co-Editing & History', 'Collaborate with teammates live in one document and restore earlier drafts anytime.', 'Like a shared whiteboard with an unlimited undo time machine.', 'Named version checkpoints save you before big group edits.', ['Share Link', 'Live Cursors', 'Comment Thread', 'Restore Draft'], ['Comments keep feedback organized without deleting work', 'Version history lets you recover yesterday’s draft'], 'Cloud Collaborator'],
+      ['Data Validation Dropdowns', 'Prevent typos like "Tehc" or "Finanec" by turning cells into strict choice dropdowns.', 'Like multiple-choice bubbles that make messy handwriting impossible.', 'Clean dropdown inputs prevent broken formulas and mismatched charts.', ['Define List', 'Lock Column', 'Pick Option', 'Clean Data'], ['Dropdowns keep team spellings 100% consistent', 'Reject invalid dates or negative prices early'], 'Data Steward'],
+      ['Choosing the Right Chart', 'Match bars for comparisons, lines for time trends, and pies for simple 100% splits.', 'Like picking a ruler for length and a stopwatch for time—every tool fits a job.', 'Never use a pie chart with 15 tiny slices—a sorted bar chart is clearer.', ['Identify Goal', 'Compare vs Trend', 'Pick Chart', 'Label Axes'], ['Line charts shine for growth over months/years', 'Bar charts make ranking categories effortless'], 'Chart Strategist'],
+      ['Keyboard Shortcut Speed', 'Save hours every month using Ctrl/Cmd+C, V, Z, F, and arrow jumps across tables.', 'Like learning guitar chords instead of plucking one string at a time.', 'Jumping to the end of a column takes 1 keystroke instead of 10 seconds of scrolling.', ['Select Block', 'Copy / Paste', 'Find & Replace', 'Undo Fast'], ['Cmd/Ctrl+Z and Cmd/Ctrl+F are daily superpowers', 'Arrow + Shift selects entire data ranges cleanly'], 'Speed Pro'],
+      ['Clear Email & Memo Writing', 'Structure school or team emails with a clear Subject, 2-line Ask, and Action Deadline.', 'Like putting the destination on the front of an envelope before sealing it.', 'Putting the key request in the first sentence doubles response speed.', ['Clear Subject', 'State Purpose', 'Bullet Dates', 'Polite Signoff'], ['Keep one topic per email for fast replies', 'Bold deadlines so teammates never miss them'], 'Pro Writer'],
+    ]),
   },
 
   sim_digital_privacy: {
     id: 'sim_digital_privacy',
     title: 'Digital Privacy & Footprint Lab',
     theme: 'purple',
-    modules: makeModules(
-      padToTen(
-        'privacy',
-        [
-          {
-            id: 'footprint-control',
-            title: 'Digital Footprint & Trackers',
-            description: 'Toggle browser cookies, GPS permissions, and 2FA to minimize your online exposure.',
-            analogy: 'Like closing curtains and locking your front door before leaving the house.',
-            stepLabels: ['Site Visit', 'Tracker Probe', 'Privacy Shield', 'Safe Session'],
-            steps: [
-              'Visiting a website sends device headers and IP info.',
-              'Third-party scripts try to read cookies across unrelated sites.',
-              'Privacy controls block unnecessary trackers and restrict GPS.',
-              'Your personal identity remains protected while browsing.',
-            ],
-            key1: ['Least Privilege', 'Only grant camera, mic, or GPS when truly needed.'],
-            key2: ['2FA Protection', 'Two-factor codes block logins even if a password leaks.'],
-            funFact: 'Blocking third-party cookies stops most cross-site ad tracking automatically.',
-            badge: 'Privacy Guardian',
-          },
-        ],
-        [
-          'Strong Passphrase Builder',
-          'Two-Factor Authentication',
-          'App Permission Audits',
-          'Public Wi-Fi Safety',
-          'Phishing Link Inspection',
-          'Private Browsing vs VPN',
-          'Social Media Audience Locks',
-          'Safe Oversharing Check',
-          'Data Breach Response',
-        ],
-        'digital privacy'
-      ),
-      'process_flow'
-    ),
+    modules: makeDomainSeries('privacy', 'process_flow', [
+      ['Digital Footprint & Trackers', 'Toggle browser cookies, GPS permissions, and 2FA to cut your online tracking exposure.', 'Like closing curtains and locking your front door before leaving home.', 'Blocking third-party cookies stops most cross-site ad tracking automatically.', ['Site Visit', 'Probe Trackers', 'Shield Active', 'Safe Browse'], ['Limit GPS, camera, and mic to trusted apps', '2FA blocks logins even if your password leaks'], 'Privacy Guardian'],
+      ['Strong Passphrase Builder', 'Compare "password123" (cracked in milliseconds) vs 4 random words ("horse-battery-staple").', 'Like upgrading a luggage zip tie to a 20-digit bank vault combination.', 'Length beats weird symbols—a 16-character passphrase takes centuries to guess.', ['Pick 4 Words', 'Add Number', 'Unique Per Site', 'Vault Stored'], ['Never reuse the same password on two sites', 'Password managers remember unique keys for you'], 'Passphrase Pro'],
+      ['Two-Factor Authentication', 'See how authenticator codes stop hackers even when they steal your password.', 'Like needing both a house key AND a secret handshake to step inside.', 'App-based 2FA codes rotate every 30 seconds offline.', ['Enter Password', '6-Digit TOTP', 'Verify Match', 'Account Safe'], ['Authenticator apps beat SMS texts against SIM swaps', 'Save backup recovery codes in a safe offline place'], '2FA Defender'],
+      ['App Permission Audits', 'Spot why a simple flashlight or calculator app should never ask for your contacts or GPS.', 'Like a bookstore clerk asking to copy your house keys—say no!', 'Reviewing app permissions monthly removes silent background trackers.', ['Open Settings', 'Check Mic/GPS', 'Deny Unneeded', 'Privacy Restored'], ['Only allow location "While Using the App"', 'Revoke permissions from apps you rarely open'], 'Permission Auditor'],
+      ['Public Wi-Fi & HTTPS Locks', 'Watch how HTTPS encrypts your homework and logins on coffee-shop or airport Wi-Fi.', 'Like sending letters in locked steel boxes instead of open postcards.', 'Look for the HTTPS lock—never enter passwords on plain HTTP pages.', ['Join Cafe Wi-Fi', 'Check HTTPS', 'TLS Encrypts', 'Zero Snooping'], ['HTTPS scrambles traffic between phone and server', 'Turn off auto-join for open public networks'], 'HTTPS Explorer'],
+      ['Spotting Phishing Links', 'Inspect lookalike domains like "g00gle-login.net" before ever clicking or typing.', 'Like checking a uniform badge closely before trusting someone at the door.', 'Over 90% of account compromises begin with a deceptive link or urgent email.', ['Urgent Alert', 'Hover Link', 'Spot Fake Domain', 'Delete Safely'], ['Hover links to inspect the real domain before clicking', 'Urgency ("Act in 5 mins!") is the #1 phishing clue'], 'Phish Spotter'],
+      ['Incognito vs Real Privacy', 'Learn what Private Browsing hides (local history) vs what it does NOT hide (network/site logins).', 'Like erasing footprints in your hallway while still walking in full view outside.', 'Incognito clears local cookies on close, not your IP address from websites.', ['Open Private Tab', 'Local Cleared', 'IP Still Seen', 'Use Tracker Block'], ['Private tabs help on shared school computers', 'Tracker blockers and HTTPS protect you in transit'], 'Browser Pro'],
+      ['Social Media Audience Locks', 'Switch posts from "Public Worldwide" to "Friends Only" and strip photo GPS EXIF tags.', 'Like putting a photo album in your living room instead of taping it on a billboard.', 'Photos taken on phones can embed exact GPS coordinates unless stripped.', ['Upload Photo', 'Strip GPS EXIF', 'Friends Only', 'Safe Sharing'], ['Lock down who can see your posts and tag you', 'Never post school schedules or home addresses publicly'], 'Social Guardian'],
+      ['Permanent Screenshot Trail', 'Understand why "disappearing" messages can still be saved or screenshotted forever.', 'Like shouting a secret in a crowded room—once heard, you cannot un-send it.', 'Think for 5 seconds before posting anything angry or private.', ['Draft Post', '5-Sec Pause', 'Check Impact', 'Smart Choice'], ['Assume any message could be screenshotted', 'Build a positive reputation you are proud of'], 'Digital Citizen'],
+      ['Data Breach Response Plan', 'Know the 3 immediate steps if a site you use suffers a password leak.', 'Like changing your locker combination right away if someone saw the numbers.', 'Changing the leaked password AND any site where you reused it stops domino hacks.', ['Breach Alert', 'Change Password', 'Enable 2FA', 'Monitor Account'], ['Rotate compromised passwords immediately', 'Unique passwords ensure one breach never spreads'], 'Breach Responder'],
+    ]),
   },
 
   sim_intro_finance: {
     id: 'sim_intro_finance',
     title: 'Financial Literacy & Wealth Lab',
     theme: 'green',
-    modules: makeModules(
-      padToTen(
-        'fin',
-        [
-          {
-            id: 'compound-growth',
-            title: 'Power of Compound Interest',
-            description: 'Use live sliders to see how saving early multiplies money exponentially over time.',
-            analogy: 'Like a snowball rolling downhill—each turn picks up more snow on top of old snow.',
-            stepLabels: ['Monthly Save', 'Earn Return', 'Reinvest Gain', 'Exponential Curve'],
-            steps: [
-              'You set aside a consistent monthly amount from earnings or allowance.',
-              'Your balance earns an annual return.',
-              'Next year, you earn returns on both your deposits AND past gains.',
-              'Over 10–30 years, growth accelerates sharply upward.',
-            ],
-            key1: ['Time Multiplier', 'Starting 5 years earlier can double final wealth.'],
-            key2: ['Consistency', 'Small monthly habits beat rare big deposits.'],
-            funFact: 'At 8% annual return, money roughly doubles every 9 years (Rule of 72).',
-            badge: 'Compound Champion',
-          },
-        ],
-        [
-          'Needs vs Wants Filter',
-          'Emergency Fund Buffer',
-          'Simple vs Compound Interest',
-          'Inflation & Buying Power',
-          'Rule of 72 Estimator',
-          'Smart Goal Setting',
-          'Opportunity Cost Tradeoffs',
-          'Tracking Hidden Subscriptions',
-          'Avoiding Impulse Buys',
-        ],
-        'personal finance'
-      ),
-      'growth_chart'
-    ),
+    modules: makeDomainSeries('fin', 'growth_chart', [
+      ['Power of Compound Interest', 'Use live sliders to see how saving early multiplies money exponentially over time.', 'Like a snowball rolling downhill—each turn picks up more snow on top of old snow.', 'At 8% annual return, money roughly doubles every 9 years (Rule of 72).', ['Monthly Save', 'Earn Return', 'Reinvest Gain', 'Exponential Curve'], ['Starting 5 years earlier can double final wealth', 'Small monthly habits beat rare big deposits'], 'Compound Champion'],
+      ['Needs vs Wants Filter', 'Separate daily essentials (food, school books) from upgrades and impulse buys.', 'Like packing water and shoes before picking souvenirs for a hike.', 'Waiting 48 hours before buying a "want" cuts impulse spending in half.', ['Spot Purchase', 'Essential Check', '48-Hour Pause', 'Smart Save'], ['Needs keep you healthy and learning', 'Delaying wants frees money for bigger goals'], 'Smart Spender'],
+      ['Emergency Fund Buffer', 'Build a 3-month rainy-day cushion so unexpected repairs never force debt.', 'Like keeping a spare tire in the trunk before going on a road trip.', 'Even a $500 starter emergency fund prevents most late fees and stress.', ['Set Target', 'Auto Save', 'Unexpected Cost', 'Zero Debt'], ['Keep emergency cash in a safe savings account', 'Only use the buffer for true surprises'], 'Safety Builder'],
+      ['Simple vs Compound Growth', 'Compare flat simple interest lines against curving compound growth over 20 years.', 'Simple interest adds one scoop a year; compound interest grows the whole ice cream tub.', 'Over 30 years at 8%, compound interest earns 3x more than simple interest.', ['Same Principal', 'Year 5 Split', 'Year 15 Gap', '3x Advantage'], ['Simple interest ignores past gains', 'Reinvesting earnings creates the upward curve'], 'Growth Analyst'],
+      ['Inflation & Buying Power', 'See why $100 stuffed under a mattress buys less every year as prices rise ~3% annually.', 'Like a slow leak in a bicycle tire—cash sitting idle loses purchasing power.', 'Money in a 0% piggy bank loses value to inflation; invested money outpaces it.', ['Cash Today', '3% Price Rise', 'Idle Loss', 'Beat Inflation'], ['Inflation shrinks what idle cash can buy', 'Earning interest above inflation grows real wealth'], 'Inflation Fighter'],
+      ['Rule of 72 Doubling Estimator', 'Divide 72 by your annual interest rate to estimate how many years it takes to double money.', 'Like a quick mental stopwatch for how fast your savings jar doubles.', '72 divided by 8% equals 9 years; 72 divided by 12% equals just 6 years!', ['Pick Return %', '72 ÷ Rate', 'Doubling Years', 'Plan Timeline'], ['Higher returns cut doubling time sharply', 'Check fees too—2% fees slow doubling by years'], 'Rule of 72 Pro'],
+      ['SMART Financial Goals', 'Turn vague wishes ("be rich") into Specific, Measurable, Time-bound monthly targets.', 'Like setting a GPS destination instead of driving without a map.', 'Breaking a $600 laptop goal into $50/month for 12 months makes it achievable.', ['Pick Exact Goal', 'Divide by Months', 'Track Milestone', 'Goal Reached'], ['Write down the exact dollar target and date', 'Automate small weekly progress'], 'Goal Achiever'],
+      ['Opportunity Cost Tradeoffs', 'See what future experiences you give up whenever you spend money on something else today.', 'Choosing pizza today means giving up the concert ticket fund tomorrow.', 'Every dollar spent today is also a missed dollar that could have compounded for years.', ['Compare Options', 'Calculate Future', 'Weigh Value', 'Conscious Choice'], ['Ask "What else could this money do for me?"', 'Spend happily on things you truly value'], 'Tradeoff Thinker'],
+      ['Hidden Subscription Audit', 'Spot how three tiny $10/month apps quietly drain $360 every year.', 'Like a tiny dripping faucet that fills an entire bathtub overnight.', 'Checking monthly bank statements catches forgotten free-trial renewals.', ['List Apps', 'Sum Annual Cost', 'Cancel Unused', 'Reclaim $360/yr'], ['Multiply monthly fees by 12 to see true cost', 'Set calendar reminders before free trials end'], 'Leak Stopper'],
+      ['Beating Impulse Advertising', 'Recognize countdown timers and "Only 1 Left!" tricks designed to rush your wallet.', 'Like seeing through a magic trick once you know how the trapdoor works.', 'One-click checkout removes friction so you spend before thinking.', ['See Ad Hook', 'Pause & Close', 'Compare Price', 'Keep Your Cash'], ['Ignore artificial "ending soon" countdowns', 'Remove saved cards for impulse-prone apps'], 'Mindful Buyer'],
+    ]),
   },
 
   sim_fintech: {
     id: 'sim_fintech',
     title: 'FinTech & Digital Payments Lab',
     theme: 'cyan',
-    modules: makeModules(
-      padToTen(
-        'fintech',
-        [
-          {
-            id: 'instant-payments',
-            title: 'Instant QR & Tokenized Payments',
-            description: 'Follow how digital wallets turn your card into a one-time encrypted token in seconds.',
-            analogy: 'Like using a temporary movie ticket barcode instead of handing over your house key.',
-            stepLabels: ['Scan QR', 'Tokenize ID', 'Bank Check', 'Instant Settle'],
-            steps: [
-              'Student scans a merchant QR code and confirms with PIN or Face ID.',
-              'Phone generates a single-use encrypted payment token.',
-              'Payment network checks balance and fraud rules in milliseconds.',
-              'Merchant receives instant confirmation while card numbers stay hidden.',
-            ],
-            key1: ['Tokenization', 'Merchants never see your real bank card number.'],
-            key2: ['Biometric Lock', 'Device + PIN/biometrics stops unauthorized taps.'],
-            funFact: 'Modern instant payment rails process thousands of transfers every single second.',
-            badge: 'FinTech Explorer',
-          },
-        ],
-        [
-          'UPI & Real-Time Rails',
-          'Digital Wallet Security',
-          'Fraud Anomaly Detection',
-          'Peer-to-Peer Transfers',
-          'Cross-Border Remittances',
-          'Micro-Savings Apps',
-          'Credit Score Basics',
-          'Open Banking APIs',
-          'Receipt & Ledger Sync',
-        ],
-        'FinTech'
-      ),
-      'process_flow'
-    ),
+    modules: makeDomainSeries('fintech', 'process_flow', [
+      ['Instant QR & Tokenized Payments', 'Follow how mobile wallets turn your card into a one-time encrypted token in seconds.', 'Like a single-use movie ticket instead of handing over your house key.', 'Modern instant payment rails process thousands of transfers every second.', ['Scan QR', '1-Time Token', 'Bank Check', 'Settled'], ['Merchants never see your raw card number', 'Biometrics lock unauthorized phone taps'], 'FinTech Explorer'],
+      ['Real-Time Payment Rails (UPI)', 'Trace how instant bank-to-bank transfers verify accounts and settle 24/7 with zero delay.', 'Like a super-fast digital courier running straight between two bank vaults.', 'Unlike old wire transfers that closed on weekends, real-time rails never sleep.', ['Enter Handle', 'PIN Auth', 'Switch Route', 'Instant Credit'], ['24/7 settlement works even on holidays', 'Double-check recipient name before confirming'], 'Instant Pay Pro'],
+      ['Digital Wallet Security', 'See how hardware secure enclaves store payment keys separately from regular phone apps.', 'Like keeping gold inside a phone’s locked steel safe rather than on the desktop.', 'Apple Pay and Google Wallet require Face ID/fingerprint for every tap.', ['Wake Wallet', 'Biometric Check', 'Secure Enclave', 'Encrypted Tap'], ['Hardware chips isolate keys from malware', 'Stolen phones cannot tap without biometrics'], 'Wallet Guardian'],
+      ['AI Fraud Anomaly Detection', 'Watch payment networks flag impossible travel or unusual midnight purchases in 50ms.', 'Like a bank guard noticing your card was used in London and Tokyo 5 minutes apart.', 'Risk engines score location, device ID, and spending speed before approving.', ['Card Swipe', 'Location Check', 'Velocity Score', 'Block or Pass'], ['Real-time scoring catches stolen cards fast', 'SMS/app alerts let you freeze lost cards in 1 tap'], 'Fraud Hunter'],
+      ['Peer-to-Peer Splitting', 'Split dinner or group project costs cleanly without IOUs or forgotten cash.', 'Like dividing a pizza bill evenly with one tap instead of hunting for change.', 'Always verify the handle spelling—P2P transfers are usually instant and final.', ['Create Split', 'Verify Friend', 'Send Share', 'Balanced'], ['Send a $1 test first for large transfers', 'Never send P2P money to strangers promising prizes'], 'Split Master'],
+      ['Cross-Border Remittances', 'Compare hidden bank exchange markups against transparent digital FX transfers.', 'Like checking both the ticket price and baggage fees before booking a flight.', 'Traditional international wires can cost 6% in hidden spread fees; FinTech cuts that.', ['Enter Currency', 'Check Mid-Rate', 'Low Fee Route', 'Fast Arrival'], ['Watch for hidden exchange-rate markups', 'Compare total received amount before sending'], 'FX Navigator'],
+      ['Micro-Savings & Round-Ups', 'Round a $3.40 coffee up to $4.00 and sweep $0.60 automatically into savings.', 'Like dropping spare coins into a jar after every purchase—except digital.', 'Automatic round-ups can quietly save $300–$600 a year without feeling tight.', ['Buy $3.40', 'Round to $4', 'Sweep $0.60', 'Grow Jar'], ['Tiny frictionless transfers build saving habits', 'Pair round-ups with fee-free student accounts'], 'Round-Up Saver'],
+      ['Credit Score Fundamentals', 'Learn how paying on time (35%) and low card usage (<30%) build strong credit.', 'Like a trustworthiness report card that lowers future loan rates.', 'Even one missed payment stays on credit reports for years—autopay prevents it.', ['Pay On Time', 'Keep Usage Low', 'Build History', 'Top Score'], ['Always pay the full statement balance monthly', 'Keep balances well below 30% of your limit'], 'Credit Builder'],
+      ['Open Banking APIs', 'Authorize budgeting apps to read your balances securely using OAuth tokens—never passwords.', 'Like giving a valet key that drives the car without opening the glovebox.', 'Modern Open Banking replaces risky password sharing with revocable permissions.', ['Approve Scope', 'OAuth Token', 'Read Balances', 'Revoke Anytime'], ['Never type your bank password into third-party sites', 'Revoke app tokens you stop using'], 'API Connector'],
+      ['Digital Receipts & Auto-Categorizing', 'Turn messy merchant codes into clean Food, Books, and Transport spending charts automatically.', 'Like a smart assistant sorting all your paper receipts into labeled folders.', 'Categorized receipts make spotting budget leaks effortless at month-end.', ['Payment Clears', 'Match Category', 'Update Chart', 'Monthly Insight'], ['Review auto-tags weekly for accuracy', 'Spotting trends early keeps budgets healthy'], 'Ledger Syncer'],
+    ]),
   },
 
   sim_finance_budget: {
     id: 'sim_finance_budget',
     title: 'Banking & Smart Budgeting Lab',
     theme: 'green',
-    modules: makeModules(
-      padToTen(
-        'budget',
-        [
-          {
-            id: 'rule-50-30-20',
-            title: '50 / 30 / 20 Budget Planner',
-            description: 'Adjust income, Needs, Wants, and Savings sliders to balance your monthly plan.',
-            analogy: 'Like dividing a dinner plate into balanced portions so nothing runs short.',
-            stepLabels: ['Net Income', '50% Needs', '30% Wants', '20% Savings'],
-            steps: [
-              'Start with your monthly take-home allowance or paycheck.',
-              'Allocate ~50% to essentials: food, school supplies, transport.',
-              'Reserve ~30% for fun, hobbies, and outings guilt-free.',
-              'Automate ~20% into savings before spending on extras.',
-            ],
-            key1: ['Pay Yourself First', 'Move savings out right when income arrives.'],
-            key2: ['Zero Overdraft', 'Staying within category caps prevents bank fees.'],
-            funFact: 'Automating your savings transfer makes you 3x more likely to hit your target.',
-            badge: 'Budget Master',
-          },
-        ],
-        [
-          'Checking vs Savings Accounts',
-          'Reading Bank Statements',
-          'Avoiding Overdraft Fees',
-          'Debit vs Credit Cards',
-          'Student Expense Tracking',
-          'Sinking Funds for Big Goals',
-          'Direct Deposit Splitting',
-          'Safe ATM Habits',
-          'Monthly Cashflow Review',
-        ],
-        'banking & budgeting'
-      ),
-      'budget_pie'
-    ),
+    modules: makeDomainSeries('budget', 'budget_pie', [
+      ['50 / 30 / 20 Budget Planner', 'Adjust income, Needs, Wants, and Savings sliders to balance your monthly plan.', 'Like dividing a dinner plate into healthy portions so nothing runs short.', 'Automating your 20% savings transfer makes you 3x more likely to hit your goal.', ['Monthly Income', '50% Needs', '30% Wants', '20% Savings'], ['Cover essentials first, then pay your future self', 'Clear limits prevent end-of-month stress'], 'Budget Master'],
+      ['Checking vs Savings Accounts', 'Use checking for daily debit purchases and high-yield savings for untouched goals.', 'Checking is your daily backpack; savings is your locked home closet.', 'Keeping goals in separate savings removes the temptation to spend them accidentally.', ['Receive Pay', 'Daily Checking', 'Goal Savings', 'Earn Interest'], ['Checking is for bills and debit cards', 'Savings earns interest while protecting goal cash'], 'Account Pro'],
+      ['Reading Bank Statements', 'Verify deposits, pending holds, and merchant names to catch billing errors early.', 'Like checking your grocery receipt before leaving the store.', 'Pending restaurant or gas holds can temporarily look larger than final charges.', ['Open Statement', 'Match Receipts', 'Spot Mistakes', 'Dispute Fast'], ['Review statements monthly for unknown charges', 'Report card errors promptly for full protection'], 'Statement Pro'],
+      ['Avoiding Overdraft Fees', 'Keep a $100 buffer and turn off overdraft "courtesy" traps that charge $35 per slip.', 'Like leaving 20% fuel reserve in the tank so you never stall on a bridge.', 'Overdraft fees cost billions a year—declining a card for $0 fee is much smarter.', ['Check Balance', 'Keep Buffer', 'Low-Balance Alert', '$0 Fees'], ['Opt out of expensive overdraft coverage', 'Set SMS alerts whenever checking drops below $50'], 'Zero-Fee Saver'],
+      ['Debit vs Credit Cards', 'Understand that debit spends your cash today while credit is a short-term loan.', 'Debit takes water from your canteen now; credit writes an IOU due next month.', 'Credit cards carry 20%+ APR interest if you fail to pay the full balance on time.', ['Tap Card', 'Debit = Own Cash', 'Credit = Loan', 'Pay In Full'], ['Only spend on credit what is already in checking', 'Paying 100% by due date means $0 interest'], 'Card Smart'],
+      ['Sinking Funds for Big Goals', 'Save $40/month all year for predictable expenses like gifts, bikes, or summer camp.', 'Like filling small buckets monthly instead of trying to carry a lake in one trip.', 'Sinking funds stop annual costs from blowing up a single month’s budget.', ['List Annual Cost', 'Divide by 12', 'Auto-Transfer', 'Stress-Free Buy'], ['Predictable yearly costs aren’t emergencies', 'Separate buckets keep big expenses painless'], 'Sinking Fund Pro'],
+      ['Direct Deposit Pay Splitting', 'Automatically route 80% of paychecks to checking and 20% straight to savings.', 'What you don’t see in checking, you won’t accidentally spend on snacks.', 'Out-of-sight savings grows steadily without requiring daily willpower.', ['Paycheck Arrives', '80% Checking', '20% Savings', 'Hands-Free Growth'], ['Pay yourself first before buying wants', 'Automate splits on payday morning'], 'Auto Splitter'],
+      ['Safe ATM & Cash Habits', 'Use in-network bank ATMs, shield your PIN, and check card readers for loose skimmers.', 'Like locking your bike and covering your locker combo at school.', 'Out-of-network ATMs can charge double fees (from both the ATM owner and your bank).', ['Find Bank ATM', 'Inspect Slot', 'Shield PIN', 'Take Receipt'], ['Avoid $5 out-of-network ATM fees', 'Wiggle the card slot gently to check for skimmers'], 'ATM Guardian'],
+      ['Zero-Based Monthly Budgeting', 'Assign every single dollar of income a job (Bills, Fun, Savings) until remaining = $0.', 'Like giving every teammate on the field a clear position before kickoff.', 'Zero-based budgeting doesn’t mean spending everything—savings is a job too!', ['Total Income', 'Assign Needs', 'Assign Savings', '$0 Unassigned'], ['Every dollar gets an intentional purpose', 'Flexible adjustments let you move funds mid-month'], 'Zero-Base Pro'],
+      ['Monthly Cashflow Checkup', 'Compare planned budget vs actual spending in 10 minutes to spot trends cleanly.', 'Like a coach watching game film to sharpen next week’s plays.', 'Budgets aren’t strict prisons—each month teaches you how to tune next month.', ['Compare Plan', 'Find Overages', 'Celebrate Wins', 'Tune Next Month'], ['Adjust unrealistic categories rather than quitting', 'Track net worth rising month by month'], 'Cashflow Coach'],
+    ]),
   },
 
   sim_stock_market: {
     id: 'sim_stock_market',
     title: 'Stock Market & Investing Lab',
     theme: 'green',
-    modules: makeModules(
-      padToTen(
-        'stocks',
-        [
-          {
-            id: 'market-growth',
-            title: 'Long-Term Index Growth',
-            description: 'Simulate diversified stock market growth and see why patience beats daily guessing.',
-            analogy: 'Like owning tiny slices of 500 different orchards instead of betting on one apple tree.',
-            stepLabels: ['Buy Shares', 'Market Waves', 'Diversify', 'Long Horizon'],
-            steps: [
-              'Buying a share gives you partial ownership in a real business.',
-              'Prices move up and down daily as news and earnings arrive.',
-              'Diversified index funds spread risk across hundreds of companies.',
-              'Holding for 10+ years smooths out short-term dips.',
-            ],
-            key1: ['Diversification', 'Broad index funds lower single-company risk.'],
-            key2: ['Long Horizon', 'Time in the market beats timing short-term swings.'],
-            funFact: 'The Amsterdam Stock Exchange (1602) is the oldest stock market still running.',
-            badge: 'Market Navigator',
-          },
-        ],
-        [
-          'What Is a Stock Share?',
-          'Supply & Demand Pricing',
-          'Index Funds & ETFs',
-          'Dividends Explained',
-          'Bull vs Bear Markets',
-          'Dollar-Cost Averaging',
-          'Risk vs Return Spectrum',
-          'Reading a Company Ticker',
-          'Reinvesting Dividends',
-        ],
-        'investing'
-      ),
-      'growth_chart'
-    ),
+    modules: makeDomainSeries('stocks', 'growth_chart', [
+      ['Long-Term Index Growth', 'Simulate diversified stock growth and see why patience beats daily guessing.', 'Like owning tiny slices of 500 different orchards instead of betting on one tree.', 'The Amsterdam Stock Exchange (1602) is the oldest stock market still running.', ['Buy Index', 'Ride Waves', 'Diversify', 'Long Horizon'], ['Broad index funds lower single-company risk', 'Time in the market beats timing short swings'], 'Market Navigator'],
+      ['What Is a Stock Share?', 'See how buying a share makes you a real part-owner in a business’s future profits.', 'Like owning one slice of a neighborhood bakery and sharing its profits.', 'Companies sell shares publicly (IPO) to raise money for new factories and R&D.', ['IPO Launch', 'Buy 1 Share', 'Company Grows', 'Value Rises'], ['Stock prices reflect future expected profits', 'Shareholders can even vote on company proposals'], 'Owner Mindset'],
+      ['Supply, Demand & Stock Prices', 'Watch stock prices jump when buyers outnumber sellers after strong earnings reports.', 'Like concert tickets doubling in price when a band sells out the stadium.', 'Every trade requires both a willing buyer and a willing seller at that price.', ['Earnings Beat', 'More Buyers', 'Bids Climb', 'New Price'], ['Prices move continuously as news arrives', 'Short-term noise differs from long-term value'], 'Order Book Pro'],
+      ['Index Funds & ETFs', 'Own 500 top companies in one simple ETF instead of trying to pick a single winner.', 'Like ordering a sampler platter instead of guessing which single dish is best.', 'Low-cost index ETFs often charge under 0.05% per year in fees.', ['Pick Index ETF', 'Instant 500 Mix', 'Tiny 0.05% Fee', 'Steady Track'], ['Most active stock pickers trail broad index funds', 'ETFs trade easily during market hours'], 'Index Builder'],
+      ['Dividends & Passive Income', 'Earn regular cash payouts from profitable companies and reinvest them into more shares.', 'Like an apple tree dropping extra seeds that grow into even more trees.', 'Dividend reinvestment (DRIP) quietly buys extra shares every quarter.', ['Own Shares', 'Quarter Profit', 'Cash Dividend', 'Buy More Shares'], ['Dividends reward patient long-term owners', 'Reinvesting dividends accelerates compounding'], 'Dividend Pro'],
+      ['Bull vs Bear Markets', 'Understand why 20% market drops ("Bears") are normal sales on the road to long-term highs.', 'Like winter storms that pass before spring growth returns.', 'Historically, markets have recovered from every bear market and reached new highs.', ['Peak Market', '-20% Bear Dip', 'Stay Calm', 'Recovery High'], ['Panic-selling during dips locks in losses', 'Staying invested captures the fastest rebound days'], 'Steady Investor'],
+      ['Dollar-Cost Averaging (DCA)', 'Invest the exact same amount every month so you buy more shares automatically when prices dip.', 'Like buying more apples whenever the market puts them on 20% discount.', 'Automated monthly investing removes fear and greed from your decisions.', ['Fixed $100/mo', 'Price Drops', 'Buy More Shares', 'Lower Avg Cost'], ['Consistent buying smooths out market volatility', 'You don’t need to guess market tops or bottoms'], 'DCA Strategist'],
+      ['Risk vs Return Spectrum', 'Compare safe Treasury bills, balanced bonds, and higher-growth stocks on one risk ladder.', 'Like choosing between walking on a flat path or climbing a taller scenic peak.', 'Younger investors with 20+ years ahead can handle more short-term stock bumps.', ['Cash / T-Bills', 'Bonds', 'Index Stocks', 'Match Horizon'], ['Higher potential return requires tolerating bumps', 'Short-term cash needs belong in safe savings'], 'Risk Balancer'],
+      ['Reading a Stock Quote', 'Decode Ticker symbol, Market Cap, P/E Ratio, and 52-Week Range in seconds.', 'Like reading a player’s stats card before drafting them onto your team.', 'Market Cap equals share price times total shares—never judge size by share price alone.', ['Check Ticker', 'Market Cap', 'P/E Ratio', '52-Wk Range'], ['Compare company valuation, not just share price', 'Check revenue growth alongside P/E ratio'], 'Quote Reader'],
+      ['Expense Ratios & Fees', 'See how a 1.5% annual fund fee quietly eats 30% of your wealth over 25 years.', 'Like a tiny hole in a bucket—barely noticeable today, huge loss over 20 miles.', 'Choosing a 0.04% index fund instead of a 1.5% fee fund saves tens of thousands.', ['Compare Funds', '0.04% vs 1.5%', '25-Yr Impact', 'Keep Your Gains'], ['Fees compound against you every single year', 'Always check a fund’s expense ratio first'], 'Fee Hawk'],
+    ]),
   },
 
   sim_crypto: {
     id: 'sim_crypto',
     title: 'Digital Money & Crypto Lab',
     theme: 'amber',
-    modules: makeModules(
-      padToTen(
-        'crypto',
-        [
-          {
-            id: 'wallet-signatures',
-            title: 'Public & Private Key Wallets',
-            description: 'Test how cryptographic signatures prove wallet ownership without revealing secrets.',
-            analogy: 'Your public key is a mailbox slot; your private key is the only key that opens the box.',
-            stepLabels: ['Keypair', 'Sign Tx', 'Verify Math', 'Ledger Update'],
-            steps: [
-              'Wallet generates a linked Public Address and Secret Private Key.',
-              'Your private key stamps a mathematical signature onto the transfer.',
-              'Network nodes verify the signature using your Public Address.',
-              'Balances update cleanly while your private key stays offline.',
-            ],
-            key1: ['Guard Seed Phrases', 'Never type or share your 12-word recovery phrase.'],
-            key2: ['Signature Proof', 'Math proves ownership without exposing your secret key.'],
-            funFact: 'A single digital signature cannot be copied onto a different transaction.',
-            badge: 'Crypto Explorer',
-          },
-        ],
-        [
-          'Seed Phrase Backup',
-          'Hot vs Cold Wallets',
-          'Stablecoins Explained',
-          'Decentralized Exchanges',
-          'Spotting Rug Pull Scams',
-          'Network Confirmation Times',
-          'Token Standards',
-          'Multi-Signature Vaults',
-          'Layer-2 Scaling Rollups',
-        ],
-        'digital currency'
-      ),
-      'hashing'
-    ),
+    modules: makeDomainSeries('crypto', 'hashing', [
+      ['Public & Private Key Wallets', 'Test how cryptographic signatures prove ownership without revealing your private key.', 'Your public key is a mailbox slot; your private key is the only key that opens it.', 'A single digital signature cannot be copied onto a different transaction.', ['Keypair', 'Sign Tx', 'Verify Math', 'Vault Safe'], ['Never share your private key or 12-word phrase', 'Math proves ownership without exposing secrets'], 'Crypto Explorer'],
+      ['Seed Phrase Backups', 'See how 12 English words encode a 128-bit master key that restores every wallet address.', 'Like a master recipe card that lets you rebuild your bakery anywhere.', 'Write seed phrases on paper/metal—never screenshot them into cloud photos.', ['Generate Words', 'Write Offline', 'Verify Order', 'Safe Recovery'], ['Anyone with your 12 words controls all funds', 'Checksums detect if even one word is misspelled'], 'Seed Keeper'],
+      ['Hot vs Cold Wallets', 'Compare convenient internet-connected phone wallets against offline hardware vaults.', 'Hot wallet is pocket cash for coffee; cold hardware wallet is your home safe.', 'Long-term savings belong on offline cold signers that never expose keys online.', ['Phone Hot App', 'Daily Spend', 'Hardware Cold', 'Offline Sign'], ['Never keep life savings in an internet hot wallet', 'Hardware wallets confirm addresses on a physical screen'], 'Cold Storage Pro'],
+      ['Stablecoins Explained', 'Explore how USDC and reserve-backed tokens stay pegged 1:1 to $1 USD on-chain.', 'Like digital arcade tokens backed by real dollars locked in an audited bank.', 'Algorithmic stablecoins without real reserves have historically collapsed.', ['Deposit $1 USD', 'Mint 1 Token', 'Fast Transfer', 'Redeem $1 USD'], ['Check independent reserve audits on stablecoins', 'Useful for fast settlement without price swings'], 'Stablecoin Pro'],
+      ['Decentralized Exchanges (AMM)', 'Watch Automated Market Makers swap tokens using liquidity pools (`x * y = k`) without order books.', 'Like a two-bucket scale that adjusts exchange price smoothly as one bucket empties.', 'Liquidity providers earn swap fees but face impermanent loss when prices diverge.', ['Pick Pool', 'x * y = k Curve', 'Execute Swap', 'Tokens Received'], ['Verify exact token contract addresses before swapping', 'Watch slippage % on low-liquidity pools'], 'DEX Explorer'],
+      ['Spotting Crypto Scams', 'Detect fake "Send 1 get 2 back" giveaways, malicious approvals, and rug pulls.', 'If a stranger offers free doubled money, it is 100% a trap.', 'Infinite token approvals let malicious contracts drain your wallet months later.', ['Fake Airdrop', 'Approve Trap', 'Inspect Tx', 'Reject Safely'], ['Never sign blind wallet popups you don’t understand', 'Revoke unused token approvals regularly'], 'Scam Shield'],
+      ['Confirmations & Finality', 'See why exchanges wait for multiple block confirmations before crediting deposits.', 'Waiting until cement sets before walking across a new sidewalk.', 'Different blockchains reach finality in anywhere from 2 seconds to 60 minutes.', ['Tx Broadcast', '1 Confirmation', '6 Confirmations', 'Final Credit'], ['Unconfirmed transactions can still be dropped', 'Wait for full finality on big transfers'], 'Finality Tracker'],
+      ['Token Standards (ERC-20 / NFT)', 'Contrast interchangeable currency tokens (ERC-20) with unique numbered items (ERC-721).', 'Dollar bills are interchangeable (fungible); signed baseball cards are unique (NFTs).', 'Smart contract standards let every wallet display tokens automatically.', ['Pick Standard', 'Fungible Coin', 'Unique ID', 'Wallet Ready'], ['Standards guarantee compatibility across wallets', 'Verify official collection contracts before buying'], 'Token Architect'],
+      ['Multi-Signature Vaults', 'Require 2-of-3 keys (e.g., phone + hardware + backup) before any large transfer moves.', 'Like nuclear launch keys requiring two officers to turn keys together.', 'Team treasuries use 3-of-5 multisig vaults so one lost laptop never loses funds.', ['Propose Spend', 'Key 1 Signs', 'Key 2 Signs', 'Vault Executes'], ['Multisig eliminates single points of failure', 'Even if one key is stolen, funds stay safe'], 'Multisig Guard'],
+      ['Layer-2 Rollups & Scaling', 'Compress hundreds of cheap transfers off-chain and post one compact proof to Layer-1.', 'Like carpooling 50 people in one bus instead of driving 50 separate cars.', 'Optimistic and ZK rollups cut transaction fees by over 95%.', ['Batch 100 Txs', 'Generate Proof', 'Post to L1', '95% Cheaper'], ['Layer-2 inherits Layer-1 security at low cost', 'Bridging requires checking official verified bridges'], 'L2 Scaler'],
+    ]),
   },
 
   sim_global_economy: {
     id: 'sim_global_economy',
     title: 'Global Economics Lab',
     theme: 'cyan',
-    modules: makeModules(
-      padToTen(
-        'econ',
-        [
-          {
-            id: 'supply-chains',
-            title: 'Global Trade & Supply Chains',
-            description: 'Trace how raw resources, factories, shipping, and local demand set everyday prices.',
-            analogy: 'Like a worldwide relay race where different regions specialize in what they do best.',
-            stepLabels: ['Raw Source', 'Factory Hub', 'Ocean Freight', 'Local Store'],
-            steps: [
-              'Raw materials are harvested or mined where resources fit best.',
-              'Specialized factories assemble precision parts into products.',
-              'Cargo ships and planes transport containers across trade routes.',
-              'Local supply and demand balance store prices.',
-            ],
-            key1: ['Specialization', 'Trade lets regions focus on their strongest skills.'],
-            key2: ['Supply & Demand', 'Bottlenecks raise prices until supply catches up.'],
-            funFact: 'Around 80% of international goods travel by ocean container ship.',
-            badge: 'Global Strategist',
-          },
-        ],
-        [
-          'Currency Exchange Rates',
-          'Tariffs & Trade Deals',
-          'Central Banks & Rates',
-          'Inflation Cycles',
-          'GDP & Living Standards',
-          'Renewable Energy Shifts',
-          'Semiconductor Supply Chain',
-          'E-Commerce Logistics',
-          'Circular Economy Recycling',
-        ],
-        'global economics'
-      ),
-      'process_flow'
-    ),
+    modules: makeDomainSeries('econ', 'process_flow', [
+      ['Global Trade & Supply Chains', 'Trace how raw materials, factories, shipping, and local demand set everyday prices.', 'Like a worldwide relay race where each region specializes in what it does best.', 'Around 80% of all international goods travel by ocean container ship.', ['Raw Source', 'Factory Hub', 'Ocean Freight', 'Local Store'], ['Specialization boosts efficiency across borders', 'Bottlenecks raise prices until supply catches up'], 'Global Strategist'],
+      ['Currency Exchange Rates', 'See how tourism, exports, and interest rates shift EUR/USD and INR/USD prices daily.', 'Like trading arcade tokens at different exchange booths depending on crowd demand.', 'A stronger home currency makes imported gadgets cheaper and exports pricier.', ['Compare Currencies', 'FX Demand Shifts', 'Rate Moves', 'Import Impact'], ['Exchange rates float based on trade and rates', 'Watch FX spread fees when traveling abroad'], 'FX Explorer'],
+      ['Supply & Demand Equilibrium', 'Adjust supply and demand curves to watch shortages push prices up and surpluses push down.', 'Like concert tickets pricing up when 10,000 fans want 1,000 seats.', 'At equilibrium price, the number of goods produced matches what buyers want.', ['Supply Curve', 'Demand Curve', 'Spot Shortage', 'Price Balances'], ['Shortages signal producers to make more', 'Surpluses trigger discounts to clear shelves'], 'Market Balancer'],
+      ['Central Banks & Interest Rates', 'Watch central banks raise interest rates to cool inflation and lower them to boost jobs.', 'Like tapping the brakes on a fast car or pressing gas gently on an uphill climb.', 'Higher rates make borrowing pricier, slowing down overheating spending.', ['Check Inflation', 'Raise Rate', 'Slow Borrowing', 'Prices Steady'], ['Interest rate changes take months to ripple through', 'Central banks target steady ~2% inflation'], 'Policy Analyst'],
+      ['Tariffs & Trade Agreements', 'See how import taxes protect local factories while raising shelf prices for shoppers.', 'Like charging an entry toll on foreign trucks bringing apples into town.', 'Free trade zones remove tolls to lower prices and widen consumer choice.', ['Cross Border', 'Apply Tariff', 'Higher Price', 'Trade Shift'], ['Tariffs help domestic makers but raise buyer costs', 'Trade agreements negotiate balanced rules'], 'Trade Strategist'],
+      ['GDP & Economic Output', 'Measure a country’s total goods and services (Consumption + Investment + Gov + Exports).', 'Like counting every meal cooked, app coded, and car built in a year.', 'GDP measures output speed, while median income shows how everyday families live.', ['Sum Spending', 'Add Investment', 'Net Exports', 'Total GDP'], ['GDP tracks overall economic momentum', 'Real GDP adjusts numbers for inflation'], 'Macro Tracker'],
+      ['Semiconductor Supply Chains', 'Follow one smartphone chip across design (US/UK), machines (Netherlands), fabs (Taiwan), and assembly.', 'No single country makes every machine and chemical needed for a modern chip.', 'EUV lithography machines contain over 100,000 precision parts from worldwide suppliers.', ['Chip Design', 'EUV Litho', 'Fab Cleanroom', 'Global Phone'], ['Modern tech depends on global cooperation', 'Fab shutdowns ripple across cars and laptops'], 'Tech Economist'],
+      ['Clean Energy Transitions', 'Compare falling solar/battery costs over the last decade against fossil fuel volatility.', 'Solar panels follow manufacturing learning curves—doubling production cuts cost 20%.', 'Solar electricity is now the cheapest power source in history in sunny regions.', ['Solar Scale', 'Cost Drops -80%', 'Grid Battery', 'Clean Power'], ['Tech learning curves drive green prices down', 'Grid batteries store sunny afternoon power for night'], 'Energy Economist'],
+      ['E-Commerce & Last-Mile Logistics', 'Trace a 2-day package from regional fulfillment robots to neighborhood delivery vans.', 'Like an automated relay station sorting thousands of boxes per minute.', 'Consolidating orders into one delivery box cuts packaging waste and shipping emissions.', ['Warehouse Pick', 'Sort Hub', 'Route Van', 'Front Door'], ['Last-mile delivery is the costliest shipping step', 'Choosing slower consolidated shipping saves fuel'], 'Logistics Pro'],
+      ['Circular Economy & Recycling', 'Shift from "Make -> Use -> Trash" to modular repair, refurbishing, and closed-loop recycling.', 'Like building with reusable LEGO bricks instead of single-use paper cups.', 'Recycling aluminum saves 95% of the energy needed to mine new ore.', ['Design Modular', 'Repair & Reuse', 'Recover Metals', 'Zero Waste'], ['Right-to-repair extends laptop lifespans by years', 'Urban mining recovers gold from old phones'], 'Circular Designer'],
+    ]),
   },
 
   sim_prof_skills: {
     id: 'sim_prof_skills',
     title: 'Professional Skills & Career Lab',
     theme: 'purple',
-    modules: makeModules(
-      padToTen(
-        'career',
-        [
-          {
-            id: 'team-sprint',
-            title: 'High-Performing Team Sprints',
-            description: 'See how clear goals, daily syncs, and constructive feedback ship great projects.',
-            analogy: 'Like a Formula 1 pit crew where every teammate knows their exact role.',
-            stepLabels: ['Set Goal', 'Daily Sync', 'Peer Review', 'Ship Project'],
-            steps: [
-              'Team defines what "done" looks like and splits work fairly.',
-              'Members share blockers early instead of staying stuck silently.',
-              'Peer reviews catch bugs and polish quality.',
-              'Finished project ships on time with shared credit.',
-            ],
-            key1: ['Ownership', 'Follow through on commitments and ask early when blocked.'],
-            key2: ['Constructive Feedback', 'Critique the work kindly, never the person.'],
-            funFact: 'Short 5-minute daily check-ins reduce project surprises dramatically.',
-            badge: 'Team Catalyst',
-          },
-        ],
-        [
-          'Problem-Solving Frameworks',
-          'Giving & Receiving Feedback',
-          'Running Effective Meetings',
-          'Writing Clear Project Specs',
-          'Interview Storytelling (STAR)',
-          'Mentorship & Networking',
-          'Conflict Resolution Steps',
-          'Adaptability Under Change',
-          'Personal Growth Roadmap',
-        ],
-        'career skills'
-      ),
-      'classroom'
-    ),
+    modules: makeDomainSeries('career', 'classroom', [
+      ['High-Performing Team Sprints', 'See how clear goals, daily syncs, and kind peer reviews ship projects on time.', 'Like a Formula 1 pit crew where every teammate knows their exact role.', 'Short 5-minute daily check-ins cut project surprises dramatically.', ['Set Goal', 'Daily Sync', 'Peer Review', 'Ship Win'], ['Share blockers early instead of hiding silently', 'Critique work kindly, never the person'], 'Team Catalyst'],
+      ['Structured Problem Solving', 'Break scary big problems into root cause, 3 options, tradeoff check, and next action.', 'Like fixing a flat bike tire by first finding the nail before pumping air.', 'Defining the true problem clearly is already half the solution.', ['Find Root Cause', 'List 3 Options', 'Pick Best Fit', 'Test Fix'], ['Ask "Why?" 5 times to find root causes', 'Test small fixes before rebuilding everything'], 'Problem Solver'],
+      ['Giving & Receiving Feedback', 'Use "Observation + Impact + Suggestion" so feedback helps teammates grow without sting.', 'Like a coach adjusting your swing angle instead of yelling from the bench.', 'Say "Thank you" first when receiving feedback—you decide later what to apply.', ['Share Fact', 'Explain Impact', 'Suggest Fix', 'Team Grows'], ['Focus feedback on specific behaviors, not labels', 'Ask clarifying questions when receiving notes'], 'Feedback Coach'],
+      ['Running Focused Meetings', 'Send a 3-bullet agenda before meeting and end with clear owners and due dates.', 'A meeting without an agenda is like boarding a train without a destination.', 'Keeping updates async in chat saves everyone hours of calendar time.', ['Send Agenda', 'Stay On Topic', 'Assign Owner', 'Write Notes'], ['Never hold a meeting just to read slides aloud', 'End 5 minutes early with clear next steps'], 'Meeting Lead'],
+      ['STAR Interview Storytelling', 'Turn school projects into crisp Situation, Task, Action, and Result stories in 60 seconds.', 'Like telling a movie trailer—setup, challenge, what YOU did, and the outcome.', 'Focus 60% of your answer on the exact Action YOU took, not just the team.', ['Situation', 'Your Task', 'Action Taken', 'Measurable Result'], ['Quantify results ("cut load time by 40%")', 'Practice 3 versatile STAR stories before interviews'], 'STAR Storyteller'],
+      ['Writing Clear Project Specs', 'Write a 1-page plan (Goal, Non-Goals, Steps, Risks) before writing a single line of code.', 'Like sketching a house floor plan before pouring concrete.', 'Listing "Non-Goals" keeps projects from ballooning out of control.', ['State Goal', 'List Non-Goals', 'Outline Steps', 'Spot Risks'], ['A 15-minute spec saves hours of rework', 'Confirm alignment with teammates early'], 'Spec Architect'],
+      ['Mentorship & Asking Well', 'Write thoughtful mentor questions showing what you already tried instead of vague "help me".', 'Respecting a mentor’s time turns a 10-minute chat into lifelong guidance.', 'People love helping students who show curiosity and follow through.', ['Research First', 'Show Attempts', 'Specific Ask', 'Send Thank-You'], ['Always share what you tried and where you got stuck', 'Update mentors when their advice helped you win'], 'Mentor Connector'],
+      ['Calm Conflict Resolution', 'Separate people from the problem and find shared goals when teammates disagree.', 'Like two builders arguing over paint color—step back and agree on the house vision.', 'Listen fully to the other view before pitching a compromise.', ['Pause Emotion', 'Hear Both Sides', 'Find Shared Goal', 'Agree Trial'], ['Use "I noticed..." instead of blaming "You always..."', 'Run a 1-week trial when two ideas compete'], 'Peacemaker Pro'],
+      ['Adaptability Under Change', 'Pivot cleanly when project requirements shift mid-week without losing momentum.', 'Like a sailor adjusting sails when wind direction changes.', 'Keep modular building blocks so changes only touch one piece.', ['Spot Change', 'Reprioritize', 'Update Team', 'Keep Shipping'], ['Stay calm when plans change—adaptability is rare', 'Ask what matters most under the new deadline'], 'Agile Mind'],
+      ['Personal Skill Roadmap', 'Pick one core technical skill and one communication skill to level up every quarter.', 'Like leveling up both offense and defense in a strategy game.', '30 minutes of deliberate practice daily beats 6 hours of cramming once a month.', ['Audit Skills', 'Pick Top 2', 'Daily 30 Mins', 'Build Project'], ['Track real projects completed, not just videos watched', 'Teach others to cement your own mastery'], 'Growth Planner'],
+    ]),
   },
 
   sim_time_matrix: {
     id: 'sim_time_matrix',
     title: 'Time Management & Focus Lab',
     theme: 'purple',
-    modules: makeModules(
-      padToTen(
-        'time',
-        [
-          {
-            id: 'eisenhower-matrix',
-            title: 'Urgent vs Important Matrix',
-            description: 'Sort daily schoolwork and goals into 4 clear buckets to beat procrastination.',
-            analogy: 'Like packing heavy textbooks in your backpack first so small snacks don’t crush them.',
-            stepLabels: ['Capture All', 'Do Urgent', 'Schedule Goals', 'Cut Noise'],
-            steps: [
-              'List every assignment, chore, and activity out of your head.',
-              'Handle true urgent deadlines first while energy is high.',
-              'Schedule focused blocks for important long-term growth.',
-              'Mute non-urgent distractions so you finish early.',
-            ],
-            key1: ['Single-Tasking', '25 minutes of deep focus beats 2 hours of tab switching.'],
-            key2: ['Top 3 Rule', 'Pick 3 must-win tasks every morning.'],
-            funFact: 'Context-switching between apps can cost up to 40% of productive study time.',
-            badge: 'Focus Master',
-          },
-        ],
-        [
-          'Pomodoro 25/5 Rhythm',
-          'Beating Procrastination',
-          'Energy-Matched Scheduling',
-          'Digital Distraction Audit',
-          'Breaking Big Projects Down',
-          'Weekly Sunday Reset',
-          'Study Environment Design',
-          'Saying No Politely',
-          'Sleep & Memory Consolidation',
-        ],
-        'time management'
-      ),
-      'process_flow'
-    ),
+    modules: makeDomainSeries('time', 'process_flow', [
+      ['Urgent vs Important Matrix', 'Sort assignments and distractions into 4 quadrants so deadlines never sneak up.', 'Like packing heavy textbooks first so small snacks don’t crush them.', 'Context-switching between tabs can cost up to 40% of productive study time.', ['Capture Tasks', 'Q1 Do Now', 'Q2 Schedule', 'Q4 Cut Noise'], ['25 minutes of deep focus beats 2 hours multitasking', 'Pick your Top 3 must-win tasks every morning'], 'Focus Master'],
+      ['Pomodoro 25/5 Rhythm', 'Work 25 minutes with zero distractions, then take a guilt-free 5-minute stretch break.', 'Like sprinting one lap, catching your breath, and sprinting the next.', 'Your brain consolidates memory during short movement breaks—not doomscrolling.', ['Pick 1 Task', '25m Focus', '5m Walk Break', 'Repeat 3x'], ['Stand up and rest eyes during the 5-min break', 'Starting for just 5 minutes beats procrastination'], 'Pomodoro Pro'],
+      ['Beating Procrastination', 'Shrink scary giant assignments into tiny 10-minute "ugly first draft" steps.', 'Like climbing stairs one step instead of trying to leap onto the roof.', 'Perfectionism causes more procrastination than laziness.', ['Name Fear', '10-Min Draft', 'Momentum Hits', 'Polish Later'], ['Lower the starting bar to just opening the doc', 'Celebrate starting, not just finishing'], 'Action Starter'],
+      ['Energy-Matched Scheduling', 'Put hard math/coding in your peak morning energy and easy chores in afternoon dips.', 'Like surfing big waves when the tide is high instead of paddling in mud.', 'Protect your sharpest 2 hours daily from notifications and small chores.', ['Map Energy', 'Guard Peak 2h', 'Batch Easy', 'Rest Night'], ['Do hardest creative work before checking messages', 'Batch routine emails into one 20-min window'], 'Energy Strategist'],
+      ['Digital Distraction Audit', 'Turn off non-human app badges and move distracting games off your home screen.', 'Like putting cookies in a high cupboard when trying to eat healthy.', 'A single phone ping takes up to 15 minutes to regain deep concentration.', ['Silent Badges', 'Phone Across Room', 'Focus Mode ON', 'Deep Work'], ['Only real calls/texts from family need sound', 'Keep study browsers to 1–3 active tabs'], 'Distraction Zero'],
+      ['Breaking Big Projects Down', 'Work backward from Friday’s deadline into Monday–Thursday mini milestones.', 'Like planning pit stops on a road trip so you never run dry on the final mile.', 'Adding a 1-day buffer protects you from printer jams or Wi-Fi hiccups.', ['Check Due Date', 'Split 4 Chunks', 'Add 1-Day Buffer', 'Finish Calmly'], ['Work backward from deadlines onto your calendar', 'Finish the hardest chunk by mid-week'], 'Milestone Planner'],
+      ['Weekly Sunday Reset', 'Spend 15 minutes every Sunday clearing your desk, calendar, and upcoming week priorities.', 'Like laying out school uniform and backpack the night before.', 'Starting Monday with a clear Top 3 list removes morning stress.', ['Clear Desk', 'Check Week', 'Block Study', 'Fresh Start'], ['Review upcoming tests 7 days ahead', 'Keep Sunday resets short and relaxed'], 'Reset Pro'],
+      ['Study Environment Design', 'Train your brain that one clean desk spot means focus, while bed means sleep.', 'Like stepping onto a basketball court—your brain instantly switches into game mode.', 'Good lighting, water nearby, and phone out of sight boost focus effortlessly.', ['Clear Surface', 'Good Light', 'Water Bottle', 'Phone Away'], ['Never study in bed if you want fast sleep', 'Keep only current task tools on your desk'], 'Space Designer'],
+      ['Saying No Politely', 'Protect your study time by declining extra commitments kindly when your plate is full.', 'Saying yes to everything means saying no to sleep and quality.', 'Offering an alternative ("I can help after Friday’s exam") stays kind and clear.', ['Check Capacity', 'Kind Decline', 'Offer Alt Time', 'Keep Balance'], ['Your time is finite—guard it respectfully', 'Under-promising and over-delivering builds trust'], 'Boundary Pro'],
+      ['Sleep & Memory Consolidation', 'See how 8–9 hours of sleep locks daytime lessons into long-term memory overnight.', 'Like hitting "Save" on a video game—pulling all-nighters skips saving!', 'Teens need 8–10 hours of sleep for peak memory, mood, and reaction speed.', ['Learn Daytime', 'Dim Screens', '8-9 Hrs Sleep', 'Recall Locked'], ['Review tough flashcards 20 mins before sleep', 'Blue-light screens right before bed delay deep rest'], 'Sleep Scientist'],
+    ]),
   },
 
   sim_soft_comm: {
     id: 'sim_soft_comm',
     title: 'Communication & Empathy Lab',
     theme: 'blue',
-    modules: makeModules(
-      padToTen(
-        'comm',
-        [
-          {
-            id: 'active-listening',
-            title: 'Active Listening & Clarity',
-            description: 'Follow how attention, paraphrasing, and calm tone turn arguments into teamwork.',
-            analogy: 'Like playing catch—wait until your partner is looking before throwing the ball.',
-            stepLabels: ['Focus Attention', 'Paraphrase', 'Clear Point', 'Shared Plan'],
-            steps: [
-              'Put away distractions and listen to understand, not just reply.',
-              'Summarize what you heard to confirm mutual understanding.',
-              'Share your view calmly using concrete examples.',
-              'Agree on a clear next step both sides respect.',
-            ],
-            key1: ['Listen First', 'People listen better once they feel heard.'],
-            key2: ['Calm Tone', 'Short, kind sentences land better than long debates.'],
-            funFact: 'Over half of emotional meaning comes from tone and body language, not words alone.',
-            badge: 'Communicator Pro',
-          },
-        ],
-        [
-          'Public Speaking Confidence',
-          'Body Language Signals',
-          'Asking Great Questions',
-          'Disagreeing Respectfully',
-          'Storytelling Structure',
-          'Clear Written Updates',
-          'Empathy in Teamwork',
-          'Active Group Discussions',
-          'Presenting Visual Slides',
-        ],
-        'communication'
-      ),
-      'conversation'
-    ),
+    modules: makeDomainSeries('comm', 'conversation', [
+      ['Active Listening & Clarity', 'Follow how attention, paraphrasing, and calm tone turn arguments into teamwork.', 'Like playing catch—wait until your partner is looking before throwing the ball.', 'Over half of emotional meaning comes from tone and body language, not just words.', ['Focus Attention', 'Paraphrase Back', 'Speak Clearly', 'Mutual Plan'], ['Listen to understand, not just wait to talk', 'Short, kind sentences land better than long debates'], 'Communicator Pro'],
+      ['Public Speaking Confidence', 'Replace memorized scripts with 3 anchor points, slow breathing, and friendly eye contact.', 'Like telling an exciting story to friends around a table rather than reading a robot script.', 'Pausing 2 seconds after key points sounds confident and lets ideas sink in.', ['Slow Breath', 'Hook Audience', '3 Anchor Points', 'Strong Close'], ['Speak slower than feels normal—audiences love clarity', 'Look at friendly faces around the room'], 'Stage Star'],
+      ['Body Language Signals', 'Align open posture, steady eye contact, and nodding so your presence matches your words.', 'Like background music in a movie—it sets the mood before anyone speaks.', 'Uncrossed arms and facing the speaker signal openness and respect.', ['Open Posture', 'Eye Contact', 'Calm Gestures', 'Warm Trust'], ['Nod gently to show you are following along', 'Match energy calmly to the room'], 'Presence Pro'],
+      ['Asking Great Questions', 'Ask open "How/What" questions instead of dead-end "Yes/No" questions.', 'Open questions unlock whole stories; yes/no questions close doors.', '"What surprised you most about this project?" beats "Did you like it?"', ['Avoid Yes/No', 'Ask How / What', 'Wait 3 Secs', 'Deep Insight'], ['Leave 3 seconds of silence for thoughtful answers', 'Follow up on interesting details you hear'], 'Curiosity Master'],
+      ['Disagreeing Respectfully', 'Challenge ideas directly while appreciating the teammate ("I like X, what if we also test Y?").', 'Like testing two bridge designs on paper without insulting the engineer.', 'Healthy teams debate ideas passionately and stay friends afterward.', ['Validate Effort', 'Share Concern', 'Propose Alt', 'Test Together'], ['Attack the problem, never the person', 'Look for the kernel of truth in opposing views'], 'Debate Pro'],
+      ['Storytelling Structure', 'Craft compelling demos using Setup -> Conflict/Problem -> Breakthrough -> Takeaway.', 'Every memorable talk follows a clear journey from problem to resolution.', 'Stories make facts 5x easier for listeners to remember next week.', ['Hook & Setup', 'Name Problem', 'Show Solution', 'Clear Lesson'], ['Start with a relatable human moment', 'End with one memorable takeaway'], 'Story Crafter'],
+      ['Clear Written Updates', 'Summarize progress in 3 crisp lines: Done, Next, and Need Help With.', 'Like a tidy sports ticker showing score, quarter, and next play.', 'Busy teammates and teachers read bulleted 3-line updates every time.', ['What Finished', 'What Is Next', 'Any Blocker', 'Fast Alignment'], ['Lead with the headline before background details', 'Keep paragraphs to 2–3 sentences'], 'Update Pro'],
+      ['Empathy in Teamwork', 'Notice when a quiet teammate has a great idea or feels overwhelmed and invite them in.', 'A great captain passes the ball to teammates who haven’t had a shot yet.', 'Psychological safety makes groups smarter because every voice contributes.', ['Spot Quiet Voice', 'Invite Input', 'Share Credit', 'Stronger Team'], ['Ask "Sam, what do you think?" in group talks', 'Celebrate teammates publicly'], 'Empathy Leader'],
+      ['Running Group Discussions', 'Keep brainstorms creative first ("Yes, and...") before filtering ideas calmly.', 'First plant lots of seeds; later pick the strongest sprouts.', 'Evaluating ideas too early shuts down creative breakthroughs.', ['Diverge Ideas', 'Build With "And"', 'Group Themes', 'Pick Top 2'], ['Separate brainstorming from critiquing', 'Give everyone 2 votes to narrow cleanly'], 'Facilitator Pro'],
+      ['Presenting Visual Slides', 'Walk viewers through your chart’s title and takeaway before pointing out numbers.', 'Tell people what the treasure map proves before pointing to every island.', 'Never read bullet points word-for-word off the screen.', ['State Takeaway', 'Point to Trend', 'Tell Story', 'Invite Q&A'], ['Reveal one visual takeaway per slide', 'Face your audience, not the projector wall'], 'Demo Master'],
+    ]),
   },
 
   sim_social_profile: {
     id: 'sim_social_profile',
     title: 'Digital Presence & Portfolio Lab',
     theme: 'cyan',
-    modules: makeModules(
-      padToTen(
-        'profile',
-        [
-          {
-            id: 'student-portfolio',
-            title: 'Building a Standout Portfolio',
-            description: 'See how real projects, clear write-ups, and verified badges build a strong profile.',
-            analogy: 'Like a highlight reel that proves what you can build rather than just listing words.',
-            stepLabels: ['Pick Projects', 'Tell Story', 'Add Proof', 'Share Safely'],
-            steps: [
-              'Select 2–3 real coding, finance, or design projects you built.',
-              'Explain the problem you solved in 3 plain sentences.',
-              'Attach screenshots, live demos, and earned badges.',
-              'Share your portfolio safely without exposing private info.',
-            ],
-            key1: ['Show Proof', 'One working project beats ten buzzwords on a resume.'],
-            key2: ['Stay Safe', 'Never publish personal phone numbers or home addresses.'],
-            funFact: 'Portfolios help students stand out in hackathons, clubs, and university apps.',
-            badge: 'Portfolio Builder',
-          },
-        ],
-        [
-          'Crafting a Clear Bio',
-          'GitHub & Project READMEs',
-          'Safe Online Networking',
-          'Showcasing Lab Badges',
-          'Documenting Learning Wins',
-          'Positive Digital Footprint',
-          'Clean Visual Thumbnails',
-          'Asking Mentors for Feedback',
-          'Keeping Profiles Up to Date',
-        ],
-        'digital portfolios'
-      ),
-      'process_flow'
-    ),
+    modules: makeDomainSeries('profile', 'process_flow', [
+      ['Building a Standout Portfolio', 'See how real projects, clear write-ups, and verified badges build a strong profile.', 'Like a highlight reel proving what you actually built, not just buzzwords.', 'Portfolios help students stand out in hackathons, clubs, and university apps.', ['Pick Best Work', 'Tell Problem', 'Add Screenshots', 'Share Safely'], ['One working mini-project beats ten resume buzzwords', 'Keep private addresses/phones off public pages'], 'Portfolio Builder'],
+      ['Crafting a Clear 2-Line Bio', 'Introduce who you are, what you build, and what you are learning in 25 crisp words.', 'Like a movie tagline—memorable, honest, and easy to grasp in 3 seconds.', 'Skip generic clichés ("hard worker") and name real interests ("Python & FinTech").', ['Who You Are', 'What You Build', 'Learning Focus', '2-Line Polish'], ['Specific topics attract mentors with shared interests', 'Update your bio each semester as you grow'], 'Bio Crafter'],
+      ['Project Case Study Cards', 'Document every project with Problem -> What I Built -> Tech Used -> What I Learned.', 'Like a science fair board boiled down into a clean 30-second read.', 'Listing what broke and how you fixed it impresses teachers and engineers.', ['State Problem', 'Show Screenshot', 'Explain Stack', 'Key Lesson'], ['Always include a working demo or clear screenshot', 'Mention challenges you overcame honestly'], 'Case Study Pro'],
+      ['GitHub & Code READMEs', 'Write friendly READMEs with a 1-line summary, install command, and screenshot.', 'Like putting clear instructions inside a board game box.', 'Well-documented student repos look twice as professional to reviewers.', ['1-Line Pitch', 'Feature List', 'Run Steps', 'Preview Image'], ['Explain how to run your project in 3 steps', 'Keep code organized in clean folders'], 'Repo Pro'],
+      ['Showcasing Verified Badges', 'Organize earned lab completions and certificates cleanly by category.', 'Like displaying merit badges neatly on a sash instead of a messy drawer.', 'Group skills by Tech, Finance, and Leadership so reviewers scan fast.', ['Group By Track', 'Verify Dates', 'Highlight Top 3', 'Ready View'], ['Highlight your newest and strongest completions first', 'Pair every badge with a short note on what you learned'], 'Badge Curator'],
+      ['Safe Online Networking', 'Connect respectfully with teachers, club leads, and peers while keeping privacy locked.', 'Like shaking hands at a science fair while keeping your home key in your pocket.', 'Personalized connection notes ("Loved your robotics talk!") get 5x more replies.', ['Find Mentor', 'Write Warm Note', 'Share Work', 'Stay Safe'], ['Never share private phone numbers in public comments', 'Follow up politely after events'], 'Safe Networker'],
+      ['Documenting Learning Wins', 'Turn small weekly breakthroughs into short "Today I Learned" notes for your log.', 'Like keeping a ship’s captain log—months later you’ll be amazed how far you sailed.', 'Explaining what you learned this week doubles retention and builds proof.', ['Pick 1 Win', 'Write 3 Lines', 'Attach Visual', 'Build Archive'], ['Consistency beats waiting for a "perfect" giant launch', 'Teaching beginners helps you master fundamentals'], 'Learning Logger'],
+      ['Clean Visual Thumbnails', 'Design crisp light-themed project previews with clear titles and zero clutter.', 'Like a clean book cover that makes people want to open chapter one.', 'Use high contrast and 3–5 words max on project cover thumbnails.', ['Clean Frame', '3-Word Title', 'High Contrast', 'Export Crisp'], ['Avoid tiny text inside preview thumbnails', 'Keep card borders and spacing consistent'], 'Thumbnail Pro'],
+      ['Asking Mentors for Reviews', 'Share a live link and ask 1 specific question ("Is my Finance lab easy to follow?").', 'Asking a specific question gets sharp, actionable feedback fast.', 'Thank reviewers and ship their top 2 improvements within 48 hours.', ['Share Link', 'Ask 1 Question', 'Log Feedback', 'Ship Fix'], ['Make it easy to review in under 2 minutes', 'Show how you applied earlier advice'], 'Review Seeker'],
+      ['Semester Portfolio Refresh', 'Archive older beginner experiments and spotlight your top 3 newest builds every term.', 'Like rotating an art gallery so your strongest current work takes center stage.', 'Quality beats quantity—3 great projects shine brighter than 15 half-finished ones.', ['Audit Old Work', 'Keep Top 3', 'Fix Broken Links', 'Fresh Launch'], ['Test every demo link quarterly so zero 404s remain', 'Reflect on how much faster you build now'], 'Portfolio Curator'],
+    ]),
   },
 };

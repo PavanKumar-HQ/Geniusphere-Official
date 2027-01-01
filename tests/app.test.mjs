@@ -209,6 +209,10 @@ test('LAB_CONFIGS provides 10 unique lab modules for every course topic', async 
   for (const id of expectedIds) {
     assert.ok(LAB_CONFIGS[id], `Missing LAB_CONFIGS entry for ${id}`);
     assert.equal(LAB_CONFIGS[id].modules.length, 10, `Expected 10 modules for ${id}, got ${LAB_CONFIGS[id].modules.length}`);
+    for (const mod of LAB_CONFIGS[id].modules) {
+      assert.ok(!mod.description.includes('observe how inputs, rules, and outcomes respond in real time'), `Generic description in ${id}/${mod.id}`);
+      assert.ok(!mod.funFact.includes('core concept tested in real'), `Generic funFact in ${id}/${mod.id}`);
+    }
   }
 });
 

@@ -348,10 +348,7 @@ export const TopicSvgVisual: React.FC<TopicSvgVisualProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-extrabold text-slate-700 shadow-sm">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span>LAB {String(moduleIndex + 1).padStart(2, '0')} · INTERACTIVE SVG STAGE</span>
-        </div>
-        <div className="flex items-center gap-2 text-[11px] font-bold text-slate-500">
-          <span>Signal Load: <strong className="text-blue-700 tabular-nums">{Math.round(scaleFactor * 75)}%</strong></span>
+          <span>LAB {String(moduleIndex + 1).padStart(2, '0')} · {moduleTitle.toUpperCase()}</span>
         </div>
       </div>
       {renderDomainSvg()}
