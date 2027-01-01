@@ -12,6 +12,7 @@ import { LAB_CONFIGS } from './LabData';
 import { TEACHING_LAB_CONFIGS } from './TeachingLabData';
 import { STUDENT_LAB_CONFIGS } from './StudentLabData';
 import { calculateCompoundGrowth, calculateBudgetSplit } from '../../utils/financeSim';
+import { TopicSvgVisual } from './TopicSvgVisual';
 import { useGamification } from '../../hooks/useGamification';
 
 const ALL_CONFIGS = { ...LAB_CONFIGS, ...TEACHING_LAB_CONFIGS, ...STUDENT_LAB_CONFIGS };
@@ -736,134 +737,13 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
               </div>
             </div>
 
-            {/* Clean Light Vector SVG Diagram */}
-            <div className="w-full rounded-2xl bg-gradient-to-br from-sky-50/80 via-white to-indigo-50/80 border border-slate-200/80 p-2 md:p-4 overflow-hidden">
-              <svg viewBox="0 0 680 175" className="w-full h-auto select-none" role="img" aria-label="Step-by-step SVG simulation diagram">
-                <defs>
-                  <linearGradient id="gsSvgLine" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#0284c7" />
-                    <stop offset="100%" stopColor="#10b981" />
-                  </linearGradient>
-                </defs>
-
-                {/* Background track */}
-                <line x1="95" y1="74" x2="585" y2="74" stroke="#cbd5e1" strokeWidth="5" strokeLinecap="round" strokeDasharray="8 8" />
-
-                {/* Topic-specific SVG backdrop motifs */}
-                {(simulationId === 'sim_intro_finance' || simulationId === 'sim_stock_market' || simulationId === 'sim_finance_budget') && (
-                  <g opacity="0.22">
-                    <rect x="75" y="92" width="40" height="32" rx="6" fill="#059669" />
-                    <rect x="238" y="76" width="40" height="48" rx="6" fill="#059669" />
-                    <rect x="401" y="56" width="40" height="68" rx="6" fill="#0284c7" />
-                    <rect x="565" y="34" width="40" height="90" rx="6" fill="#2563eb" />
-                  </g>
-                )}
-
-                {simulationId === 'sim_ai_neural' && (
-                  <g stroke="#93c5fd" strokeWidth="1.5" opacity="0.45">
-                    <line x1="95" y1="74" x2="258" y2="42" />
-                    <line x1="95" y1="74" x2="258" y2="106" />
-                    <line x1="258" y1="42" x2="421" y2="74" />
-                    <line x1="258" y1="106" x2="421" y2="74" />
-                  </g>
-                )}
-
-                {/* Active SVG Progress Line */}
-                <motion.line
-                  x1="95"
-                  y1="74"
-                  x2="585"
-                  y2="74"
-                  stroke="url(#gsSvgLine)"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: steps.length > 1 ? stepIndex / (steps.length - 1) : 1 }}
-                  transition={{ duration: 0.45, ease: 'easeOut' }}
-                />
-
-                {/* Animated Signal Packet */}
-                <motion.circle
-                  cy="74"
-                  r="7"
-                  fill="#2563eb"
-                  animate={{
-                    cx: 95 + (steps.length > 1 ? (stepIndex / (steps.length - 1)) * 490 : 0),
-                  }}
-                  transition={{ duration: 0.45, ease: 'easeOut' }}
-                />
-
-                {/* Interactive Vector Nodes */}
-                {steps.slice(0, 4).map((step, idx) => {
-                  const cx = 95 + idx * 163;
-                  const active = idx === stepIndex;
-                  const done = idx < stepIndex;
-                  const shortLabel = step.label.length > 18 ? `${step.label.slice(0, 16)}..` : step.label;
-
-                  return (
-                    <g
-                      key={step.label}
-                      className="cursor-pointer"
-                      onClick={() => {
-                        setIsPlaying(false);
-                        setStepIndex(idx);
-                      }}
-                    >
-                      {active && (
-                        <motion.circle
-                          cx={cx}
-                          cy="74"
-                          r="32"
-                          fill="rgba(37, 99, 235, 0.14)"
-                          animate={{ r: [28, 35, 28], opacity: [0.6, 0.25, 0.6] }}
-                          transition={{ duration: 1.8, repeat: Infinity }}
-                        />
-                      )}
-                      <circle
-                        cx={cx}
-                        cy="74"
-                        r="24"
-                        fill={active ? '#2563eb' : done ? '#10b981' : '#ffffff'}
-                        stroke={active ? '#1d4ed8' : done ? '#059669' : '#94a3b8'}
-                        strokeWidth="3"
-                      />
-                      <text
-                        x={cx}
-                        y="79"
-                        textAnchor="middle"
-                        fontSize="14"
-                        fontWeight="800"
-                        fill={active || done ? '#ffffff' : '#334155'}
-                      >
-                        {done ? '✓' : idx + 1}
-                      </text>
-                      <text
-                        x={cx}
-                        y="122"
-                        textAnchor="middle"
-                        fontSize="12"
-                        fontWeight="800"
-                        fill={active ? '#1d4ed8' : '#334155'}
-                      >
-                        {shortLabel}
-                      </text>
-                      {active && step.microcopy && (
-                        <text
-                          x={cx}
-                          y="142"
-                          textAnchor="middle"
-                          fontSize="11"
-                          fontWeight="700"
-                          fill="#059669"
-                        >
-                          {step.microcopy}
-                        </text>
-                      )}
-                    </g>
-                  );
-                })}
-              </svg>
-            </div>
+            {/* Topic-Specific Light Vector SVG Visual */}
+            <TopicSvgVisual
+              simulationId={simulationId}
+              stepIndex={stepIndex}
+              stepLabel={steps[stepIndex]?.label || ''}
+              microcopy={steps[stepIndex]?.microcopy}
+            />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               {steps.map((step, idx) => {
