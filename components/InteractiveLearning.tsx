@@ -16,19 +16,6 @@ import { STUDENT_LAB_CONFIGS } from './lab/StudentLabData';
 
 const SPECIAL_LABS: Record<string, { bg: string; hideExit?: boolean; Component: React.LazyExoticComponent<React.ComponentType<{ onClose?: () => void }>> }> = {
     sim_ai_neural: { bg: 'bg-sky-50', hideExit: true, Component: lazy(() => import('../labs/geniusphere-ai-lab/App')) },
-    sim_finance_budget: { bg: 'bg-[#070B1A]', Component: lazy(() => import('../labs/banking-accounts-lab/App')) },
-    sim_soft_comm: { bg: 'bg-[#0A0E1A]', Component: lazy(() => import('../labs/communication-pro_-interactive-lab/App')) },
-    sim_prof_skills: { bg: 'bg-gradient-to-br from-[#0B1220] to-[#111827]', Component: lazy(() => import('../labs/professional-skills-lab_-how-success-really-works/App')) },
-    sim_social_profile: { bg: 'bg-[#0B1220]', Component: lazy(() => import('../labs/social-profile-development-lab/App')) },
-    sim_fintech: { bg: 'bg-[#070B1A]', Component: lazy(() => import('../labs/fintech-discovery-lab/App')) },
-    sim_stock_market: { bg: 'bg-[#070B1A]', Component: lazy(() => import('../labs/stock-market-basics---interactive-lab/App')) },
-    sim_global_economy: { bg: 'bg-[#070B1A]', Component: lazy(() => import('../labs/global-economics-simulation-lab/App')) },
-    sim_crypto: { bg: 'bg-[#050816]', Component: lazy(() => import('../labs/cryptolab_-how-digital-money-works/App')) },
-    sim_intro_finance: { bg: 'bg-[#070B1A]', Component: lazy(() => import('../labs/introduction-to-finance-lab/App')) },
-    sim_digital_privacy: { bg: 'bg-[#070B1A]', Component: lazy(() => import('../labs/digital-privacy-&-footprint-lab/App')) },
-    sim_iot_smart: { bg: 'bg-[#070B1A]', Component: lazy(() => import('../labs/iot-cybersecurity-lab/App')) },
-    sim_blockchain_hash: { bg: 'bg-[#070B1A]', Component: lazy(() => import('../labs/trustlink-blockchain-lab/App')) },
-    sim_office: { bg: 'bg-[#070B1A]', Component: lazy(() => import('../labs/microsoft-office---real-world-skills-lab/App')) },
 };
 
 const LabWrapper: React.FC<{
