@@ -45,24 +45,39 @@ function makeModules(
 
 function padToTen(topicPrefix: string, baseSeeds: TopicModuleSeed[], extraTitles: string[], domainHint: string): TopicModuleSeed[] {
   const result = [...baseSeeds];
+  const verbs = ['Analyzing', 'Simulating', 'Testing', 'Calibrating', 'Validating', 'Optimizing', 'Securing', 'Measuring', 'Balancing', 'Verifying'];
+  const analogies = [
+    'Like tuning the gears of a precision Swiss watch so every second stays accurate.',
+    'Like checking weather radar before planning an outdoor school trip.',
+    'Like sorting puzzle pieces by color and edge before building the picture.',
+    'Like a pilot running a pre-flight dashboard check before takeoff.',
+    'Like testing a bridge model with weights before cars drive across it.',
+    'Like organizing a library shelf so any book can be found in two seconds.',
+    'Like adjusting bike tire pressure before riding up a steep hill.',
+    'Like tasting a recipe step-by-step instead of guessing at the end.',
+    'Like a goalkeeper reading the striker’s angle before making a save.',
+    'Like packing a hiking backpack with essentials on top and zero clutter.',
+  ];
   for (let i = 0; result.length < 10 && i < extraTitles.length; i++) {
     const t = extraTitles[i];
+    const verb = verbs[(i + result.length) % verbs.length];
+    const analogy = analogies[(i + result.length) % analogies.length];
     result.push({
       id: `${topicPrefix}-${result.length + 1}`,
       title: t,
-      description: `Explore how ${t.toLowerCase()} works in ${domainHint} through visual step-by-step simulation.`,
-      analogy: `Think of ${t.toLowerCase()} like a specialized stage in a well-organized ${domainHint} workshop.`,
-      stepLabels: ['Input Signal', 'Core Logic', 'Safety Check', 'Verified Result'],
+      description: `${verb} ${t} in ${domainHint}: observe how inputs, rules, and outcomes respond in real time.`,
+      analogy,
+      stepLabels: [`Load ${t.split(' ')[0]}`, `${verb} Rules`, 'Spot Edge Cases', `${t.split(' ')[0]} Result`],
       steps: [
-        `Initial data or action enters the ${t} stage.`,
-        `The system applies ${t.toLowerCase()} rules to transform the input.`,
-        `Automated checks verify accuracy, fairness, and safety.`,
-        `Clean, reliable output is delivered for ${domainHint}.`,
+        `Start with a live ${t} scenario used in ${domainHint}.`,
+        `${verb} how ${t.toLowerCase()} reacts when key parameters shift.`,
+        `Check what breaks or slows down if ${t.toLowerCase()} safeguards are skipped.`,
+        `Confirm the final ${t.toLowerCase()} outcome produces reliable ${domainHint} results.`,
       ],
-      key1: [t, `Core building block used across modern ${domainHint} systems.`],
-      key2: ['Real-World Impact', `Understanding ${t.toLowerCase()} helps you spot issues early and build better solutions.`],
-      funFact: `${t} is one of the essential skills practiced in real-world ${domainHint} teams.`,
-      badge: `${t.split(' ')[0]} Explorer`,
+      key1: [`Why ${t} Matters`, `Directly shapes speed, accuracy, or safety inside ${domainHint}.`],
+      key2: ['Hands-On Takeaway', `Practicing ${t.toLowerCase()} builds intuition you can apply immediately.`],
+      funFact: `${t} is a core concept tested in real ${domainHint} workflows.`,
+      badge: `${t.split(' ')[0]} Master`,
     });
   }
   return result;

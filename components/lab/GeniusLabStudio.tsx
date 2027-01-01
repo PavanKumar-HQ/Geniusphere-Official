@@ -5,7 +5,7 @@ import {
 } from 'recharts';
 import {
   X, Play, Pause, RotateCcw, Award, Lightbulb, ShieldCheck, AlertTriangle,
-  Cpu, Wifi, Thermometer, Lock, Unlock, ArrowRight, CheckCircle2, Zap
+  Cpu, Wifi, Thermometer, Lock, Unlock, ArrowRight, CheckCircle2, Zap, Menu
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { LAB_CONFIGS } from './LabData';
@@ -579,6 +579,7 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
   const [moduleIndex, setModuleIndex] = useState(0);
   const [stepIndex, setStepIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [doneIds, setDoneIds] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem('gs_studio_completed');
@@ -639,12 +640,22 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
       {/* Top Sticky App Bar */}
       <header className="sticky top-0 z-30 bg-white/90 border-b border-slate-200 px-4 md:px-6 py-3 flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
+          {activeConfig.modules.length > 1 && (
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen(true)}
+              className="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0"
+              aria-label="Open 10 labs menu"
+            >
+              <Menu size={20} />
+            </button>
+          )}
           <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
             <Cpu size={18} />
           </div>
           <div className="min-w-0">
             <h1 className="text-sm md:text-base font-extrabold text-slate-900 truncate">{activeConfig.title}</h1>
-            <p className="text-xs text-slate-500 truncate">{currentModule.title}</p>
+            <p className="text-xs text-slate-500 truncate">Lab {moduleIndex + 1} of {activeConfig.modules.length}: {currentModule.title}</p>
           </div>
         </div>
 
@@ -658,28 +669,87 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
         </button>
       </header>
 
-      {/* Horizontal Module Selector Chips (when > 1 module) */}
-      {activeConfig.modules.length > 1 && (
-        <div className="px-4 md:px-6 py-2.5 bg-white/70 border-b border-slate-200/80 flex gap-2 overflow-x-auto no-scrollbar shrink-0">
-          {activeConfig.modules.map((mod, idx) => (
-            <button
-              key={mod.id}
-              type="button"
-              onClick={() => setModuleIndex(idx)}
-              className={`px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap border transition-all min-h-[38px] ${
-                idx === moduleIndex
-                  ? 'bg-slate-900 border-slate-900 text-white'
-                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              {mod.title}
-            </button>
-          ))}
-        </div>
-      )}
+      {/* Split Layout: Separate Scrollable Left Side Menu + Independent Scrollable Lab Canvas */}
+      <div className="flex-1 flex min-h-0 relative">
+        {/* Desktop Side Menu with Independent Scroll */}
+        <aside className="hidden lg:flex lg:w-72 shrink-0 flex-col border-r border-slate-200/80 bg-white/85 overflow-y-auto p-3.5">
+          <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 px-2 mb-2.5">
+            {activeConfig.modules.length} Topic Labs
+          </div>
+          <div className="space-y-1.5">
+            {activeConfig.modules.map((mod, idx) => {
+              const active = idx === moduleIndex;
+              const done = doneIds.includes(`${simulationId}:${mod.id}`);
+              return (
+                <button
+                  key={mod.id}
+                  type="button"
+                  onClick={() => setModuleIndex(idx)}
+                  className={`w-full text-left p-3 rounded-2xl border transition-all flex items-start justify-between gap-2 ${
+                    active
+                      ? 'bg-blue-600 border-blue-600 text-white shadow-sm'
+                      : 'bg-slate-50/70 border-slate-200/80 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <span className="text-xs font-extrabold leading-snug">
+                    {idx + 1}. {mod.title}
+                  </span>
+                  {done && <CheckCircle2 size={15} className={active ? 'text-white shrink-0' : 'text-emerald-600 shrink-0'} />}
+                </button>
+              );
+            })}
+          </div>
+        </aside>
 
-      {/* Scrollable Workspace */}
-      <main className="flex-1 overflow-y-auto p-4 md:p-6 pb-24">
+        {/* Mobile / Tablet Slide-Over Drawer with Separate Scroll */}
+        <AnimatePresence>
+          {isMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 bg-slate-900/40 lg:hidden flex"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              <motion.div
+                initial={{ x: -280 }}
+                animate={{ x: 0 }}
+                exit={{ x: -280 }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-72 max-w-[85vw] h-full bg-white border-r border-slate-200 p-4 overflow-y-auto shadow-2xl"
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                    {activeConfig.modules.length} Topic Labs
+                  </span>
+                  <button type="button" onClick={() => setIsMenuOpen(false)} className="p-1.5 rounded-lg bg-slate-100">
+                    <X size={18} />
+                  </button>
+                </div>
+                <div className="space-y-1.5">
+                  {activeConfig.modules.map((mod, idx) => (
+                    <button
+                      key={mod.id}
+                      type="button"
+                      onClick={() => {
+                        setModuleIndex(idx);
+                        setIsMenuOpen(false);
+                      }}
+                      className={`w-full text-left p-3 rounded-2xl border text-xs font-extrabold ${
+                        idx === moduleIndex ? 'bg-blue-600 border-blue-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-700'
+                      }`}
+                    >
+                      {idx + 1}. {mod.title}
+                    </button>
+                  ))}
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Scrollable Workspace */}
+        <main className="flex-1 min-w-0 overflow-y-auto p-4 md:p-6 pb-24">
         <div className="max-w-5xl mx-auto space-y-5">
           {/* Header + Analogy */}
           <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-sm space-y-3">
@@ -740,6 +810,8 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
             {/* Topic-Specific Light Vector SVG Visual */}
             <TopicSvgVisual
               simulationId={simulationId}
+              moduleIndex={moduleIndex}
+              moduleTitle={currentModule.title}
               stepIndex={stepIndex}
               stepLabel={steps[stepIndex]?.label || ''}
               microcopy={steps[stepIndex]?.microcopy}
@@ -815,8 +887,9 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
               </button>
             </div>
           </div>
-        </div>
-      </main>
+          </div>
+        </main>
+      </div>
     </div>
   );
 };
