@@ -680,20 +680,36 @@ function App() {
                       initial="initial"
                       animate="animate"
                       exit="exit"
-                      className="pt-32 pb-20 container mx-auto px-6"
+                      className="pt-20 md:pt-24 pb-16 container mx-auto px-4 md:px-6"
                     >
-                      <button onClick={() => handleNavigation('home')} className="flex items-center gap-2 text-slate-600 hover:text-slate-900 transition-colors mb-6 group min-h-[44px]">
-                        <div className="p-2 rounded-full bg-white group-hover:bg-slate-100 border border-slate-200 shadow-sm"><ChevronLeft size={16} /></div>
-                        <span className="text-sm font-bold uppercase tracking-wider">Back to Home</span>
-                      </button>
+                      <div className="mb-8">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                          <div className="flex items-center gap-3">
+                            <button
+                              type="button"
+                              onClick={() => handleNavigation('home')}
+                              className="p-2 rounded-full bg-white hover:bg-slate-100 border border-slate-200 shadow-sm text-slate-700"
+                              aria-label="Back to Home"
+                            >
+                              <ChevronLeft size={16} />
+                            </button>
+                            <div>
+                              <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 leading-tight">Course Catalog</h2>
+                              <p className="text-xs text-slate-500 font-semibold">Track progress, streaks, and jump into courses</p>
+                            </div>
+                          </div>
+                        </div>
 
-                      <div className="mb-12">
-                        <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6">Course Catalog</h2>
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-6 items-stretch">
+                          <div className="lg:col-span-7">
+                            <MyLearningProgress courses={courses} onResumeCourse={handleOpenCourse} />
+                          </div>
+                          <div className="lg:col-span-5">
+                            <CourseLeaderboard ambassadors={ambassadors} />
+                          </div>
+                        </div>
 
-                        <MyLearningProgress courses={courses} onResumeCourse={handleOpenCourse} />
-                        <CourseLeaderboard ambassadors={ambassadors} />
-
-                        <div className="flex flex-wrap gap-2.5 mb-10">
+                        <div className="flex flex-wrap gap-2 mb-6">
                           {['All', ...SECTORS.map(s => s.name)].map(sector => (
                             <button
                               key={sector}
