@@ -541,6 +541,102 @@ const SkillStrengthSandbox: React.FC<{ title: string }> = ({ title }) => {
   );
 };
 
+const ModuleExperimentSandbox: React.FC<{ title: string; stepLabels: string[]; mode: number }> = ({ title, stepLabels, mode }) => {
+  const [sliderVal, setSliderVal] = useState(65);
+  const [scenario, setScenario] = useState<'optimal' | 'mistake' | 'edge'>('optimal');
+  const [checks, setChecks] = useState<[boolean, boolean, boolean]>([true, false, true]);
+
+  if (mode === 1) {
+    const score = Math.min(100, Math.round(sliderVal * 0.85 + 15));
+    return (
+      <div className="space-y-3">
+        <div className="flex items-center justify-between text-xs font-extrabold text-slate-700">
+          <span>{title} Calibration Level</span>
+          <span className="text-blue-600 tabular-nums">{score}% Effective</span>
+        </div>
+        <input
+          type="range"
+          min={10}
+          max={100}
+          value={sliderVal}
+          onChange={(e) => setSliderVal(Number(e.target.value))}
+          className="w-full accent-blue-600 cursor-pointer"
+        />
+        <div className={`p-3 rounded-2xl border text-xs font-bold ${
+          score >= 70 ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'
+        }`}>
+          {score >= 70
+            ? `High reliability achieved for ${title} (${stepLabels[1] || 'Core Logic'} + ${stepLabels[2] || 'Check'} balanced).`
+            : `Increase calibration above 70% to avoid bottlenecks in ${stepLabels[1] || 'processing'}.`}
+        </div>
+      </div>
+    );
+  }
+
+  if (mode === 2) {
+    const outcomes = {
+      optimal: { cls: 'bg-emerald-50 border-emerald-200 text-emerald-900', msg: `Best Practice applied: ${stepLabels[3] || 'Verified output'} runs cleanly with zero errors.` },
+      mistake: { cls: 'bg-rose-50 border-rose-200 text-rose-900', msg: `Common Mistake: skipping "${stepLabels[2] || 'validation'}" causes unreliable results.` },
+      edge: { cls: 'bg-amber-50 border-amber-200 text-amber-900', msg: `Edge Case stress-test: ${title} requires extra fallback handling under heavy load.` },
+    };
+    return (
+      <div className="space-y-3">
+        <div className="text-xs font-extrabold text-slate-700">Test Real-World Cases for {title}:</div>
+        <div className="flex flex-wrap gap-2">
+          {([
+            ['optimal', 'Best Practice'],
+            ['mistake', 'Common Mistake'],
+            ['edge', 'Edge Case'],
+          ] as const).map(([key, lbl]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setScenario(key)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border ${
+                scenario === key ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-slate-200 text-slate-700'
+              }`}
+            >
+              {lbl}
+            </button>
+          ))}
+        </div>
+        <div className={`p-3.5 rounded-2xl border text-xs font-bold ${outcomes[scenario].cls}`}>
+          {outcomes[scenario].msg}
+        </div>
+      </div>
+    );
+  }
+
+  const activeCount = checks.filter(Boolean).length;
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between text-xs font-extrabold text-slate-700">
+        <span>{title} Pipeline Stages Active</span>
+        <span className="text-emerald-600 tabular-nums">{activeCount} / 3</span>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        {[0, 1, 2].map((i) => (
+          <button
+            key={i}
+            type="button"
+            onClick={() => {
+              const next: [boolean, boolean, boolean] = [...checks] as [boolean, boolean, boolean];
+              next[i] = !next[i];
+              setChecks(next);
+            }}
+            className={`p-3 rounded-2xl border text-xs font-bold flex items-center justify-between ${
+              checks[i] ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-white border-slate-200 text-slate-600'
+            }`}
+          >
+            <span className="truncate">{stepLabels[i] || `Stage ${i + 1}`}</span>
+            <span>{checks[i] ? 'ON' : 'OFF'}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 /* ---------- Main Unified Studio ---------- */
 
 export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, onClose }) => {
@@ -622,6 +718,17 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
   };
 
   const renderSandbox = () => {
+    const mode = moduleIndex % 4;
+    if (mode !== 0) {
+      return (
+        <ModuleExperimentSandbox
+          key={`${simulationId}:${moduleIndex}`}
+          title={currentModule.title}
+          stepLabels={steps.map((s) => s.label)}
+          mode={mode}
+        />
+      );
+    }
     if (simulationId === 'sim_ai_neural') return <AISandbox />;
     if (simulationId === 'sim_intro_finance' || simulationId === 'sim_stock_market') return <CompoundWealthSandbox />;
     if (simulationId === 'sim_finance_budget') return <BudgetSandbox />;

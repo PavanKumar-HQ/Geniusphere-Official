@@ -44,7 +44,7 @@ export const TopicSvgVisual: React.FC<TopicSvgVisualProps> = ({
   microcopy,
 }) => {
   const baseOffset = TOPIC_START_OFFSET[simulationId] ?? 0;
-  const variant = (baseOffset + moduleIndex) % 10;
+  const variant = (baseOffset + moduleIndex * 3) % 10;
   const s0 = short(stepLabels[0] || 'Input', 13);
   const s1 = short(stepLabels[1] || 'Process', 13);
   const s2 = short(stepLabels[2] || 'Check', 13);
