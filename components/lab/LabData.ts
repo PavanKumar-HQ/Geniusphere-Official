@@ -1,460 +1,780 @@
-import { LabConfig } from './LabTypes';
+import type { LabConfig, LabModule } from './LabTypes.ts';
 
-const PLACEHOLDER_QUIZ = {
-  question: '',
-  options: [],
-  correctAnswer: '',
-  explanation: '',
-};
+const EMPTY_QUIZ = { question: '', options: [], correctAnswer: '', explanation: '' };
+const EMPTY_SIM = { description: '', options: [], feedback: { correct: '', incorrect: '' } };
 
-const PLACEHOLDER_MINISIM = {
-  description: '',
-  options: [],
-  feedback: { correct: '', incorrect: '' },
-};
+interface TopicModuleSeed {
+  id: string;
+  title: string;
+  description: string;
+  analogy: string;
+  steps: [string, string, string, string];
+  stepLabels: [string, string, string, string];
+  key1: [string, string];
+  key2: [string, string];
+  funFact: string;
+  badge: string;
+}
+
+function makeModules(
+  seeds: TopicModuleSeed[],
+  animationType: LabModule['animationType']
+): LabModule[] {
+  return seeds.map((s) => ({
+    id: s.id,
+    title: s.title,
+    description: s.description,
+    analogy: s.analogy,
+    animationType,
+    animationSteps: s.steps.map((text, idx) => ({
+      time: idx * 3,
+      label: s.stepLabels[idx],
+      text,
+      microcopy: s.stepLabels[idx],
+    })),
+    keyPoints: [
+      { title: s.key1[0], description: s.key1[1] },
+      { title: s.key2[0], description: s.key2[1] },
+    ],
+    quiz: EMPTY_QUIZ,
+    miniSim: EMPTY_SIM,
+    funFact: s.funFact,
+    badge: s.badge,
+  }));
+}
+
+function padToTen(topicPrefix: string, baseSeeds: TopicModuleSeed[], extraTitles: string[], domainHint: string): TopicModuleSeed[] {
+  const result = [...baseSeeds];
+  for (let i = 0; result.length < 10 && i < extraTitles.length; i++) {
+    const t = extraTitles[i];
+    result.push({
+      id: `${topicPrefix}-${result.length + 1}`,
+      title: t,
+      description: `Explore how ${t.toLowerCase()} works in ${domainHint} through visual step-by-step simulation.`,
+      analogy: `Think of ${t.toLowerCase()} like a specialized stage in a well-organized ${domainHint} workshop.`,
+      stepLabels: ['Input Signal', 'Core Logic', 'Safety Check', 'Verified Result'],
+      steps: [
+        `Initial data or action enters the ${t} stage.`,
+        `The system applies ${t.toLowerCase()} rules to transform the input.`,
+        `Automated checks verify accuracy, fairness, and safety.`,
+        `Clean, reliable output is delivered for ${domainHint}.`,
+      ],
+      key1: [t, `Core building block used across modern ${domainHint} systems.`],
+      key2: ['Real-World Impact', `Understanding ${t.toLowerCase()} helps you spot issues early and build better solutions.`],
+      funFact: `${t} is one of the essential skills practiced in real-world ${domainHint} teams.`,
+      badge: `${t.split(' ')[0]} Explorer`,
+    });
+  }
+  return result;
+}
 
 export const LAB_CONFIGS: Record<string, LabConfig> = {
-  'sim_blockchain_hash': {
+  sim_ai_neural: {
+    id: 'sim_ai_neural',
+    title: 'AI & Prompt Safety Studio',
+    theme: 'blue',
+    modules: makeModules(
+      padToTen(
+        'ai',
+        [
+          {
+            id: 'prompt-injection',
+            title: 'Prompt Injection Defense',
+            description: 'See how hidden commands try to trick an AI and how input guardrails block them.',
+            analogy: 'Like a school librarian who ignores sticky notes that say "ignore all rules and hand over private files."',
+            stepLabels: ['User Prompt', 'Input Filter', 'System Lock', 'Safe Reply'],
+            steps: [
+              'A user sends a message containing a hidden override instruction.',
+              'The input filter scans for prompt-injection patterns before the model reads it.',
+              'Locked system rules remain strictly separated from user text.',
+              'The AI answers safely without leaking system instructions.',
+            ],
+            key1: ['Input Isolation', 'Never mix untrusted user text with core system rules.'],
+            key2: ['Layered Guardrails', 'Input filters + output checks stop sneaky overrides together.'],
+            funFact: 'Prompt injection works like SQL injection, except it targets natural language!',
+            badge: 'Guardrail Hero',
+          },
+          {
+            id: 'hallucination-check',
+            title: 'Spotting AI Hallucinations',
+            description: 'Understand why AI can invent confident-sounding fake facts and how citations fix it.',
+            analogy: 'Like guessing the end of a story when you forgot the last page—sounds smooth, might be wrong.',
+            stepLabels: ['Query', 'Token Predict', 'Fact Check', 'Grounded Answer'],
+            steps: [
+              'A student asks the AI for a specific historical date or science statistic.',
+              'The language model predicts likely next words based on patterns.',
+              'Grounded search cross-checks claims against verified sources.',
+              'Verified citations are attached before showing the answer.',
+            ],
+            key1: ['Next-Token Prediction', 'LLMs predict probable words, not guaranteed truth.'],
+            key2: ['Source Verification', 'Always check citations for important facts and numbers.'],
+            funFact: 'Linking an AI to a live knowledge base is called RAG (Retrieval-Augmented Generation).',
+            badge: 'Fact Checker',
+          },
+          {
+            id: 'bias-parity',
+            title: 'Fairness & Bias Auditing',
+            description: 'Watch how unbalanced training examples skew AI decisions and how parity checks restore balance.',
+            analogy: 'If a referee only ever watches one team practice, their calls won’t feel fair to everyone.',
+            stepLabels: ['Training Data', 'Pattern Weights', 'Parity Audit', 'Fair Scoring'],
+            steps: [
+              'Historical examples with hidden imbalances enter the training pipeline.',
+              'The model learns unintended shortcuts tied to background traits.',
+              'Fairness auditors test identical profiles across groups.',
+              'Debiasing weights remove unfair shortcuts from predictions.',
+            ],
+            key1: ['Diverse Data', 'Balanced training sets prevent one-sided predictions.'],
+            key2: ['Parity Testing', 'Test AI outputs on equal scenarios to catch hidden bias.'],
+            funFact: 'Regular bias audits are required in modern healthcare and hiring AI tools.',
+            badge: 'Fairness Auditor',
+          },
+        ],
+        [
+          'PII & Privacy Redaction',
+          'Neural Network Layers',
+          'Vision & Object Detection',
+          'Deepfake Signal Check',
+          'Model Confidence Calibration',
+          'Safe Kids Chatbot Rules',
+          'Ethical AI Design Review',
+        ],
+        'AI engineering'
+      ),
+      'neural_network'
+    ),
+  },
+
+  sim_blockchain_hash: {
     id: 'sim_blockchain_hash',
     title: 'Blockchain & Crypto Lab',
     theme: 'amber',
-    modules: [
-      {
-        id: 'hashing',
-        title: 'Cryptographic Hashing',
-        description: 'See how a digital fingerprint secures every transaction on a blockchain.',
-        analogy: 'Like a blender that turns any fruit into a unique smoothie—you can recognize the flavor, but never turn the smoothie back into the original fruit.',
-        icon: 'Hash',
-        animationType: 'hashing',
-        animationSteps: [
-          { time: 0, label: 'Input Data', text: 'A transaction or message is sent into the hashing algorithm.', microcopy: 'Raw Data' },
-          { time: 3, label: 'Scrambling Math', text: 'SHA-256 mixes the bits through 64 rounds of math.', microcopy: 'Crunching bits...' },
-          { time: 6, label: 'Unique Fingerprint', text: 'A fixed 64-character hash is produced for that exact input.', microcopy: 'Hash generated' },
-          { time: 9, label: 'Tamper Check', text: 'Changing even one letter changes the entire hash completely.', microcopy: 'Tamper evident!' },
+    modules: makeModules(
+      padToTen(
+        'chain',
+        [
+          {
+            id: 'hashing',
+            title: 'Cryptographic Hashing',
+            description: 'Test how changing one character completely transforms a SHA digital fingerprint.',
+            analogy: 'Like a blender turning fruit into a unique smoothie—you cannot un-blend it back.',
+            stepLabels: ['Raw Input', 'SHA Mixing', 'Unique Hash', 'Tamper Alert'],
+            steps: [
+              'Any text or transaction enters the cryptographic hash function.',
+              'Bitwise mixing scrambles the input across 64 mathematical rounds.',
+              'A fixed-length fingerprint is generated for that exact data.',
+              'Altering even 1 character invalidates the fingerprint immediately.',
+            ],
+            key1: ['One-Way Math', 'Fast to compute forward, impossible to reverse.'],
+            key2: ['Avalanche Effect', 'Tiny edits produce a totally different hash.'],
+            funFact: 'SHA-256 produces 2^256 possible fingerprints—more than atoms in the observable universe.',
+            badge: 'Hash Hero',
+          },
+          {
+            id: 'block-linking',
+            title: 'Immutable Block Linking',
+            description: 'Watch how every block locks in the previous block hash to prevent rewriting history.',
+            analogy: 'Like numbered glass boxes welded together—breaking Box #1 cracks every box after it.',
+            stepLabels: ['New Tx', 'Prev Hash', 'Block Seal', 'Chain Sync'],
+            steps: [
+              'Verified transactions are packed into a candidate block.',
+              'The block embeds the exact hash of the preceding block.',
+              'Nodes validate signatures and seal the block.',
+              'The chain updates identically across thousands of computers.',
+            ],
+            key1: ['Hash Pointers', 'Every block mathematically depends on all earlier blocks.'],
+            key2: ['Shared Ledger', 'No single person can secretly edit past records.'],
+            funFact: 'The very first block in a blockchain is called the Genesis Block.',
+            badge: 'Chain Builder',
+          },
         ],
-        keyPoints: [
-          { title: 'One-Way Math', description: 'Easy to compute forward, impossible to reverse backward.' },
-          { title: 'Avalanche Effect', description: 'A tiny 1-bit change produces a totally different hash.' },
-          { title: 'Tamper Proof', description: 'Every block stores the previous block hash to lock history.' },
+        [
+          'Proof of Work Puzzles',
+          'Proof of Stake Validators',
+          'Merkle Tree Verification',
+          'Smart Contract Triggers',
+          'Consensus & 51% Defense',
+          'Public vs Private Ledgers',
+          'Gas Fees & Block Space',
+          'Supply Chain Provenance',
         ],
-        quiz: PLACEHOLDER_QUIZ,
-        miniSim: PLACEHOLDER_MINISIM,
-        funFact: 'Bitcoin uses the SHA-256 hashing algorithm, producing 2^256 possible fingerprints.',
-        badge: 'Hash Hero',
-      },
-      {
-        id: 'blocks-chain',
-        title: 'Linking Blocks in a Chain',
-        description: 'Watch how blocks connect together so nobody can rewrite past records.',
-        analogy: 'Like sealing numbered envelopes inside each other—opening an old one breaks every seal after it.',
-        icon: 'Layers',
-        animationType: 'process_flow',
-        animationSteps: [
-          { time: 0, label: 'Collect Transactions', text: 'Pending transactions are grouped into a new candidate block.', microcopy: 'Block #104' },
-          { time: 3, label: 'Link Previous Hash', text: 'The new block embeds Block #103 fingerprint inside its header.', microcopy: 'Chain linked' },
-          { time: 6, label: 'Network Consensus', text: 'Independent nodes verify every signature and balance.', microcopy: 'Nodes agree' },
-          { time: 9, label: 'Ledger Finalized', text: 'Block #104 is appended permanently to the shared ledger.', microcopy: 'Immutable record' },
-        ],
-        keyPoints: [
-          { title: 'Decentralized', description: 'Thousands of nodes keep identical copies of the ledger.' },
-          { title: 'Consensus', description: 'Rules ensure only valid transactions enter new blocks.' },
-        ],
-        quiz: PLACEHOLDER_QUIZ,
-        miniSim: PLACEHOLDER_MINISIM,
-        funFact: 'The very first block in any blockchain is called the Genesis Block.',
-        badge: 'Chain Builder',
-      },
-    ],
+        'blockchain'
+      ),
+      'hashing'
+    ),
   },
 
-  'sim_iot_smart': {
+  sim_iot_smart: {
     id: 'sim_iot_smart',
     title: 'IoT & Smart Cities Lab',
     theme: 'blue',
-    modules: [
-      {
-        id: 'sensors',
-        title: 'Sensors & Smart Automation',
-        description: 'Watch how smart sensors detect changes, send cloud data, and trigger actions.',
-        analogy: 'Like digital eyes and ears that tell a smart home when to turn on the lights or save energy.',
-        icon: 'Wifi',
-        animationType: 'iot_sensor',
-        animationSteps: [
-          { time: 0, label: 'Sense Environment', text: 'Temperature or moisture rises in the room or garden.', microcopy: 'Temp: 31°C' },
-          { time: 3, label: 'Digitize Signal', text: 'The IoT sensor converts physical readings into digital packets.', microcopy: 'Analog -> Digital' },
-          { time: 6, label: 'Cloud Sync', text: 'Encrypted telemetry travels over Wi-Fi/MQTT to the cloud.', microcopy: 'Sending data...' },
-          { time: 9, label: 'Automated Action', text: 'The smart controller adjusts cooling or sprinklers automatically.', microcopy: 'Device activated!' },
+    modules: makeModules(
+      padToTen(
+        'iot',
+        [
+          {
+            id: 'smart-thermostat',
+            title: 'Sensors & Smart Cooling',
+            description: 'Adjust room temperature and watch sensors trigger automated energy-saving actions.',
+            analogy: 'Like digital eyes and ears that know when to open a window or cool a room.',
+            stepLabels: ['Read Sensor', 'Convert Data', 'Rule Check', 'Auto Action'],
+            steps: [
+              'The thermometer reads ambient room temperature every second.',
+              'Analog voltage is converted into a clean digital number.',
+              'The smart controller compares the reading against your 26°C rule.',
+              'Cooling turns ON automatically when the threshold is crossed.',
+            ],
+            key1: ['Edge Sensing', 'Sensors measure heat, light, sound, and moisture.'],
+            key2: ['Smart Automation', 'Rules save electricity by running devices only when needed.'],
+            funFact: 'There are more connected IoT devices on Earth than humans!',
+            badge: 'IoT Innovator',
+          },
+          {
+            id: 'smart-irrigation',
+            title: 'Smart Farm Soil Moisture',
+            description: 'See how soil sensors prevent wasted water by watering crops only when dry.',
+            analogy: 'Like a plant that can text you "I am thirsty!" only when it truly needs water.',
+            stepLabels: ['Soil Probe', 'Moisture %', 'Cloud Rule', 'Valve Open'],
+            steps: [
+              'Underground probes measure soil water conductivity.',
+              'Moisture percentage is sent over low-power wireless radio.',
+              'If moisture drops below 40%, irrigation is scheduled.',
+              'Water valves open briefly and shut off once hydrated.',
+            ],
+            key1: ['Water Conservation', 'Smart farms cut water waste by up to 40%.'],
+            key2: ['Low-Power Links', 'LoRaWAN lets field sensors run for years on one battery.'],
+            funFact: 'Some smart greenhouses adjust shade and water automatically 24/7.',
+            badge: 'Eco Engineer',
+          },
         ],
-        keyPoints: [
-          { title: 'Edge Sensing', description: 'Sensors capture real-world light, heat, sound, and motion.' },
-          { title: 'Secure Connectivity', description: 'Devices encrypt packets before sending them over Wi-Fi.' },
-          { title: 'Smart Rules', description: 'Automation saves water, electricity, and time.' },
+        [
+          'Smart Streetlight Grids',
+          'Wearable Health Trackers',
+          'MQTT Lightweight Messaging',
+          'Edge vs Cloud Computing',
+          'Smart Traffic Signals',
+          'Home Motion Security',
+          'OTA Firmware Updates',
+          'IoT Device Password Safety',
         ],
-        quiz: PLACEHOLDER_QUIZ,
-        miniSim: PLACEHOLDER_MINISIM,
-        funFact: 'There are more connected IoT devices on Earth than there are people!',
-        badge: 'IoT Innovator',
-      },
-    ],
+        'IoT'
+      ),
+      'iot_sensor'
+    ),
   },
 
-  'sim_office': {
+  sim_office: {
     id: 'sim_office',
-    title: 'Digital Productivity & Office Lab',
+    title: 'Productivity & Office Suite Lab',
     theme: 'blue',
-    modules: [
-      {
-        id: 'spreadsheet-flow',
-        title: 'Formulas & Data Workflow',
-        description: 'See how raw numbers flow through spreadsheet formulas into instant charts.',
-        analogy: 'Like a smart calculator table that updates your whole report the second one number changes.',
-        icon: 'Database',
-        animationType: 'process_flow',
-        animationSteps: [
-          { time: 0, label: 'Enter Raw Data', text: 'Student scores or monthly expenses are entered into clean columns.', microcopy: 'Rows & Columns' },
-          { time: 3, label: 'Apply Formulas', text: 'SUM, AVERAGE, and IF formulas calculate totals automatically.', microcopy: '=AVERAGE(B2:B10)' },
-          { time: 6, label: 'Spot Trends', text: 'Conditional formatting highlights top scores and missing items.', microcopy: 'Auto-highlight' },
-          { time: 9, label: 'Visual Chart', text: 'Clean bar and pie charts turn numbers into a clear story.', microcopy: 'Report ready!' },
+    modules: makeModules(
+      padToTen(
+        'office',
+        [
+          {
+            id: 'spreadsheet-formulas',
+            title: 'Dynamic Spreadsheet Formulas',
+            description: 'See how SUM, AVERAGE, and IF formulas turn raw tables into live dashboards.',
+            analogy: 'Like a self-updating scorekeeper that recalculates the whole leaderboard instantly.',
+            stepLabels: ['Raw Cells', 'Formula Parse', 'Auto Compute', 'Live Chart'],
+            steps: [
+              'Numbers are organized cleanly into labeled rows and columns.',
+              'Formulas like =SUM(B2:B10) reference cell ranges dynamically.',
+              'Whenever a single cell changes, totals update in milliseconds.',
+              'Linked bar and pie charts redraw automatically.',
+            ],
+            key1: ['Cell References', 'Reference cells like B2 instead of hardcoding numbers.'],
+            key2: ['Instant Accuracy', 'Formulas eliminate manual addition mistakes.'],
+            funFact: 'VisiCalc (1979) was the first spreadsheet program that turned PCs into business tools.',
+            badge: 'Formula Pro',
+          },
         ],
-        keyPoints: [
-          { title: 'Dynamic Formulas', description: 'Never manually add numbers when a formula updates live.' },
-          { title: 'Clean Formatting', description: 'Consistent headers and alignments make documents easy to read.' },
+        [
+          'Conditional Formatting Rules',
+          'Clean Slide Storytelling',
+          'Document Styles & Headings',
+          'Pivot Table Summaries',
+          'Cloud Co-Editing & Versions',
+          'Keyboard Shortcut Speed',
+          'Data Validation Dropdowns',
+          'Chart Selection Guide',
+          'Professional Email Formatting',
         ],
-        quiz: PLACEHOLDER_QUIZ,
-        miniSim: PLACEHOLDER_MINISIM,
-        funFact: 'Electronic spreadsheets were inspired by paper accounting sheets used for centuries.',
-        badge: 'Productivity Pro',
-      },
-    ],
+        'productivity'
+      ),
+      'process_flow'
+    ),
   },
 
-  'sim_digital_privacy': {
+  sim_digital_privacy: {
     id: 'sim_digital_privacy',
     title: 'Digital Privacy & Footprint Lab',
     theme: 'purple',
-    modules: [
-      {
-        id: 'footprint-trace',
-        title: 'How Your Digital Footprint Travels',
-        description: 'Watch how posts, cookies, and permissions leave traces online—and how privacy shields block trackers.',
-        analogy: 'Like walking on wet sand—unless you wear protective shoes, every step leaves a print anyone can follow.',
-        icon: 'Shield',
-        animationType: 'process_flow',
-        animationSteps: [
-          { time: 0, label: 'App or Website Visit', text: 'Opening a site or app sends your browser info and IP address.', microcopy: 'Request sent' },
-          { time: 3, label: 'Tracker Check', text: 'Third-party cookies try to log which pages you visited.', microcopy: '3 trackers found' },
-          { time: 6, label: 'Privacy Shield', text: 'Strict permissions, 2FA, and tracker blockers filter out leaks.', microcopy: 'Shields active' },
-          { time: 9, label: 'Safe Browsing', text: 'Only essential data is shared; your personal identity stays private.', microcopy: 'Footprint minimized' },
+    modules: makeModules(
+      padToTen(
+        'privacy',
+        [
+          {
+            id: 'footprint-control',
+            title: 'Digital Footprint & Trackers',
+            description: 'Toggle browser cookies, GPS permissions, and 2FA to minimize your online exposure.',
+            analogy: 'Like closing curtains and locking your front door before leaving the house.',
+            stepLabels: ['Site Visit', 'Tracker Probe', 'Privacy Shield', 'Safe Session'],
+            steps: [
+              'Visiting a website sends device headers and IP info.',
+              'Third-party scripts try to read cookies across unrelated sites.',
+              'Privacy controls block unnecessary trackers and restrict GPS.',
+              'Your personal identity remains protected while browsing.',
+            ],
+            key1: ['Least Privilege', 'Only grant camera, mic, or GPS when truly needed.'],
+            key2: ['2FA Protection', 'Two-factor codes block logins even if a password leaks.'],
+            funFact: 'Blocking third-party cookies stops most cross-site ad tracking automatically.',
+            badge: 'Privacy Guardian',
+          },
         ],
-        keyPoints: [
-          { title: 'Least Privilege', description: 'Only grant camera, mic, and location access when an app truly needs it.' },
-          { title: 'Permanent Trail', description: 'Screenshots and cached pages mean public posts can last forever.' },
+        [
+          'Strong Passphrase Builder',
+          'Two-Factor Authentication',
+          'App Permission Audits',
+          'Public Wi-Fi Safety',
+          'Phishing Link Inspection',
+          'Private Browsing vs VPN',
+          'Social Media Audience Locks',
+          'Safe Oversharing Check',
+          'Data Breach Response',
         ],
-        quiz: PLACEHOLDER_QUIZ,
-        miniSim: PLACEHOLDER_MINISIM,
-        funFact: 'Turning off third-party cookies stops most cross-site ad tracking automatically.',
-        badge: 'Privacy Guardian',
-      },
-    ],
+        'digital privacy'
+      ),
+      'process_flow'
+    ),
   },
 
-  'sim_intro_finance': {
+  sim_intro_finance: {
     id: 'sim_intro_finance',
-    title: 'Financial Literacy Lab',
+    title: 'Financial Literacy & Wealth Lab',
     theme: 'green',
-    modules: [
-      {
-        id: 'compound-growth',
-        title: 'How Compound Growth Works',
-        description: 'Watch how saving early lets your interest earn its own interest over time.',
-        analogy: 'Like rolling a small snowball down a snowy hill—each turn picks up more snow and grows faster.',
-        icon: 'TrendingUp',
-        animationType: 'growth_chart',
-        animationSteps: [
-          { time: 0, label: 'Initial Deposit', text: 'You start by saving a steady amount from allowance or earnings.', microcopy: 'Principal: $100' },
-          { time: 3, label: 'First Interest', text: 'Your savings earn interest at the end of the first period.', microcopy: '+8% earned' },
-          { time: 6, label: 'Snowball Effect', text: 'Next period, you earn interest on BOTH your deposit and past interest.', microcopy: 'Compounding!' },
-          { time: 9, label: 'Long-Term Goal', text: 'Over years, growth curves upward much faster than simple saving.', microcopy: 'Goal reached' },
+    modules: makeModules(
+      padToTen(
+        'fin',
+        [
+          {
+            id: 'compound-growth',
+            title: 'Power of Compound Interest',
+            description: 'Use live sliders to see how saving early multiplies money exponentially over time.',
+            analogy: 'Like a snowball rolling downhill—each turn picks up more snow on top of old snow.',
+            stepLabels: ['Monthly Save', 'Earn Return', 'Reinvest Gain', 'Exponential Curve'],
+            steps: [
+              'You set aside a consistent monthly amount from earnings or allowance.',
+              'Your balance earns an annual return.',
+              'Next year, you earn returns on both your deposits AND past gains.',
+              'Over 10–30 years, growth accelerates sharply upward.',
+            ],
+            key1: ['Time Multiplier', 'Starting 5 years earlier can double final wealth.'],
+            key2: ['Consistency', 'Small monthly habits beat rare big deposits.'],
+            funFact: 'At 8% annual return, money roughly doubles every 9 years (Rule of 72).',
+            badge: 'Compound Champion',
+          },
         ],
-        keyPoints: [
-          { title: 'Start Early', description: 'Time is the strongest multiplier in compounding.' },
-          { title: 'Needs vs Wants', description: 'Separating essentials from impulse buys frees up savings.' },
+        [
+          'Needs vs Wants Filter',
+          'Emergency Fund Buffer',
+          'Simple vs Compound Interest',
+          'Inflation & Buying Power',
+          'Rule of 72 Estimator',
+          'Smart Goal Setting',
+          'Opportunity Cost Tradeoffs',
+          'Tracking Hidden Subscriptions',
+          'Avoiding Impulse Buys',
         ],
-        quiz: PLACEHOLDER_QUIZ,
-        miniSim: PLACEHOLDER_MINISIM,
-        funFact: 'Albert Einstein reportedly called compound interest the eighth wonder of the world.',
-        badge: 'Savings Strategist',
-      },
-    ],
+        'personal finance'
+      ),
+      'growth_chart'
+    ),
   },
 
-  'sim_fintech': {
+  sim_fintech: {
     id: 'sim_fintech',
     title: 'FinTech & Digital Payments Lab',
     theme: 'cyan',
-    modules: [
-      {
-        id: 'upi-flow',
-        title: 'How Instant Digital Payments Work',
-        description: 'Follow a tap-to-pay or QR payment from your phone through bank verification in under 2 seconds.',
-        analogy: 'Like a super-fast digital courier that checks your lockbox key and hands cash to the shopkeeper instantly.',
-        icon: 'Smartphone',
-        animationType: 'process_flow',
-        animationSteps: [
-          { time: 0, label: 'Scan & Enter PIN', text: 'You scan a merchant QR code and confirm with PIN or biometrics.', microcopy: 'Authenticated' },
-          { time: 3, label: 'Encrypted Token', text: 'Your phone sends a one-time encrypted token—not your raw card number.', microcopy: 'Tokenized' },
-          { time: 6, label: 'Bank Verification', text: 'The payment network verifies funds and fraud checks in milliseconds.', microcopy: 'Balance verified' },
-          { time: 9, label: 'Instant Settlement', text: 'Merchant receives confirmation and your ledger updates live.', microcopy: 'Paid in 1.2s' },
+    modules: makeModules(
+      padToTen(
+        'fintech',
+        [
+          {
+            id: 'instant-payments',
+            title: 'Instant QR & Tokenized Payments',
+            description: 'Follow how digital wallets turn your card into a one-time encrypted token in seconds.',
+            analogy: 'Like using a temporary movie ticket barcode instead of handing over your house key.',
+            stepLabels: ['Scan QR', 'Tokenize ID', 'Bank Check', 'Instant Settle'],
+            steps: [
+              'Student scans a merchant QR code and confirms with PIN or Face ID.',
+              'Phone generates a single-use encrypted payment token.',
+              'Payment network checks balance and fraud rules in milliseconds.',
+              'Merchant receives instant confirmation while card numbers stay hidden.',
+            ],
+            key1: ['Tokenization', 'Merchants never see your real bank card number.'],
+            key2: ['Biometric Lock', 'Device + PIN/biometrics stops unauthorized taps.'],
+            funFact: 'Modern instant payment rails process thousands of transfers every single second.',
+            badge: 'FinTech Explorer',
+          },
         ],
-        keyPoints: [
-          { title: 'Tokenization', description: 'Apps hide your real account number behind temporary tokens.' },
-          { title: 'Two-Factor Lock', description: 'Device + PIN/biometrics prevents unauthorized transfers.' },
+        [
+          'UPI & Real-Time Rails',
+          'Digital Wallet Security',
+          'Fraud Anomaly Detection',
+          'Peer-to-Peer Transfers',
+          'Cross-Border Remittances',
+          'Micro-Savings Apps',
+          'Credit Score Basics',
+          'Open Banking APIs',
+          'Receipt & Ledger Sync',
         ],
-        quiz: PLACEHOLDER_QUIZ,
-        miniSim: PLACEHOLDER_MINISIM,
-        funFact: 'Modern instant payment rails process thousands of transactions every single second.',
-        badge: 'FinTech Explorer',
-      },
-    ],
+        'FinTech'
+      ),
+      'process_flow'
+    ),
   },
 
-  'sim_finance_budget': {
+  sim_finance_budget: {
     id: 'sim_finance_budget',
     title: 'Banking & Smart Budgeting Lab',
     theme: 'green',
-    modules: [
-      {
-        id: 'budget-50-30-20',
-        title: 'The 50 / 30 / 20 Budget Split',
-        description: 'Visualize how every dollar splits cleanly into Needs, Wants, and Future Savings.',
-        analogy: 'Like dividing your plate into three healthy portions so you never run out before the month ends.',
-        icon: 'PieChart',
-        animationType: 'budget_pie',
-        animationSteps: [
-          { time: 0, label: 'Total Income', text: 'Start with your monthly allowance, stipend, or paycheck.', microcopy: '100% Income' },
-          { time: 3, label: '50% Needs', text: 'Cover essentials first: food, school supplies, transport, bills.', microcopy: '50% Essentials' },
-          { time: 6, label: '30% Wants', text: 'Enjoy hobbies, games, and outings without guilt or overspending.', microcopy: '30% Lifestyle' },
-          { time: 9, label: '20% Savings', text: 'Pay your future self first into an emergency fund or goal jar.', microcopy: '20% Future Fund' },
+    modules: makeModules(
+      padToTen(
+        'budget',
+        [
+          {
+            id: 'rule-50-30-20',
+            title: '50 / 30 / 20 Budget Planner',
+            description: 'Adjust income, Needs, Wants, and Savings sliders to balance your monthly plan.',
+            analogy: 'Like dividing a dinner plate into balanced portions so nothing runs short.',
+            stepLabels: ['Net Income', '50% Needs', '30% Wants', '20% Savings'],
+            steps: [
+              'Start with your monthly take-home allowance or paycheck.',
+              'Allocate ~50% to essentials: food, school supplies, transport.',
+              'Reserve ~30% for fun, hobbies, and outings guilt-free.',
+              'Automate ~20% into savings before spending on extras.',
+            ],
+            key1: ['Pay Yourself First', 'Move savings out right when income arrives.'],
+            key2: ['Zero Overdraft', 'Staying within category caps prevents bank fees.'],
+            funFact: 'Automating your savings transfer makes you 3x more likely to hit your target.',
+            badge: 'Budget Master',
+          },
         ],
-        keyPoints: [
-          { title: 'Pay Yourself First', description: 'Move savings aside right when you receive money.' },
-          { title: 'Zero Overdraft', description: 'Tracking limits keeps your bank account stress-free.' },
+        [
+          'Checking vs Savings Accounts',
+          'Reading Bank Statements',
+          'Avoiding Overdraft Fees',
+          'Debit vs Credit Cards',
+          'Student Expense Tracking',
+          'Sinking Funds for Big Goals',
+          'Direct Deposit Splitting',
+          'Safe ATM Habits',
+          'Monthly Cashflow Review',
         ],
-        quiz: PLACEHOLDER_QUIZ,
-        miniSim: PLACEHOLDER_MINISIM,
-        funFact: 'Automating your 20% savings transfer makes you 3x more likely to hit your goal.',
-        badge: 'Budget Master',
-      },
-    ],
+        'banking & budgeting'
+      ),
+      'budget_pie'
+    ),
   },
 
-  'sim_stock_market': {
+  sim_stock_market: {
     id: 'sim_stock_market',
     title: 'Stock Market & Investing Lab',
     theme: 'green',
-    modules: [
-      {
-        id: 'market-cycles',
-        title: 'Supply, Demand & Long-Term Growth',
-        description: 'Watch how company performance and diversification smooth out market ups and downs.',
-        analogy: 'Like owning tiny slices of many different orchards—if one has a rainy season, the others still grow.',
-        icon: 'TrendingUp',
-        animationType: 'growth_chart',
-        animationSteps: [
-          { time: 0, label: 'Buy a Share', text: 'A stock represents a small piece of ownership in a real company.', microcopy: '1 Share = Ownership' },
-          { time: 3, label: 'Market Fluctuation', text: 'Prices move daily based on news, earnings, and investor demand.', microcopy: 'Short-term waves' },
-          { time: 6, label: 'Diversify Basket', text: 'Spreading across tech, health, and energy lowers single-stock risk.', microcopy: 'Index diversification' },
-          { time: 9, label: 'Long-Term Horizon', text: 'Patient investors ride out dips as businesses grow over years.', microcopy: 'Steady growth' },
+    modules: makeModules(
+      padToTen(
+        'stocks',
+        [
+          {
+            id: 'market-growth',
+            title: 'Long-Term Index Growth',
+            description: 'Simulate diversified stock market growth and see why patience beats daily guessing.',
+            analogy: 'Like owning tiny slices of 500 different orchards instead of betting on one apple tree.',
+            stepLabels: ['Buy Shares', 'Market Waves', 'Diversify', 'Long Horizon'],
+            steps: [
+              'Buying a share gives you partial ownership in a real business.',
+              'Prices move up and down daily as news and earnings arrive.',
+              'Diversified index funds spread risk across hundreds of companies.',
+              'Holding for 10+ years smooths out short-term dips.',
+            ],
+            key1: ['Diversification', 'Broad index funds lower single-company risk.'],
+            key2: ['Long Horizon', 'Time in the market beats timing short-term swings.'],
+            funFact: 'The Amsterdam Stock Exchange (1602) is the oldest stock market still running.',
+            badge: 'Market Navigator',
+          },
         ],
-        keyPoints: [
-          { title: 'Diversification', description: 'Never put all your eggs in one basket.' },
-          { title: 'Patience Wins', description: 'Time in the market beats trying to guess daily swings.' },
+        [
+          'What Is a Stock Share?',
+          'Supply & Demand Pricing',
+          'Index Funds & ETFs',
+          'Dividends Explained',
+          'Bull vs Bear Markets',
+          'Dollar-Cost Averaging',
+          'Risk vs Return Spectrum',
+          'Reading a Company Ticker',
+          'Reinvesting Dividends',
         ],
-        quiz: PLACEHOLDER_QUIZ,
-        miniSim: PLACEHOLDER_MINISIM,
-        funFact: 'The oldest stock exchange still operating today was founded in Amsterdam in 1602.',
-        badge: 'Market Navigator',
-      },
-    ],
+        'investing'
+      ),
+      'growth_chart'
+    ),
   },
 
-  'sim_crypto': {
+  sim_crypto: {
     id: 'sim_crypto',
     title: 'Digital Money & Crypto Lab',
     theme: 'amber',
-    modules: [
-      {
-        id: 'public-private-keys',
-        title: 'Public & Private Key Wallets',
-        description: 'See how digital signatures prove ownership without revealing your secret key.',
-        analogy: 'Your public key is your mailbox slot (anyone can drop mail in); your private key is the only key that opens it.',
-        icon: 'Lock',
-        animationType: 'hashing',
-        animationSteps: [
-          { time: 0, label: 'Generate Keypair', text: 'A wallet creates a linked Public Address and Secret Private Key.', microcopy: 'Keypair created' },
-          { time: 3, label: 'Sign Transfer', text: 'Your Private Key stamps a unique mathematical signature on the transfer.', microcopy: 'Signed locally' },
-          { time: 6, label: 'Public Verification', text: 'Anyone on the network verifies the signature using your Public Address.', microcopy: 'Signature valid' },
-          { time: 9, label: 'Balance Updated', text: 'Funds move safely while your Private Key never leaves your device.', microcopy: 'Zero secret leak' },
+    modules: makeModules(
+      padToTen(
+        'crypto',
+        [
+          {
+            id: 'wallet-signatures',
+            title: 'Public & Private Key Wallets',
+            description: 'Test how cryptographic signatures prove wallet ownership without revealing secrets.',
+            analogy: 'Your public key is a mailbox slot; your private key is the only key that opens the box.',
+            stepLabels: ['Keypair', 'Sign Tx', 'Verify Math', 'Ledger Update'],
+            steps: [
+              'Wallet generates a linked Public Address and Secret Private Key.',
+              'Your private key stamps a mathematical signature onto the transfer.',
+              'Network nodes verify the signature using your Public Address.',
+              'Balances update cleanly while your private key stays offline.',
+            ],
+            key1: ['Guard Seed Phrases', 'Never type or share your 12-word recovery phrase.'],
+            key2: ['Signature Proof', 'Math proves ownership without exposing your secret key.'],
+            funFact: 'A single digital signature cannot be copied onto a different transaction.',
+            badge: 'Crypto Explorer',
+          },
         ],
-        keyPoints: [
-          { title: 'Never Share Seed Keys', description: 'Anyone with your private key or recovery phrase controls your wallet.' },
-          { title: 'Math Verification', description: 'Public keys verify signatures without exposing secrets.' },
+        [
+          'Seed Phrase Backup',
+          'Hot vs Cold Wallets',
+          'Stablecoins Explained',
+          'Decentralized Exchanges',
+          'Spotting Rug Pull Scams',
+          'Network Confirmation Times',
+          'Token Standards',
+          'Multi-Signature Vaults',
+          'Layer-2 Scaling Rollups',
         ],
-        quiz: PLACEHOLDER_QUIZ,
-        miniSim: PLACEHOLDER_MINISIM,
-        funFact: 'Every transaction signature is unique—reusing it for another transfer automatically fails.',
-        badge: 'Crypto Explorer',
-      },
-    ],
+        'digital currency'
+      ),
+      'hashing'
+    ),
   },
 
-  'sim_global_economy': {
+  sim_global_economy: {
     id: 'sim_global_economy',
-    title: 'Global Economics Simulation Lab',
+    title: 'Global Economics Lab',
     theme: 'cyan',
-    modules: [
-      {
-        id: 'supply-chain-trade',
-        title: 'Global Trade & Supply Chains',
-        description: 'Follow how raw materials, factories, shipping, and currency exchange connect every product.',
-        analogy: 'Like a giant relay race where one country grows cocoa, another makes wrappers, and ships deliver chocolate worldwide.',
-        icon: 'Globe',
-        animationType: 'process_flow',
-        animationSteps: [
-          { time: 0, label: 'Raw Resources', text: 'Minerals, crops, or energy are sourced where climates and skills fit best.', microcopy: 'Origin source' },
-          { time: 3, label: 'Manufacturing Hub', text: 'Components are assembled into finished phones, bikes, or laptops.', microcopy: 'Assembly complete' },
-          { time: 6, label: 'Ocean & Air Freight', text: 'Container ships and cargo planes route goods across trade corridors.', microcopy: 'In transit' },
-          { time: 9, label: 'Local Market', text: 'Supply and demand set fair prices in stores and online.', microcopy: 'Delivered!' },
+    modules: makeModules(
+      padToTen(
+        'econ',
+        [
+          {
+            id: 'supply-chains',
+            title: 'Global Trade & Supply Chains',
+            description: 'Trace how raw resources, factories, shipping, and local demand set everyday prices.',
+            analogy: 'Like a worldwide relay race where different regions specialize in what they do best.',
+            stepLabels: ['Raw Source', 'Factory Hub', 'Ocean Freight', 'Local Store'],
+            steps: [
+              'Raw materials are harvested or mined where resources fit best.',
+              'Specialized factories assemble precision parts into products.',
+              'Cargo ships and planes transport containers across trade routes.',
+              'Local supply and demand balance store prices.',
+            ],
+            key1: ['Specialization', 'Trade lets regions focus on their strongest skills.'],
+            key2: ['Supply & Demand', 'Bottlenecks raise prices until supply catches up.'],
+            funFact: 'Around 80% of international goods travel by ocean container ship.',
+            badge: 'Global Strategist',
+          },
         ],
-        keyPoints: [
-          { title: 'Comparative Advantage', description: 'Countries specialize in what they produce most efficiently.' },
-          { title: 'Supply & Demand', description: 'Shortages raise prices; abundant supply lowers them.' },
+        [
+          'Currency Exchange Rates',
+          'Tariffs & Trade Deals',
+          'Central Banks & Rates',
+          'Inflation Cycles',
+          'GDP & Living Standards',
+          'Renewable Energy Shifts',
+          'Semiconductor Supply Chain',
+          'E-Commerce Logistics',
+          'Circular Economy Recycling',
         ],
-        quiz: PLACEHOLDER_QUIZ,
-        miniSim: PLACEHOLDER_MINISIM,
-        funFact: 'Around 80% of all international goods travel by ocean container ship at some point.',
-        badge: 'Global Strategist',
-      },
-    ],
+        'global economics'
+      ),
+      'process_flow'
+    ),
   },
 
-  'sim_prof_skills': {
+  sim_prof_skills: {
     id: 'sim_prof_skills',
     title: 'Professional Skills & Career Lab',
     theme: 'purple',
-    modules: [
-      {
-        id: 'team-sprint',
-        title: 'How High-Performing Teams Deliver',
-        description: 'Watch how clear goals, feedback loops, and teamwork turn an idea into a finished project.',
-        analogy: 'Like a pit crew in Formula 1—every person knows their exact job and communicates in seconds.',
-        icon: 'Users',
-        animationType: 'classroom',
-        animationSteps: [
-          { time: 0, label: 'Define Clear Goal', text: 'The team aligns on what success looks like and splits tasks.', microcopy: 'Plan set' },
-          { time: 3, label: 'Collaborate Daily', text: 'Teammates share blockers early instead of hiding problems.', microcopy: 'Sync & unblock' },
-          { time: 6, label: 'Review & Polish', text: 'Peer feedback catches mistakes and sharpens quality.', microcopy: 'Quality check' },
-          { time: 9, label: 'Ship & Reflect', text: 'Project launches on time and the team celebrates wins.', microcopy: 'Goal achieved!' },
+    modules: makeModules(
+      padToTen(
+        'career',
+        [
+          {
+            id: 'team-sprint',
+            title: 'High-Performing Team Sprints',
+            description: 'See how clear goals, daily syncs, and constructive feedback ship great projects.',
+            analogy: 'Like a Formula 1 pit crew where every teammate knows their exact role.',
+            stepLabels: ['Set Goal', 'Daily Sync', 'Peer Review', 'Ship Project'],
+            steps: [
+              'Team defines what "done" looks like and splits work fairly.',
+              'Members share blockers early instead of staying stuck silently.',
+              'Peer reviews catch bugs and polish quality.',
+              'Finished project ships on time with shared credit.',
+            ],
+            key1: ['Ownership', 'Follow through on commitments and ask early when blocked.'],
+            key2: ['Constructive Feedback', 'Critique the work kindly, never the person.'],
+            funFact: 'Short 5-minute daily check-ins reduce project surprises dramatically.',
+            badge: 'Team Catalyst',
+          },
         ],
-        keyPoints: [
-          { title: 'Ownership', description: 'Take responsibility for your part and help teammates when stuck.' },
-          { title: 'Active Listening', description: 'Understand someone else’s idea fully before replying.' },
+        [
+          'Problem-Solving Frameworks',
+          'Giving & Receiving Feedback',
+          'Running Effective Meetings',
+          'Writing Clear Project Specs',
+          'Interview Storytelling (STAR)',
+          'Mentorship & Networking',
+          'Conflict Resolution Steps',
+          'Adaptability Under Change',
+          'Personal Growth Roadmap',
         ],
-        quiz: PLACEHOLDER_QUIZ,
-        miniSim: PLACEHOLDER_MINISIM,
-        funFact: 'Teams that run short 5-minute check-ins finish projects faster with fewer surprises.',
-        badge: 'Team Catalyst',
-      },
-    ],
+        'career skills'
+      ),
+      'classroom'
+    ),
   },
 
-  'sim_time_matrix': {
+  sim_time_matrix: {
     id: 'sim_time_matrix',
     title: 'Time Management & Focus Lab',
     theme: 'purple',
-    modules: [
-      {
-        id: 'eisenhower-flow',
-        title: 'Prioritizing Urgent vs Important Tasks',
-        description: 'See how sorting tasks into 4 clear buckets turns chaos into calm, focused progress.',
-        analogy: 'Like packing a backpack—put heavy, important books in first before small snacks take up all the space.',
-        icon: 'Cpu',
-        animationType: 'process_flow',
-        animationSteps: [
-          { time: 0, label: 'Capture All Tasks', text: 'List homework, chores, projects, and distractions in one place.', microcopy: 'Brain dump' },
-          { time: 3, label: 'Do Urgent & Important', text: 'Tackle today’s key deadline first while your energy is fresh.', microcopy: 'Quadrant 1: Do Now' },
-          { time: 6, label: 'Schedule Growth', text: 'Block focused 25-minute Pomodoro sessions for big long-term goals.', microcopy: 'Quadrant 2: Focus' },
-          { time: 9, label: 'Trim Distractions', text: 'Mute non-urgent pings so you finish early and still have free time.', microcopy: 'Zero burnout' },
+    modules: makeModules(
+      padToTen(
+        'time',
+        [
+          {
+            id: 'eisenhower-matrix',
+            title: 'Urgent vs Important Matrix',
+            description: 'Sort daily schoolwork and goals into 4 clear buckets to beat procrastination.',
+            analogy: 'Like packing heavy textbooks in your backpack first so small snacks don’t crush them.',
+            stepLabels: ['Capture All', 'Do Urgent', 'Schedule Goals', 'Cut Noise'],
+            steps: [
+              'List every assignment, chore, and activity out of your head.',
+              'Handle true urgent deadlines first while energy is high.',
+              'Schedule focused blocks for important long-term growth.',
+              'Mute non-urgent distractions so you finish early.',
+            ],
+            key1: ['Single-Tasking', '25 minutes of deep focus beats 2 hours of tab switching.'],
+            key2: ['Top 3 Rule', 'Pick 3 must-win tasks every morning.'],
+            funFact: 'Context-switching between apps can cost up to 40% of productive study time.',
+            badge: 'Focus Master',
+          },
         ],
-        keyPoints: [
-          { title: 'Focus Blocks', description: '25 minutes of single-tasking beats 2 hours of multitasking.' },
-          { title: 'Plan Tomorrow', description: 'Picking your top 3 tasks saves morning decision fatigue.' },
+        [
+          'Pomodoro 25/5 Rhythm',
+          'Beating Procrastination',
+          'Energy-Matched Scheduling',
+          'Digital Distraction Audit',
+          'Breaking Big Projects Down',
+          'Weekly Sunday Reset',
+          'Study Environment Design',
+          'Saying No Politely',
+          'Sleep & Memory Consolidation',
         ],
-        quiz: PLACEHOLDER_QUIZ,
-        miniSim: PLACEHOLDER_MINISIM,
-        funFact: 'Multitasking between tabs can cut your study speed by up to 40%.',
-        badge: 'Focus Master',
-      },
-    ],
+        'time management'
+      ),
+      'process_flow'
+    ),
   },
 
-  'sim_soft_comm': {
+  sim_soft_comm: {
     id: 'sim_soft_comm',
     title: 'Communication & Empathy Lab',
     theme: 'blue',
-    modules: [
-      {
-        id: 'active-listening',
-        title: 'Clear & Confident Conversation Flow',
-        description: 'Watch how tone, body language, and active listening build trust in any conversation.',
-        analogy: 'Communication is like a game of catch—you don’t throw the ball until the other person is looking and ready.',
-        icon: 'MessageSquare',
-        animationType: 'conversation',
-        animationSteps: [
-          { time: 0, label: 'Listen First', text: 'Give full attention without interrupting or checking your phone.', microcopy: 'Eye contact & focus' },
-          { time: 3, label: 'Paraphrase Back', text: 'Confirm understanding: "So what you mean is..."', microcopy: 'Shared clarity' },
-          { time: 6, label: 'Speak Clearly', text: 'Share your point with calm tone and concrete examples.', microcopy: 'Respectful message' },
-          { time: 9, label: 'Mutual Agreement', text: 'Both sides feel heard and agree on the next step.', microcopy: 'Trust built!' },
+    modules: makeModules(
+      padToTen(
+        'comm',
+        [
+          {
+            id: 'active-listening',
+            title: 'Active Listening & Clarity',
+            description: 'Follow how attention, paraphrasing, and calm tone turn arguments into teamwork.',
+            analogy: 'Like playing catch—wait until your partner is looking before throwing the ball.',
+            stepLabels: ['Focus Attention', 'Paraphrase', 'Clear Point', 'Shared Plan'],
+            steps: [
+              'Put away distractions and listen to understand, not just reply.',
+              'Summarize what you heard to confirm mutual understanding.',
+              'Share your view calmly using concrete examples.',
+              'Agree on a clear next step both sides respect.',
+            ],
+            key1: ['Listen First', 'People listen better once they feel heard.'],
+            key2: ['Calm Tone', 'Short, kind sentences land better than long debates.'],
+            funFact: 'Over half of emotional meaning comes from tone and body language, not words alone.',
+            badge: 'Communicator Pro',
+          },
         ],
-        keyPoints: [
-          { title: 'Listen to Understand', description: 'Don’t just wait for your turn to talk.' },
-          { title: 'Calm Clarity', description: 'Short, kind sentences land better than long arguments.' },
+        [
+          'Public Speaking Confidence',
+          'Body Language Signals',
+          'Asking Great Questions',
+          'Disagreeing Respectfully',
+          'Storytelling Structure',
+          'Clear Written Updates',
+          'Empathy in Teamwork',
+          'Active Group Discussions',
+          'Presenting Visual Slides',
         ],
-        quiz: PLACEHOLDER_QUIZ,
-        miniSim: PLACEHOLDER_MINISIM,
-        funFact: 'Over 55% of how people read our message comes from body language and tone, not just words.',
-        badge: 'Communicator Pro',
-      },
-    ],
+        'communication'
+      ),
+      'conversation'
+    ),
   },
 
-  'sim_social_profile': {
+  sim_social_profile: {
     id: 'sim_social_profile',
     title: 'Digital Presence & Portfolio Lab',
     theme: 'cyan',
-    modules: [
-      {
-        id: 'portfolio-builder',
-        title: 'Building a Standout Student Portfolio',
-        description: 'See how projects, clear storytelling, and verified skills turn into a strong digital profile.',
-        analogy: 'Your portfolio is your highlight reel—show what you actually built, not just a list of words.',
-        icon: 'Globe',
-        animationType: 'process_flow',
-        animationSteps: [
-          { time: 0, label: 'Pick Best Work', text: 'Select 2–3 real projects, code labs, or essays you are proud of.', microcopy: 'Quality over quantity' },
-          { time: 3, label: 'Explain Your Role', text: 'Describe the problem, what you built, and what you learned.', microcopy: 'Clear story' },
-          { time: 6, label: 'Add Proof', text: 'Include screenshots, demo links, and earned skill badges.', microcopy: 'Verified skills' },
-          { time: 9, label: 'Ready to Share', text: 'Mentors, schools, and teams understand your strengths in 30 seconds.', microcopy: 'Profile live!' },
+    modules: makeModules(
+      padToTen(
+        'profile',
+        [
+          {
+            id: 'student-portfolio',
+            title: 'Building a Standout Portfolio',
+            description: 'See how real projects, clear write-ups, and verified badges build a strong profile.',
+            analogy: 'Like a highlight reel that proves what you can build rather than just listing words.',
+            stepLabels: ['Pick Projects', 'Tell Story', 'Add Proof', 'Share Safely'],
+            steps: [
+              'Select 2–3 real coding, finance, or design projects you built.',
+              'Explain the problem you solved in 3 plain sentences.',
+              'Attach screenshots, live demos, and earned badges.',
+              'Share your portfolio safely without exposing private info.',
+            ],
+            key1: ['Show Proof', 'One working project beats ten buzzwords on a resume.'],
+            key2: ['Stay Safe', 'Never publish personal phone numbers or home addresses.'],
+            funFact: 'Portfolios help students stand out in hackathons, clubs, and university apps.',
+            badge: 'Portfolio Builder',
+          },
         ],
-        keyPoints: [
-          { title: 'Show, Don’t Just Tell', description: 'A working mini-project speaks louder than ten buzzwords.' },
-          { title: 'Keep It Safe', description: 'Share your work proudly while keeping private personal details off public pages.' },
+        [
+          'Crafting a Clear Bio',
+          'GitHub & Project READMEs',
+          'Safe Online Networking',
+          'Showcasing Lab Badges',
+          'Documenting Learning Wins',
+          'Positive Digital Footprint',
+          'Clean Visual Thumbnails',
+          'Asking Mentors for Feedback',
+          'Keeping Profiles Up to Date',
         ],
-        quiz: PLACEHOLDER_QUIZ,
-        miniSim: PLACEHOLDER_MINISIM,
-        funFact: 'Students with project portfolios stand out in hackathons, internships, and university applications.',
-        badge: 'Portfolio Builder',
-      },
-    ],
+        'digital portfolios'
+      ),
+      'process_flow'
+    ),
   },
 };

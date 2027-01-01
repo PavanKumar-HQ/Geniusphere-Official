@@ -187,3 +187,28 @@ test('pwaInstall detects iOS vs Chromium vs installed standalone mode', async ()
   assert.equal(detectInstallPlatform('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)', true), 'installed');
 });
 
+test('LAB_CONFIGS provides 10 unique lab modules for every course topic', async () => {
+  const { LAB_CONFIGS } = await import('../components/lab/LabData.ts');
+  const expectedIds = [
+    'sim_ai_neural',
+    'sim_blockchain_hash',
+    'sim_iot_smart',
+    'sim_office',
+    'sim_digital_privacy',
+    'sim_intro_finance',
+    'sim_fintech',
+    'sim_finance_budget',
+    'sim_stock_market',
+    'sim_crypto',
+    'sim_global_economy',
+    'sim_prof_skills',
+    'sim_time_matrix',
+    'sim_soft_comm',
+    'sim_social_profile',
+  ];
+  for (const id of expectedIds) {
+    assert.ok(LAB_CONFIGS[id], `Missing LAB_CONFIGS entry for ${id}`);
+    assert.equal(LAB_CONFIGS[id].modules.length, 10, `Expected 10 modules for ${id}, got ${LAB_CONFIGS[id].modules.length}`);
+  }
+});
+

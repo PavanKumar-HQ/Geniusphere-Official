@@ -5,7 +5,7 @@ import {
 } from 'recharts';
 import {
   X, Play, Pause, RotateCcw, Award, Lightbulb, ShieldCheck, AlertTriangle,
-  Cpu, Wifi, Thermometer, Lock, Unlock, ArrowRight, CheckCircle2, Eye, Zap
+  Cpu, Wifi, Thermometer, Lock, Unlock, ArrowRight, CheckCircle2, Zap
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { LAB_CONFIGS } from './LabData';
@@ -356,6 +356,190 @@ const PrivacySandbox: React.FC = () => {
   );
 };
 
+const FinTechPaymentSandbox: React.FC = () => {
+  const [amount, setAmount] = useState(25);
+  const [pinOk, setPinOk] = useState(true);
+  const [paidCount, setPaidCount] = useState(0);
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <label className="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 flex flex-col gap-1">
+          <span>Payment Amount: <strong className="text-blue-600">${amount}</strong></span>
+          <input type="range" min={5} max={200} step={5} value={amount} onChange={(e) => setAmount(Number(e.target.value))} className="accent-blue-600" />
+        </label>
+        <button
+          type="button"
+          onClick={() => setPinOk(!pinOk)}
+          className={`p-3 rounded-2xl border text-xs font-extrabold flex items-center justify-between ${
+            pinOk ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-rose-50 border-rose-300 text-rose-900'
+          }`}
+        >
+          <span>PIN / Face ID</span>
+          <span>{pinOk ? 'VERIFIED' : 'WRONG PIN'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setPaidCount((c) => c + 1)}
+          className="p-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm"
+        >
+          Tap to Pay ${amount}
+        </button>
+      </div>
+      <div className={`p-3.5 rounded-2xl border text-xs font-bold ${
+        pinOk ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'
+      }`}>
+        {pinOk
+          ? `Token #TK-${1040 + paidCount} verified in 1.1s — $${amount} settled safely without exposing your card number.`
+          : 'Transfer blocked! Biometric / PIN lock prevented unauthorized payment.'}
+      </div>
+    </div>
+  );
+};
+
+const EconomySupplySandbox: React.FC = () => {
+  const [supply, setSupply] = useState(60);
+  const [demand, setDemand] = useState(70);
+  const price = Math.max(10, Math.round(50 + (demand - supply) * 0.8));
+  const status = demand > supply + 10 ? 'Shortage (Prices Rise)' : supply > demand + 10 ? 'Surplus (Prices Drop)' : 'Balanced Market';
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-3 gap-2.5">
+        <div className="p-3 rounded-2xl bg-sky-50 border border-sky-200">
+          <div className="text-[10px] font-extrabold uppercase text-sky-700">Supply</div>
+          <div className="text-lg font-black text-slate-900 tabular-nums">{supply} units</div>
+        </div>
+        <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+          <div className="text-[10px] font-extrabold uppercase text-amber-700">Demand</div>
+          <div className="text-lg font-black text-slate-900 tabular-nums">{demand} buyers</div>
+        </div>
+        <div className="p-3 rounded-2xl bg-slate-900 text-white">
+          <div className="text-[10px] font-extrabold uppercase text-slate-300">Market Price</div>
+          <div className="text-lg font-black tabular-nums">${price}</div>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-3">
+        <label className="text-xs font-bold text-slate-700 flex flex-col gap-1">
+          <span>Adjust Supply: {supply}</span>
+          <input type="range" min={20} max={100} value={supply} onChange={(e) => setSupply(Number(e.target.value))} className="accent-sky-600" />
+        </label>
+        <label className="text-xs font-bold text-slate-700 flex flex-col gap-1">
+          <span>Adjust Demand: {demand}</span>
+          <input type="range" min={20} max={100} value={demand} onChange={(e) => setDemand(Number(e.target.value))} className="accent-amber-500" />
+        </label>
+      </div>
+      <div className="text-xs font-extrabold text-slate-700">Status: <span className="text-blue-700">{status}</span></div>
+    </div>
+  );
+};
+
+const SpreadsheetFormulaSandbox: React.FC = () => {
+  const [b1, setB1] = useState(40);
+  const [b2, setB2] = useState(85);
+  const [b3, setB3] = useState(95);
+  const sum = b1 + b2 + b3;
+  const avg = Math.round(sum / 3);
+
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-3 gap-2.5">
+        {[
+          { cell: 'B1 (Math)', val: b1, set: setB1 },
+          { cell: 'B2 (Science)', val: b2, set: setB2 },
+          { cell: 'B3 (Coding)', val: b3, set: setB3 },
+        ].map((c) => (
+          <label key={c.cell} className="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700">
+            <span className="block mb-1">{c.cell}</span>
+            <input
+              type="number"
+              min={0}
+              max={100}
+              value={c.val}
+              onChange={(e) => c.set(Number(e.target.value) || 0)}
+              className="w-full px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 text-sm font-extrabold text-slate-900"
+            />
+          </label>
+        ))}
+      </div>
+      <div className="grid grid-cols-2 gap-2.5">
+        <div className="p-3 rounded-2xl bg-blue-50 border border-blue-200 font-mono text-xs text-blue-900 font-bold">
+          =SUM(B1:B3) &rarr; <span className="text-base font-black">{sum}</span>
+        </div>
+        <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 font-mono text-xs text-emerald-900 font-bold">
+          =AVERAGE(B1:B3) &rarr; <span className="text-base font-black">{avg}</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const TimeMatrixSandbox: React.FC = () => {
+  const [urgent, setUrgent] = useState(true);
+  const [important, setImportant] = useState(true);
+  const action = urgent && important
+    ? 'Do Now (High-priority focus block)'
+    : !urgent && important
+      ? 'Schedule on Calendar (Long-term growth)'
+      : urgent && !important
+        ? 'Minimize or Delegate quickly'
+        : 'Eliminate Distraction';
+
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-2.5">
+        <button type="button" onClick={() => setUrgent(!urgent)} className={`p-3 rounded-2xl border text-xs font-extrabold ${urgent ? 'bg-rose-50 border-rose-300 text-rose-900' : 'bg-slate-50 border-slate-200 text-slate-700'}`}>
+          Urgent? {urgent ? 'YES' : 'NO'}
+        </button>
+        <button type="button" onClick={() => setImportant(!important)} className={`p-3 rounded-2xl border text-xs font-extrabold ${important ? 'bg-blue-50 border-blue-300 text-blue-900' : 'bg-slate-50 border-slate-200 text-slate-700'}`}>
+          Important? {important ? 'YES' : 'NO'}
+        </button>
+      </div>
+      <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-extrabold text-emerald-900">
+        Quadrant Decision: {action}
+      </div>
+    </div>
+  );
+};
+
+const SkillStrengthSandbox: React.FC<{ title: string }> = ({ title }) => {
+  const [c1, setC1] = useState(true);
+  const [c2, setC2] = useState(false);
+  const [c3, setC3] = useState(false);
+  const pct = Math.round(([c1, c2, c3].filter(Boolean).length / 3) * 100);
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between text-xs font-extrabold text-slate-700">
+        <span>{title} Readiness</span>
+        <span className="text-emerald-600 tabular-nums">{pct}%</span>
+      </div>
+      <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
+        <div className="h-full bg-emerald-500 transition-all" style={{ width: `${pct}%` }} />
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        {[
+          { label: 'Clear Goal & Story', val: c1, set: setC1 },
+          { label: 'Active Listening / Proof', val: c2, set: setC2 },
+          { label: 'Follow-Up Action', val: c3, set: setC3 },
+        ].map((item) => (
+          <button
+            key={item.label}
+            type="button"
+            onClick={() => item.set(!item.val)}
+            className={`p-3 rounded-2xl border text-xs font-bold flex items-center justify-between ${
+              item.val ? 'bg-blue-50 border-blue-300 text-blue-900' : 'bg-white border-slate-200 text-slate-600'
+            }`}
+          >
+            <span>{item.label}</span>
+            <span>{item.val ? '✓' : '+'}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 /* ---------- Main Unified Studio ---------- */
 
 export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, onClose }) => {
@@ -442,16 +626,11 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
     if (simulationId === 'sim_blockchain_hash' || simulationId === 'sim_crypto') return <BlockchainTamperSandbox />;
     if (simulationId === 'sim_iot_smart') return <IoTSandbox />;
     if (simulationId === 'sim_digital_privacy') return <PrivacySandbox />;
-
-    return (
-      <div className="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 text-xs text-slate-700 leading-relaxed flex items-start gap-3">
-        <Eye size={18} className="text-blue-600 shrink-0 mt-0.5" />
-        <div>
-          <strong className="font-extrabold text-slate-900 block mb-0.5">Interactive Concept Explorer</strong>
-          Use <strong>Play Process</strong> or tap any step below to see how {currentModule.title} works end-to-end.
-        </div>
-      </div>
-    );
+    if (simulationId === 'sim_fintech') return <FinTechPaymentSandbox />;
+    if (simulationId === 'sim_global_economy') return <EconomySupplySandbox />;
+    if (simulationId === 'sim_office') return <SpreadsheetFormulaSandbox />;
+    if (simulationId === 'sim_time_matrix') return <TimeMatrixSandbox />;
+    return <SkillStrengthSandbox title={currentModule.title} />;
   };
 
   return (
@@ -569,6 +748,25 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
 
                 {/* Background track */}
                 <line x1="95" y1="74" x2="585" y2="74" stroke="#cbd5e1" strokeWidth="5" strokeLinecap="round" strokeDasharray="8 8" />
+
+                {/* Topic-specific SVG backdrop motifs */}
+                {(simulationId === 'sim_intro_finance' || simulationId === 'sim_stock_market' || simulationId === 'sim_finance_budget') && (
+                  <g opacity="0.22">
+                    <rect x="75" y="92" width="40" height="32" rx="6" fill="#059669" />
+                    <rect x="238" y="76" width="40" height="48" rx="6" fill="#059669" />
+                    <rect x="401" y="56" width="40" height="68" rx="6" fill="#0284c7" />
+                    <rect x="565" y="34" width="40" height="90" rx="6" fill="#2563eb" />
+                  </g>
+                )}
+
+                {simulationId === 'sim_ai_neural' && (
+                  <g stroke="#93c5fd" strokeWidth="1.5" opacity="0.45">
+                    <line x1="95" y1="74" x2="258" y2="42" />
+                    <line x1="95" y1="74" x2="258" y2="106" />
+                    <line x1="258" y1="42" x2="421" y2="74" />
+                    <line x1="258" y1="106" x2="421" y2="74" />
+                  </g>
+                )}
 
                 {/* Active SVG Progress Line */}
                 <motion.line
