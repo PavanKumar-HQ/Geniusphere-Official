@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Shield, CheckCircle2, Play, Pause, RotateCcw, Menu, X,
-  ChevronRight, Lightbulb, Award, ShieldCheck, AlertTriangle, Lock
+  ChevronRight, ChevronLeft, Lightbulb, Award, ShieldCheck, AlertTriangle,
+  Cpu, User, Server, ArrowRight
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { AI_MODULES } from './constants';
@@ -33,6 +34,7 @@ const App: React.FC<{ onClose?: () => void }> = ({ onClose }) => {
   const { awardPoints } = useGamification();
 
   const activeModule: AIModule = AI_MODULES.find((m) => m.id === activeModuleId) || AI_MODULES[0];
+  const totalSteps = activeModule.flow.length;
   const activeDefenseCount = activeModule.defense.filter((_, idx) => enabledDefenses[idx]).length;
   const allDefensesEnabled = activeDefenseCount === activeModule.defense.length;
   const isCompleted = completedIds.includes(activeModule.id);
@@ -41,13 +43,13 @@ const App: React.FC<{ onClose?: () => void }> = ({ onClose }) => {
     if (!isSimulating) return;
     const timer = setInterval(() => {
       setActiveStep((prev) => {
-        if (prev < activeModule.flow.length - 1) return prev + 1;
+        if (prev < totalSteps - 1) return prev + 1;
         setIsSimulating(false);
         return prev;
       });
-    }, 1100);
+    }, 1800);
     return () => clearInterval(timer);
-  }, [isSimulating, activeModule.flow.length]);
+  }, [isSimulating, totalSteps]);
 
   const handleSelectModule = (id: string) => {
     setActiveModuleId(id);
@@ -62,7 +64,7 @@ const App: React.FC<{ onClose?: () => void }> = ({ onClose }) => {
       setIsSimulating(false);
       return;
     }
-    setActiveStep(0);
+    if (activeStep >= totalSteps - 1) setActiveStep(0);
     setIsSimulating(true);
   };
 
@@ -93,7 +95,7 @@ const App: React.FC<{ onClose?: () => void }> = ({ onClose }) => {
 
   return (
     <div className="min-h-screen w-full bg-gradient-to-br from-sky-50 via-white to-emerald-50 text-slate-900 flex flex-col">
-      {/* Unified Light Liquid Glass Top Bar */}
+      {/* Sticky Light Liquid Glass Top Bar */}
       <header className="sticky top-0 z-30 bg-white/85 backdrop-blur-xl border-b border-slate-200/80 px-4 md:px-6 py-3 flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <button
@@ -233,14 +235,14 @@ const App: React.FC<{ onClose?: () => void }> = ({ onClose }) => {
           )}
         </AnimatePresence>
 
-        {/* Main Interactive Lab Workspace */}
+        {/* Main Simulation Workspace */}
         <main className="flex-1 min-w-0 overflow-y-auto p-4 md:p-8 pb-24">
-          <div className="max-w-4xl mx-auto space-y-5">
-            {/* Scenario & Mission Card */}
+          <div className="max-w-5xl mx-auto space-y-5">
+            {/* Header & Scenario */}
             <div className="bg-white/90 backdrop-blur-xl border border-slate-200/80 rounded-3xl p-5 md:p-6 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <span className={`text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full border ${CATEGORY_STYLES[activeModule.category]}`}>
-                  {activeModule.category} Lab
+                  {activeModule.category} Simulation
                 </span>
                 {isCompleted && (
                   <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
@@ -248,84 +250,172 @@ const App: React.FC<{ onClose?: () => void }> = ({ onClose }) => {
                   </span>
                 )}
               </div>
-
               <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 mb-2">
                 {activeModule.title}
               </h2>
-              <p className="text-slate-600 text-sm md:text-base leading-relaxed mb-4">
+              <p className="text-slate-600 text-sm md:text-base leading-relaxed">
                 {activeModule.scenario}
               </p>
-
-              <div className="bg-sky-50/80 border border-sky-200/80 rounded-2xl p-4">
-                <div className="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 mb-1">
-                  Your Mission
-                </div>
-                <p className="text-slate-800 text-sm font-semibold">{activeModule.task}</p>
-              </div>
             </div>
 
-            {/* Interactive Simulation Stage */}
-            <div className="bg-white/90 backdrop-blur-xl border border-slate-200/80 rounded-3xl p-5 md:p-6 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-                <div>
-                  <h3 className="text-base font-extrabold text-slate-900">Interactive Simulation</h3>
-                  <p className="text-xs text-slate-500">
-                    Run the simulation and toggle defense rules below to protect the AI system.
-                  </p>
+            {/* Visual Step-by-Step Simulation Stage (Cybersecurity-style) */}
+            <div className="bg-white/90 backdrop-blur-xl border border-slate-200/80 rounded-3xl p-4 md:p-6 shadow-sm space-y-4">
+              {/* Animated Diagram Viewport */}
+              <div className="relative w-full min-h-[260px] sm:aspect-video rounded-2xl bg-slate-950 border border-slate-200 overflow-hidden p-5 md:p-8 flex flex-col justify-between shadow-inner">
+                {/* Status Pill */}
+                <div className="flex items-center justify-between gap-2 z-10">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-bold">
+                    <span className={`w-2 h-2 rounded-full ${allDefensesEnabled ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'}`} />
+                    <span className={allDefensesEnabled ? 'text-emerald-300' : 'text-amber-300'}>
+                      {allDefensesEnabled ? 'DEFENSE ACTIVE' : 'PROCESS SIMULATION'}
+                    </span>
+                  </div>
+                  <span className="text-xs font-mono text-slate-400">
+                    STEP {activeStep + 1} / {totalSteps}
+                  </span>
                 </div>
+
+                {/* Animated 3-Node Pipeline */}
+                <div className="relative flex flex-col sm:flex-row items-center justify-between gap-4 my-auto py-4 z-10">
+                  {/* Node 1: Input / Trigger */}
+                  <motion.div
+                    animate={{
+                      scale: activeStep === 0 ? 1.08 : 1,
+                      borderColor: activeStep === 0 ? '#38bdf8' : 'rgba(255,255,255,0.15)',
+                    }}
+                    className="w-full sm:w-44 p-4 rounded-2xl bg-slate-900/90 border-2 text-center transition-colors"
+                  >
+                    <div className="w-11 h-11 mx-auto rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center mb-2">
+                      <User size={22} />
+                    </div>
+                    <div className="text-xs font-extrabold text-white uppercase tracking-wider">1. Input Signal</div>
+                    <div className="text-[11px] text-slate-400 mt-1">
+                      {activeStep === 0 ? 'Sending payload...' : 'Payload sent'}
+                    </div>
+                  </motion.div>
+
+                  {/* Animated Connector 1 -> 2 */}
+                  <div className="hidden sm:flex flex-1 items-center justify-center relative px-2">
+                    <div className="h-0.5 w-full bg-slate-700 relative overflow-hidden rounded-full">
+                      <motion.div
+                        animate={{
+                          x: activeStep >= 1 ? ['0%', '100%'] : '0%',
+                          opacity: activeStep >= 1 ? 1 : 0.2,
+                        }}
+                        transition={{ duration: 1.1, repeat: isSimulating ? Infinity : 0 }}
+                        className="h-full w-1/2 bg-sky-400 rounded-full"
+                      />
+                    </div>
+                    <ArrowRight size={16} className="text-sky-400 ml-1 shrink-0" />
+                  </div>
+
+                  {/* Node 2: AI Guardrail / Processor */}
+                  <motion.div
+                    animate={{
+                      scale: activeStep === 1 || activeStep === 2 ? 1.08 : 1,
+                      borderColor: allDefensesEnabled
+                        ? '#10b981'
+                        : activeStep === 1 || activeStep === 2
+                          ? '#f59e0b'
+                          : 'rgba(255,255,255,0.15)',
+                    }}
+                    className="w-full sm:w-48 p-4 rounded-2xl bg-slate-900/90 border-2 text-center transition-colors"
+                  >
+                    <div className={`w-11 h-11 mx-auto rounded-xl flex items-center justify-center mb-2 ${
+                      allDefensesEnabled ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'
+                    }`}>
+                      {allDefensesEnabled ? <ShieldCheck size={22} /> : <Cpu size={22} />}
+                    </div>
+                    <div className="text-xs font-extrabold text-white uppercase tracking-wider">
+                      2. AI Guardrail
+                    </div>
+                    <div className="text-[11px] text-slate-300 mt-1">
+                      {allDefensesEnabled
+                        ? 'All defenses inspecting'
+                        : `${activeDefenseCount}/${activeModule.defense.length} defenses active`}
+                    </div>
+                  </motion.div>
+
+                  {/* Animated Connector 2 -> 3 */}
+                  <div className="hidden sm:flex flex-1 items-center justify-center relative px-2">
+                    <div className="h-0.5 w-full bg-slate-700 relative overflow-hidden rounded-full">
+                      <motion.div
+                        animate={{
+                          x: activeStep >= 2 ? ['0%', '100%'] : '0%',
+                          opacity: activeStep >= 2 ? 1 : 0.2,
+                        }}
+                        transition={{ duration: 1.1, repeat: isSimulating ? Infinity : 0 }}
+                        className={`h-full w-1/2 rounded-full ${allDefensesEnabled ? 'bg-emerald-400' : 'bg-amber-400'}`}
+                      />
+                    </div>
+                    <ArrowRight size={16} className={allDefensesEnabled ? 'text-emerald-400 ml-1 shrink-0' : 'text-amber-400 ml-1 shrink-0'} />
+                  </div>
+
+                  {/* Node 3: System Outcome */}
+                  <motion.div
+                    animate={{
+                      scale: activeStep === totalSteps - 1 ? 1.08 : 1,
+                      borderColor: activeStep === totalSteps - 1
+                        ? allDefensesEnabled ? '#10b981' : '#f43f5e'
+                        : 'rgba(255,255,255,0.15)',
+                    }}
+                    className="w-full sm:w-44 p-4 rounded-2xl bg-slate-900/90 border-2 text-center transition-colors"
+                  >
+                    <div className={`w-11 h-11 mx-auto rounded-xl flex items-center justify-center mb-2 ${
+                      allDefensesEnabled ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'
+                    }`}>
+                      {allDefensesEnabled ? <Server size={22} /> : <AlertTriangle size={22} />}
+                    </div>
+                    <div className="text-xs font-extrabold text-white uppercase tracking-wider">3. Outcome</div>
+                    <div className="text-[11px] text-slate-300 mt-1">
+                      {allDefensesEnabled ? 'Protected & Safe' : 'Vulnerable State'}
+                    </div>
+                  </motion.div>
+                </div>
+
+                {/* Live Step Narration Inside Stage */}
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeStep}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    className="z-10 bg-white/10 backdrop-blur-md border border-white/15 rounded-xl px-4 py-3 text-center"
+                  >
+                    <span className="text-xs font-extrabold text-sky-300 uppercase tracking-wider mr-2">
+                      Step {activeStep + 1}:
+                    </span>
+                    <span className="text-sm font-semibold text-white">
+                      {activeModule.flow[activeStep]}
+                    </span>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              {/* Playback & Step Controls */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-colors"
+                    className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700"
+                    aria-label="Reset simulation"
                   >
-                    <RotateCcw size={14} /> Reset
+                    <RotateCcw size={18} />
                   </button>
                   <button
                     type="button"
                     onClick={handleRunSimulation}
-                    className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center gap-2 shadow-md shadow-blue-500/20 transition-colors"
+                    className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center gap-2 shadow-sm"
                   >
-                    {isSimulating ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
-                    {isSimulating ? 'Pause' : 'Run Simulation'}
+                    {isSimulating ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" />}
+                    {isSimulating ? 'Pause' : 'Play Sim'}
                   </button>
                 </div>
-              </div>
 
-              {/* Visual Status Banner */}
-              <div className={`rounded-2xl p-4 mb-5 border flex items-center justify-between gap-3 ${
-                allDefensesEnabled
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                  : 'bg-amber-50 border-amber-200 text-amber-900'
-              }`}>
-                <div className="flex items-center gap-3">
-                  {allDefensesEnabled ? (
-                    <ShieldCheck size={22} className="text-emerald-600 shrink-0" />
-                  ) : (
-                    <AlertTriangle size={22} className="text-amber-600 shrink-0" />
-                  )}
-                  <div>
-                    <div className="text-sm font-extrabold">
-                      {allDefensesEnabled
-                        ? 'System Protected! All defenses are active.'
-                        : `${activeDefenseCount} of ${activeModule.defense.length} defenses enabled`}
-                    </div>
-                    <div className="text-xs opacity-80">
-                      {allDefensesEnabled
-                        ? 'The AI guardrail safely intercepted and neutralized the issue.'
-                        : 'Enable all defense protocols below to secure this AI model.'}
-                    </div>
-                  </div>
-                </div>
-                <Lock size={18} className={allDefensesEnabled ? 'text-emerald-600 shrink-0' : 'text-amber-500 shrink-0'} />
-              </div>
-
-              {/* Step-by-Step Pipeline */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {activeModule.flow.map((stepText, idx) => {
-                  const isCurrent = idx === activeStep;
-                  const isDone = idx < activeStep || (!isSimulating && activeStep === activeModule.flow.length - 1);
-                  return (
+                {/* Step Progress Dots */}
+                <div className="hidden sm:flex items-center gap-1.5 flex-1 justify-center px-4">
+                  {activeModule.flow.map((_, idx) => (
                     <button
                       key={idx}
                       type="button"
@@ -333,35 +423,52 @@ const App: React.FC<{ onClose?: () => void }> = ({ onClose }) => {
                         setIsSimulating(false);
                         setActiveStep(idx);
                       }}
-                      className={`text-left p-3.5 rounded-2xl border transition-all ${
-                        isCurrent
-                          ? 'bg-blue-50 border-blue-400 shadow-sm'
-                          : isDone
-                            ? 'bg-emerald-50/70 border-emerald-200'
-                            : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
+                      aria-label={`Go to step ${idx + 1}`}
+                      className={`h-2 rounded-full transition-all ${
+                        idx === activeStep
+                          ? 'w-8 bg-blue-600'
+                          : idx < activeStep
+                            ? 'w-3 bg-emerald-500'
+                            : 'w-3 bg-slate-200'
                       }`}
-                    >
-                      <div className="flex items-center justify-between mb-1.5">
-                        <span className={`text-[10px] font-extrabold uppercase tracking-wider ${
-                          isCurrent ? 'text-blue-700' : isDone ? 'text-emerald-700' : 'text-slate-400'
-                        }`}>
-                          Step {idx + 1}
-                        </span>
-                        {isDone && <CheckCircle2 size={14} className="text-emerald-600" />}
-                      </div>
-                      <p className="text-xs font-semibold text-slate-800 leading-snug">{stepText}</p>
-                    </button>
-                  );
-                })}
+                    />
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsSimulating(false);
+                      setActiveStep((s) => Math.max(0, s - 1));
+                    }}
+                    disabled={activeStep === 0}
+                    className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700"
+                    aria-label="Previous step"
+                  >
+                    <ChevronLeft size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsSimulating(false);
+                      setActiveStep((s) => Math.min(totalSteps - 1, s + 1));
+                    }}
+                    disabled={activeStep >= totalSteps - 1}
+                    className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700"
+                    aria-label="Next step"
+                  >
+                    <ChevronRight size={18} />
+                  </button>
+                </div>
               </div>
             </div>
 
-            {/* Bottom 2-Column Interactive Controls & Knowledge */}
+            {/* Defense Protocols + Did You Know & Completion */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {/* Interactive Defense Checklist */}
               <div className="bg-white/90 backdrop-blur-xl border border-slate-200/80 rounded-3xl p-5 shadow-sm">
                 <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 mb-3 flex items-center gap-2">
-                  <ShieldCheck size={16} className="text-emerald-600" /> Apply Defense Protocols
+                  <ShieldCheck size={16} className="text-emerald-600" /> Defense Protocols
                 </h3>
                 <div className="space-y-2.5">
                   {activeModule.defense.map((rule, idx) => {
@@ -389,7 +496,6 @@ const App: React.FC<{ onClose?: () => void }> = ({ onClose }) => {
                 </div>
               </div>
 
-              {/* Did You Know + Complete XP Button */}
               <div className="bg-white/90 backdrop-blur-xl border border-slate-200/80 rounded-3xl p-5 shadow-sm flex flex-col justify-between gap-4">
                 <div>
                   <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 mb-3 flex items-center gap-2">
@@ -411,7 +517,7 @@ const App: React.FC<{ onClose?: () => void }> = ({ onClose }) => {
                   }`}
                 >
                   <Award size={18} />
-                  {isCompleted ? 'Module Completed (+25 XP Earned)' : 'Complete Module (+25 XP)'}
+                  {isCompleted ? 'Simulation Completed (+25 XP)' : 'Complete Simulation (+25 XP)'}
                 </button>
               </div>
             </div>

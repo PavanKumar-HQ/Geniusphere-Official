@@ -26,8 +26,6 @@ export const UniversalLab: React.FC<UniversalLabProps> = ({ simulationId, onClos
   const [currentStep, setCurrentStep] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [miniSimChoice, setMiniSimChoice] = useState<string | null>(null);
-  const [quizChoice, setQuizChoice] = useState<string | null>(null);
   const [earnedBadges, setEarnedBadges] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem('gs_universal_badges');
@@ -61,8 +59,6 @@ export const UniversalLab: React.FC<UniversalLabProps> = ({ simulationId, onClos
   useEffect(() => {
     setCurrentStep(0);
     setIsPlaying(false);
-    setMiniSimChoice(null);
-    setQuizChoice(null);
   }, [selectedModuleId]);
 
   useEffect(() => {
@@ -86,9 +82,6 @@ export const UniversalLab: React.FC<UniversalLabProps> = ({ simulationId, onClos
       confetti({ particleCount: 70, spread: 60, origin: { y: 0.65 } });
     }
   };
-
-  const selectedMiniOption = currentModule.miniSim?.options.find((o) => o.id === miniSimChoice);
-  const isQuizCorrect = quizChoice && quizChoice === currentModule.quiz?.correctAnswer;
 
   return (
     <div className="fixed inset-0 z-[1001] bg-gradient-to-br from-sky-50 via-white to-emerald-50 text-slate-900 flex flex-col">
@@ -292,7 +285,7 @@ export const UniversalLab: React.FC<UniversalLabProps> = ({ simulationId, onClos
               </div>
             </div>
 
-            {/* Key Concepts + Mini-Challenge + Quiz */}
+            {/* Key Concepts + Step-by-Step Process + Badge (No Quiz) */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <div className="bg-white/90 backdrop-blur-xl border border-slate-200/80 rounded-3xl p-5 shadow-sm space-y-4">
                 <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
@@ -315,72 +308,37 @@ export const UniversalLab: React.FC<UniversalLabProps> = ({ simulationId, onClos
               </div>
 
               <div className="bg-white/90 backdrop-blur-xl border border-slate-200/80 rounded-3xl p-5 shadow-sm space-y-4 flex flex-col justify-between">
-                <div className="space-y-4">
-                  {currentModule.miniSim && (
-                    <div>
-                      <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 mb-2">
-                        Quick Decision Lab
-                      </h3>
-                      <p className="text-sm text-slate-700 mb-3">{currentModule.miniSim.description}</p>
-                      <div className="space-y-2">
-                        {currentModule.miniSim.options.map((opt) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => setMiniSimChoice(opt.id)}
-                            className={`w-full text-left p-3 rounded-xl border text-xs font-bold transition-all ${
-                              miniSimChoice === opt.id
-                                ? opt.isCorrect
-                                  ? 'bg-emerald-50 border-emerald-400 text-emerald-900'
-                                  : 'bg-red-50 border-red-400 text-red-900'
-                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                            }`}
-                          >
-                            {opt.text}
-                          </button>
-                        ))}
-                      </div>
-                      {selectedMiniOption && (
-                        <p className={`mt-2 text-xs font-semibold p-2.5 rounded-xl ${
-                          selectedMiniOption.isCorrect ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'
+                <div>
+                  <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 mb-3">
+                    Process Walkthrough
+                  </h3>
+                  <div className="space-y-2">
+                    {currentModule.animationSteps.map((step, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => {
+                          setIsPlaying(false);
+                          setCurrentStep(idx);
+                        }}
+                        className={`w-full text-left p-3 rounded-2xl border transition-all flex items-start gap-3 ${
+                          idx === currentStep
+                            ? 'bg-blue-50 border-blue-300 text-blue-900 shadow-sm'
+                            : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                        }`}
+                      >
+                        <span className={`w-6 h-6 rounded-full text-[11px] font-extrabold flex items-center justify-center shrink-0 ${
+                          idx === currentStep ? 'bg-blue-600 text-white' : 'bg-white border border-slate-300 text-slate-600'
                         }`}>
-                          {selectedMiniOption.isCorrect ? currentModule.miniSim.feedback.correct : currentModule.miniSim.feedback.incorrect}
-                        </p>
-                      )}
-                    </div>
-                  )}
-
-                  {currentModule.quiz && (
-                    <div className="pt-2 border-t border-slate-200">
-                      <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
-                        Knowledge Check
-                      </h3>
-                      <p className="text-sm font-bold text-slate-900 mb-2.5">{currentModule.quiz.question}</p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {currentModule.quiz.options.map((opt) => (
-                          <button
-                            key={opt}
-                            type="button"
-                            onClick={() => setQuizChoice(opt)}
-                            className={`p-2.5 rounded-xl border text-xs font-bold text-left transition-all ${
-                              quizChoice === opt
-                                ? opt === currentModule.quiz.correctAnswer
-                                  ? 'bg-emerald-50 border-emerald-400 text-emerald-900'
-                                  : 'bg-red-50 border-red-400 text-red-900'
-                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                            }`}
-                          >
-                            {opt}
-                          </button>
-                        ))}
-                      </div>
-                      {isQuizCorrect && (
-                        <p className="mt-2 text-xs font-semibold text-emerald-700">
-                          {currentModule.quiz.explanation}
-                        </p>
-                      )}
-                    </div>
-                  )}
+                          {idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-xs font-extrabold uppercase tracking-wider">{step.label}</div>
+                          <div className="text-xs opacity-90 mt-0.5">{step.text}</div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 <button
@@ -394,7 +352,7 @@ export const UniversalLab: React.FC<UniversalLabProps> = ({ simulationId, onClos
                   }`}
                 >
                   <Award size={18} />
-                  {hasBadge ? `Badge Unlocked: ${currentModule.badge}` : `Complete Lab & Earn "${currentModule.badge}" (+25 XP)`}
+                  {hasBadge ? `Badge Unlocked: ${currentModule.badge}` : `Complete Simulation & Earn "${currentModule.badge}" (+25 XP)`}
                 </button>
               </div>
             </div>
