@@ -164,3 +164,4 @@ test('authSession validates Google user payload cleanly', async () => {
   assert.equal(user.name, 'Aarav Patel');
   assert.equal(normalizeGoogleUser({ email: '' }), null);
 });
+

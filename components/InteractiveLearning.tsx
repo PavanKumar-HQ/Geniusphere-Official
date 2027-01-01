@@ -14,8 +14,8 @@ import { LAB_CONFIGS } from './lab/LabData';
 import { TEACHING_LAB_CONFIGS } from './lab/TeachingLabData';
 import { STUDENT_LAB_CONFIGS } from './lab/StudentLabData';
 
-const SPECIAL_LABS: Record<string, { bg: string; Component: React.LazyExoticComponent<React.ComponentType<{ onClose?: () => void }>> }> = {
-    sim_ai_neural: { bg: 'bg-slate-950', Component: lazy(() => import('../labs/geniusphere-ai-lab/App')) },
+const SPECIAL_LABS: Record<string, { bg: string; hideExit?: boolean; Component: React.LazyExoticComponent<React.ComponentType<{ onClose?: () => void }>> }> = {
+    sim_ai_neural: { bg: 'bg-sky-50', hideExit: true, Component: lazy(() => import('../labs/geniusphere-ai-lab/App')) },
     sim_finance_budget: { bg: 'bg-[#070B1A]', Component: lazy(() => import('../labs/banking-accounts-lab/App')) },
     sim_soft_comm: { bg: 'bg-[#0A0E1A]', Component: lazy(() => import('../labs/communication-pro_-interactive-lab/App')) },
     sim_prof_skills: { bg: 'bg-gradient-to-br from-[#0B1220] to-[#111827]', Component: lazy(() => import('../labs/professional-skills-lab_-how-success-really-works/App')) },
@@ -34,21 +34,26 @@ const SPECIAL_LABS: Record<string, { bg: string; Component: React.LazyExoticComp
 const LabWrapper: React.FC<{
     children: React.ReactNode,
     onClose: () => void,
-    bg?: string
-}> = ({ children, onClose, bg = "bg-slate-950" }) => (
+    bg?: string,
+    hideExit?: boolean
+}> = ({ children, onClose, bg = "bg-slate-950", hideExit = false }) => (
     <motion.div
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         className={`fixed inset-0 z-[1001] ${bg} h-screen w-screen overflow-y-auto`}
     >
-        <div className="fixed top-4 right-4 z-[999999] pointer-events-auto">
-            <button
-                onClick={(e) => { e.stopPropagation(); onClose(); }}
-                className="p-3 bg-slate-800 hover:bg-red-600 text-white rounded-full transition-all shadow-2xl active:scale-95 border border-white/10"
-                title="Exit Simulation"
-            >
-                <X size={24} />
-            </button>
-        </div>
+        {!hideExit && (
+            <div className="fixed top-4 right-4 z-[999999] pointer-events-auto">
+                <button
+                    onClick={(e) => { e.stopPropagation(); onClose(); }}
+                    className="px-4 py-2.5 bg-white/90 backdrop-blur-xl hover:bg-red-50 text-slate-800 hover:text-red-600 rounded-full transition-all shadow-lg active:scale-95 border border-slate-200/80 flex items-center gap-1.5 text-xs font-extrabold"
+                    title="Exit Simulation"
+                    aria-label="Exit Simulation"
+                >
+                    <X size={16} />
+                    <span>Exit Lab</span>
+                </button>
+            </div>
+        )}
         {children}
     </motion.div>
 );
@@ -947,51 +952,13 @@ export const InteractiveLearning: React.FC<InteractiveLearningProps> = ({ simula
         };
     }, [onClose]);
 
+    const specialLab = SPECIAL_LABS[simulationId];
+
     // Unified Loading & Initialization
     React.useEffect(() => {
-        const timer = setTimeout(() => setIsReady(true), 1200);
+        const timer = setTimeout(() => setIsReady(true), 600);
         return () => clearTimeout(timer);
     }, []);
-
-    // Show loading screen for ALL labs (overrides + universal)
-    if (!isReady) {
-        return (
-            <div className="fixed inset-0 z-[9999] bg-[#070B1A] flex items-center justify-center">
-                {/* Emergency Exit Button (Available during loading) */}
-                <button
-                    onClick={(e) => { e.stopPropagation(); onClose(); }}
-                    style={{ zIndex: 10000, pointerEvents: 'auto' }}
-                    className="block fixed top-4 right-4 bg-slate-800/50 hover:bg-red-600/50 text-white/50 hover:text-white p-2 rounded-full transition-all border border-white/5 shadow-2xl active:scale-90"
-                    title="Cancel Loading"
-                    aria-label="Cancel Loading"
-                >
-                    <X size={20} />
-                </button>
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="flex flex-col items-center gap-6"
-                >
-                    <div className="relative">
-                        <motion.div
-                            animate={{ rotate: 360 }}
-                            transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                            className="w-20 h-20 rounded-full border-2 border-cyan-500/20 border-t-cyan-500"
-                        />
-                        <div className="absolute inset-0 flex items-center justify-center">
-                            <Activity size={32} className="text-cyan-500 animate-pulse" />
-                        </div>
-                    </div>
-                    <div className="flex flex-col items-center gap-2">
-                        <div className="text-cyan-500 font-black text-xs tracking-[0.5em] uppercase animate-pulse">Initializing_Session</div>
-                        <div className="text-white/20 text-[10px] font-mono tracking-widest uppercase">Encryption_Active // v4.3</div>
-                    </div>
-                </motion.div>
-            </div>
-        );
-    }
-
-    const specialLab = SPECIAL_LABS[simulationId];
 
     React.useEffect(() => {
         if (!isNewSystemLab && !specialLab) {
@@ -1001,10 +968,49 @@ export const InteractiveLearning: React.FC<InteractiveLearningProps> = ({ simula
         }
     }, [simulationId, isNewSystemLab, specialLab]);
 
-    if (specialLab) {
-        const { bg, Component } = specialLab;
+    // Show loading screen for ALL labs (overrides + universal)
+    if (!isReady) {
         return (
-            <LabWrapper onClose={onClose} bg={bg}>
+            <div className="fixed inset-0 z-[9999] bg-gradient-to-br from-sky-50 via-white to-emerald-50 flex items-center justify-center">
+                {/* Emergency Exit Button (Available during loading) */}
+                <button
+                    onClick={(e) => { e.stopPropagation(); onClose(); }}
+                    style={{ zIndex: 10000, pointerEvents: 'auto' }}
+                    className="fixed top-4 right-4 px-4 py-2.5 bg-white/90 backdrop-blur-xl hover:bg-red-50 text-slate-700 hover:text-red-600 rounded-full transition-all border border-slate-200 shadow-lg active:scale-95 flex items-center gap-1.5 text-xs font-extrabold"
+                    title="Cancel Loading"
+                    aria-label="Cancel Loading"
+                >
+                    <X size={16} />
+                    <span>Cancel</span>
+                </button>
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.94 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="flex flex-col items-center gap-5 bg-white/80 backdrop-blur-xl border border-slate-200/80 px-10 py-8 rounded-3xl shadow-xl"
+                >
+                    <div className="relative">
+                        <motion.div
+                            animate={{ rotate: 360 }}
+                            transition={{ duration: 1.4, repeat: Infinity, ease: "linear" }}
+                            className="w-16 h-16 rounded-full border-4 border-sky-100 border-t-blue-600"
+                        />
+                        <div className="absolute inset-0 flex items-center justify-center">
+                            <Activity size={24} className="text-blue-600" />
+                        </div>
+                    </div>
+                    <div className="flex flex-col items-center gap-1 text-center">
+                        <div className="text-slate-900 font-extrabold text-sm tracking-wide">Preparing Interactive Lab...</div>
+                        <div className="text-slate-500 text-xs font-medium">Setting up your workspace</div>
+                    </div>
+                </motion.div>
+            </div>
+        );
+    }
+
+    if (specialLab) {
+        const { bg, hideExit, Component } = specialLab;
+        return (
+            <LabWrapper onClose={onClose} bg={bg} hideExit={hideExit}>
                 <div className="h-full w-full min-w-[320px] md:min-w-0">
                     <Suspense fallback={
                         <div className="h-full w-full flex items-center justify-center text-slate-400 text-sm">
@@ -1056,40 +1062,40 @@ export const InteractiveLearning: React.FC<InteractiveLearningProps> = ({ simula
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[1000] pt-4 md:pt-24 bg-slate-950/95 backdrop-blur-3xl flex flex-col"
+            className="fixed inset-0 z-[1000] pt-4 md:pt-8 bg-gradient-to-br from-sky-50 via-white to-emerald-50 text-slate-900 flex flex-col"
         >
             {/* Top Bar with Progress */}
-            <div className="px-6 pb-6 border-b border-white/5 bg-black/20 shrink-0">
-                <div className="flex items-center justify-between mb-4">
+            <div className="px-4 md:px-6 pb-4 pt-2 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl shrink-0">
+                <div className="flex items-center justify-between mb-3 pr-24">
                     <div className="flex items-center gap-3">
-                        <button onClick={onClose} className="p-2 rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors">
+                        <button onClick={onClose} className="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors" aria-label="Back to Labs">
                             <ChevronLeft size={20} />
                         </button>
                         <div>
-                            <h2 className="text-white font-bold text-lg leading-tight">{moduleData.title}</h2>
-                            <p className="text-xs text-slate-500 uppercase tracking-wider">{moduleData.category} Simulation Lab</p>
+                            <h2 className="text-slate-900 font-extrabold text-base md:text-lg leading-tight">{moduleData.title}</h2>
+                            <p className="text-xs text-slate-500 font-semibold uppercase tracking-wider">{moduleData.category} Simulation Lab</p>
                         </div>
                     </div>
                     <div className="hidden md:flex items-center gap-2">
                         <span className="text-xs font-mono text-slate-500">SESSION_ID: {Math.random().toString(36).substr(2, 6).toUpperCase()}</span>
-                        <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                        <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
                     </div>
                 </div>
 
                 {/* Progress Segments */}
-                <div className="flex gap-1 h-1.5 w-full max-w-xl mx-auto">
+                <div className="flex gap-1.5 h-1.5 w-full max-w-xl mx-auto">
                     {moduleData.chapters.map((_, i) => (
                         <div
                             key={i}
-                            className={`flex-1 rounded-full transition-all duration-500 ${i < currentChapterIndex ? moduleData.color :
-                                i === currentChapterIndex ? 'bg-white' : 'bg-slate-800'
+                            className={`flex-1 rounded-full transition-all duration-500 ${i < currentChapterIndex ? 'bg-emerald-500' :
+                                i === currentChapterIndex ? 'bg-blue-600' : 'bg-slate-200'
                                 }`}
                         />
                     ))}
                 </div>
             </div>
 
-            <div className="flex-1 overflow-hidden relative">
+            <div className="flex-1 overflow-y-auto relative">
                 <AnimatePresence mode="wait">
                     {isCompleted ? (
                         <CertificateView key="certificate" courseName={moduleData.title} onClose={onClose} />
@@ -1100,37 +1106,37 @@ export const InteractiveLearning: React.FC<InteractiveLearningProps> = ({ simula
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             transition={{ duration: 0.4 }}
-                            className="w-full h-full grid grid-cols-1 lg:grid-cols-2 gap-0 lg:gap-8 p-4 lg:p-8 max-w-7xl mx-auto"
+                            className="w-full h-full grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-8 p-4 lg:p-8 max-w-7xl mx-auto"
                         >
                             {/* LEFT PANEL: Instruction & Context */}
-                            <div className="flex flex-col justify-center order-2 lg:order-1 h-full overflow-y-auto custom-scrollbar p-4 lg:pr-8">
-                                <div className="mb-6">
-                                    <span className={`text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-white/5 border border-white/10 ${moduleData.accentColor}`}>
+                            <div className="flex flex-col justify-center order-2 lg:order-1 h-full overflow-y-auto custom-scrollbar p-2 lg:pr-6">
+                                <div className="mb-4">
+                                    <span className="text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700">
                                         {currentChapter.type} Phase
                                     </span>
                                 </div>
-                                <h3 className="text-3xl lg:text-4xl font-bold text-white mb-6 leading-tight">{currentChapter.title}</h3>
-                                <p className="text-slate-300 text-lg leading-relaxed mb-8">{currentChapter.description}</p>
+                                <h3 className="text-2xl lg:text-4xl font-extrabold text-slate-900 mb-4 leading-tight">{currentChapter.title}</h3>
+                                <p className="text-slate-600 text-base lg:text-lg leading-relaxed mb-6">{currentChapter.description}</p>
 
                                 {/* Quiz Section if applicable */}
                                 {currentChapter.type === 'quiz' && currentChapter.quizData && (
                                     <div className="space-y-3 w-full">
-                                        <p className="font-bold text-white mb-2 font-mono text-sm uppercase text-slate-400">Question Protocol:</p>
-                                        <p className="text-xl text-white mb-6 font-semibold">{currentChapter.quizData.question}</p>
+                                        <p className="font-bold mb-1 font-mono text-xs uppercase text-slate-500">Knowledge Check:</p>
+                                        <p className="text-lg text-slate-900 mb-4 font-bold">{currentChapter.quizData.question}</p>
                                         {currentChapter.quizData.options.map((opt, i) => (
                                             <button
                                                 key={i}
                                                 onClick={() => handleQuizSelect(i)}
                                                 className={`w-full p-4 rounded-xl border text-left transition-all font-semibold flex items-center justify-between group ${quizAnswer === i
                                                     ? (i === currentChapter.quizData!.correctIndex
-                                                        ? 'border-green-500 bg-green-500/10 text-green-400'
-                                                        : 'border-red-500 bg-red-500/10 text-red-400')
-                                                    : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:border-white/20'
+                                                        ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                                                        : 'border-red-500 bg-red-50 text-red-700')
+                                                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-blue-300'
                                                     }`}
                                             >
                                                 <span>{opt}</span>
                                                 {quizAnswer === i && (
-                                                    i === currentChapter.quizData!.correctIndex ? <CheckCircle size={20} /> : <AlertTriangle size={20} />
+                                                    i === currentChapter.quizData!.correctIndex ? <CheckCircle size={20} className="text-emerald-600" /> : <AlertTriangle size={20} className="text-red-600" />
                                                 )}
                                             </button>
                                         ))}
@@ -1138,11 +1144,11 @@ export const InteractiveLearning: React.FC<InteractiveLearningProps> = ({ simula
                                 )}
 
                                 {/* Navigation Footer (Universal) */}
-                                <div className="flex items-center gap-4 mt-auto pt-8 border-t border-white/5 pb-20 lg:pb-0">
+                                <div className="flex items-center gap-4 mt-auto pt-6 border-t border-slate-200 pb-8 lg:pb-0">
                                     <button
                                         onClick={handlePrev}
                                         disabled={currentChapterIndex === 0}
-                                        className="px-6 py-3 rounded-full border border-white/10 text-slate-400 hover:text-white hover:bg-white/5 disabled:opacity-30 transition-all font-bold text-sm"
+                                        className="px-6 py-3 rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-all font-bold text-sm"
                                     >
                                         Back
                                     </button>
@@ -1150,8 +1156,8 @@ export const InteractiveLearning: React.FC<InteractiveLearningProps> = ({ simula
                                         onClick={handleNext}
                                         disabled={currentChapter.type === 'quiz' && !isQuizCorrect}
                                         className={`flex-1 py-3 rounded-full font-bold text-white shadow-lg transition-all flex items-center justify-center gap-2 ${currentChapter.type === 'quiz' && !isQuizCorrect
-                                            ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                                            : 'bg-blue-600 hover:bg-blue-500 hover:shadow-blue-500/25'
+                                            ? 'bg-slate-300 text-slate-500 cursor-not-allowed shadow-none'
+                                            : 'bg-blue-600 hover:bg-blue-700 shadow-blue-500/20'
                                             }`}
                                     >
                                         {currentChapterIndex === moduleData.chapters.length - 1 ? 'Complete Lab' : 'Next Step'} <ChevronRight size={16} />
@@ -1160,20 +1166,15 @@ export const InteractiveLearning: React.FC<InteractiveLearningProps> = ({ simula
                             </div>
 
                             {/* RIGHT PANEL: The Stage / Visuals */}
-                            <div className="order-1 lg:order-2 flex flex-col h-[600px] lg:h-full relative min-h-[600px]">
-                                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-purple-500/5 rounded-3xl -z-10 blur-2xl" />
-
+                            <div className="order-1 lg:order-2 flex flex-col h-[360px] sm:h-[480px] lg:h-full relative lg:min-h-[520px]">
                                 {/* The Actual Stage Container */}
-                                <div className="flex-1 bg-black/40 backdrop-blur-sm border border-white/10 rounded-2xl overflow-hidden relative shadow-2xl flex flex-col">
-                                    {/* Only render interactive content if present, else render visual content */}
+                                <div className="flex-1 bg-slate-950 text-white border border-slate-200 rounded-3xl overflow-hidden relative shadow-xl flex flex-col">
                                     {currentChapter.type === 'interactive' && currentChapter.interactiveContent ? (
                                         <div className="w-full h-full flex items-center justify-center p-4">
                                             {currentChapter.interactiveContent}
                                         </div>
                                     ) : (
-                                        <div className="w-full h-full flex items-center justify-center relative p-8">
-                                            {/* Background Grid Effect */}
-                                            <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/graphy.png')] opacity-10" />
+                                        <div className="w-full h-full flex items-center justify-center relative p-6">
                                             {currentChapter.visualContent}
                                         </div>
                                     )}
@@ -1186,11 +1187,12 @@ export const InteractiveLearning: React.FC<InteractiveLearningProps> = ({ simula
             <div className="fixed top-4 right-4 z-[999999] pointer-events-auto">
                 <button
                     onClick={(e) => { e.stopPropagation(); onClose(); }}
-                    className="p-3 bg-slate-800 hover:bg-red-600 text-white rounded-full transition-all border border-white/10 shadow-2xl active:scale-90"
+                    className="px-4 py-2.5 bg-white/90 backdrop-blur-xl hover:bg-red-50 text-slate-800 hover:text-red-600 rounded-full transition-all border border-slate-200 shadow-lg active:scale-95 flex items-center gap-1.5 text-xs font-extrabold"
                     title="Exit Lab"
                     aria-label="Exit Lab"
                 >
-                    <X size={24} />
+                    <X size={16} />
+                    <span>Exit Lab</span>
                 </button>
             </div>
         </motion.div>

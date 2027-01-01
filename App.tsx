@@ -338,7 +338,7 @@ function App() {
             <div className="flex items-center justify-between">
               <button
                 type="button"
-                className="flex items-center gap-2.5 cursor-pointer group min-h-[44px]"
+                className="flex items-center gap-2.5 cursor-pointer group min-h-[44px] shrink-0 whitespace-nowrap"
                 onClick={() => handleNavigation('home')}
               >
                 <img
@@ -349,13 +349,13 @@ function App() {
                 <span className="text-xl font-extrabold text-slate-900 tracking-tight group-hover:text-blue-600 transition-colors">Geniusphere</span>
               </button>
 
-              <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7">
+              <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-4 xl:gap-6">
                 {viewMode === 'explorer' && navItems.map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => handleNavigation(item.id)}
-                    className={`text-sm font-bold hover:text-blue-600 transition-colors relative py-1 ${currentView === item.id ? 'text-blue-600' : 'text-slate-600'}`}
+                    className={`text-sm font-bold hover:text-blue-600 transition-colors relative py-1 whitespace-nowrap shrink-0 ${currentView === item.id ? 'text-blue-600' : 'text-slate-600'}`}
                   >
                     {item.label}
                     {currentView === item.id && (
@@ -373,14 +373,14 @@ function App() {
                   <button
                     type="button"
                     onClick={handleOpenAppVersion}
-                    className="flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition-all min-h-[38px]"
+                    className="flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition-all min-h-[38px] whitespace-nowrap shrink-0"
                   >
                     <Download size={14} /> Download App
                   </button>
                 )}
               </nav>
 
-              <div className="flex items-center gap-2 md:hidden">
+              <div className="flex items-center gap-2 lg:hidden">
                 {!isAppMode && viewMode === 'explorer' && (
                   <button
                     type="button"
@@ -409,7 +409,7 @@ function App() {
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              className="fixed top-16 left-0 right-0 z-40 bg-white/95 backdrop-blur-xl border-b border-slate-200 px-6 overflow-hidden md:hidden shadow-lg"
+              className="fixed top-16 left-0 right-0 z-40 bg-white/95 backdrop-blur-xl border-b border-slate-200 px-6 overflow-hidden lg:hidden shadow-lg"
             >
               <div className="py-4 space-y-2">
                 {viewMode === 'explorer' && (
