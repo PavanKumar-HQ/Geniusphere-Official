@@ -1068,6 +1068,7 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
               microcopy={steps[stepIndex]?.microcopy}
               intensity={60 + stepIndex * 12}
               visualVariant={currentModule.visualVariant}
+              isPlaying={isPlaying}
             />
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">

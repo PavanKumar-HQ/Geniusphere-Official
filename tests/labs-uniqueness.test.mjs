@@ -60,4 +60,7 @@ test('GeniusLabStudio renders quiz, miniSim, video walkthrough, and per-subtopic
 test('TopicSvgVisual supports visualVariant for distinct per-subtopic animations', () => {
   const svgVisual = fs.readFileSync(path.join(rootDir, 'components/lab/TopicSvgVisual.tsx'), 'utf8');
   assert.ok(svgVisual.includes('visualVariant'), 'TopicSvgVisual must accept and use visualVariant');
+  assert.ok(svgVisual.includes('<defs>') && svgVisual.includes('linearGradient'), 'TopicSvgVisual must use SVG gradients for rich visuals');
+  assert.ok(svgVisual.includes('repeat: Infinity'), 'TopicSvgVisual must include continuous Framer Motion ambient/particle animations');
+  assert.ok(svgVisual.includes('isPlaying'), 'TopicSvgVisual must accept isPlaying prop');
 });

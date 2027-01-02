@@ -11,6 +11,7 @@ interface TopicSvgVisualProps {
   microcopy?: string;
   intensity?: number;
   visualVariant?: string;
+  isPlaying?: boolean;
 }
 
 function short(text: string, max = 14): string {
@@ -39,6 +40,7 @@ export const TopicSvgVisual: React.FC<TopicSvgVisualProps> = ({
   microcopy,
   intensity = 70,
   visualVariant,
+  isPlaying = false,
 }) => {
   const scaleFactor = Math.max(0.35, Math.min(1.15, intensity / 75));
   const s0 = short(stepLabels[0] || 'Input', 13);
@@ -46,26 +48,80 @@ export const TopicSvgVisual: React.FC<TopicSvgVisualProps> = ({
   const s2 = short(stepLabels[2] || 'Verify', 13);
   const s3 = short(stepLabels[3] || 'Output', 13);
   const pal = getDomainPalette(simulationId);
+  const uid = `${simulationId}-${moduleIndex}`;
+  const pulseDur = isPlaying ? 1.1 : 2.2;
+
+  const renderStageDefs = () => (
+    <defs>
+      <linearGradient id={`grad-pri-${uid}`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor={pal.primary} />
+        <stop offset="100%" stopColor={pal.secondary} />
+      </linearGradient>
+      <linearGradient id={`grad-acc-${uid}`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor={pal.accent} />
+        <stop offset="100%" stopColor={pal.secondary} />
+      </linearGradient>
+      <linearGradient id={`grad-area-${uid}`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor={pal.primary} stopOpacity="0.32" />
+        <stop offset="100%" stopColor={pal.primary} stopOpacity="0.02" />
+      </linearGradient>
+      <pattern id={`grid-${uid}`} width="24" height="24" patternUnits="userSpaceOnUse">
+        <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" strokeWidth="0.7" strokeOpacity="0.6" />
+      </pattern>
+      <filter id={`glow-${uid}`} x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="3" result="blur" />
+        <feComposite in="SourceGraphic" in2="blur" operator="over" />
+      </filter>
+    </defs>
+  );
 
   const renderVariantSvg = (variant: string) => {
     const v = variant.toLowerCase();
+
     if (v.includes('shield') || v.includes('guard') || v.includes('defense')) {
       return (
         <svg viewBox="0 0 680 175" className="w-full h-auto" role="img" aria-label={`Shield Animation: ${moduleTitle}`}>
-          <line x1="120" y1="88" x2="310" y2="88" stroke={stepIndex >= 1 ? pal.primary : '#cbd5e1'} strokeWidth="4" strokeDasharray="6 4" />
-          <line x1="370" y1="88" x2="560" y2="88" stroke={stepIndex >= 3 ? pal.accent : '#cbd5e1'} strokeWidth="4" />
-          <motion.rect x="60" y="54" width="120" height="68" rx="14" fill={stepIndex === 0 ? pal.soft : '#fff'} stroke={pal.primary} strokeWidth="2.5" animate={{ x: stepIndex === 0 ? 64 : 60 }} />
-          <text x="120" y="92" textAnchor="middle" fontSize="10" fontWeight="800" fill="#0f172a">{s0}</text>
+          {renderStageDefs()}
+          <rect width="680" height="175" rx="14" fill={`url(#grid-${uid})`} />
+          <line x1="120" y1="88" x2="305" y2="88" stroke={stepIndex >= 1 ? pal.primary : '#cbd5e1'} strokeWidth="4" strokeDasharray="7 5" />
+          <line x1="375" y1="88" x2="560" y2="88" stroke={stepIndex >= 3 ? pal.accent : '#cbd5e1'} strokeWidth="4" />
+
+          {/* Traveling data packet */}
+          <motion.circle
+            cy="88"
+            r="6"
+            fill={stepIndex >= 2 ? pal.accent : pal.secondary}
+            filter={`url(#glow-${uid})`}
+            animate={{ cx: [130, 340, 540], opacity: [0.2, 1, 0.2] }}
+            transition={{ duration: pulseDur * 1.4, repeat: Infinity, ease: 'easeInOut' }}
+          />
+
+          <motion.rect x="55" y="54" width="128" height="68" rx="16" fill={stepIndex === 0 ? `url(#grad-pri-${uid})` : '#fff'} stroke={pal.primary} strokeWidth="2.5" animate={{ y: stepIndex === 0 ? [54, 50, 54] : 54 }} transition={{ duration: 1.8, repeat: Infinity }} />
+          <text x="119" y="92" textAnchor="middle" fontSize="10" fontWeight="800" fill={stepIndex === 0 ? '#fff' : '#0f172a'}>{s0}</text>
+
+          {/* Pulsing shield aura */}
+          <motion.circle
+            cx="340"
+            cy="88"
+            r="58"
+            fill="none"
+            stroke={pal.accent}
+            strokeWidth="2"
+            animate={{ r: [52, 66, 52], opacity: [0.6, 0.1, 0.6] }}
+            transition={{ duration: pulseDur, repeat: Infinity }}
+          />
           <motion.path
-            d="M340 30 L392 48 V92 C392 124 366 142 340 152 C314 142 288 124 288 92 V48 Z"
-            fill={stepIndex >= 2 ? pal.accent : pal.soft}
+            d="M340 28 L394 46 V92 C394 126 368 144 340 154 C312 144 286 126 286 92 V46 Z"
+            fill={stepIndex >= 2 ? `url(#grad-acc-${uid})` : pal.soft}
             stroke={pal.primary}
             strokeWidth="3"
-            animate={{ scale: stepIndex === 1 || stepIndex === 2 ? 1.07 : 1 }}
+            animate={{ scale: stepIndex === 1 || stepIndex === 2 ? [1, 1.06, 1] : 1 }}
+            transition={{ duration: pulseDur, repeat: Infinity }}
           />
-          <text x="340" y="88" textAnchor="middle" fontSize="10" fontWeight="900" fill={stepIndex >= 2 ? '#fff' : pal.primary}>{short(s1, 10)}</text>
-          <text x="340" y="104" textAnchor="middle" fontSize="9" fontWeight="700" fill={stepIndex >= 2 ? '#ecfdf5' : '#64748b'}>{short(s2, 10)}</text>
-          <motion.rect x="500" y="54" width="120" height="68" rx="14" fill={stepIndex >= 3 ? pal.accent : '#f8fafc'} stroke={pal.accent} strokeWidth="2.5" animate={{ scale: stepIndex === 3 ? 1.04 : 1 }} />
+          <text x="340" y="86" textAnchor="middle" fontSize="10" fontWeight="900" fill={stepIndex >= 2 ? '#fff' : pal.primary}>{short(s1, 10)}</text>
+          <text x="340" y="103" textAnchor="middle" fontSize="9" fontWeight="700" fill={stepIndex >= 2 ? '#ecfdf5' : '#64748b'}>{short(s2, 10)}</text>
+
+          <motion.rect x="496" y="54" width="128" height="68" rx="16" fill={stepIndex >= 3 ? `url(#grad-acc-${uid})` : '#fff'} stroke={pal.accent} strokeWidth="2.5" animate={{ scale: stepIndex === 3 ? [1, 1.04, 1] : 1 }} transition={{ duration: 1.5, repeat: Infinity }} />
           <text x="560" y="92" textAnchor="middle" fontSize="10" fontWeight="800" fill={stepIndex >= 3 ? '#fff' : '#0f172a'}>{s3}</text>
         </svg>
       );
@@ -74,19 +130,44 @@ export const TopicSvgVisual: React.FC<TopicSvgVisualProps> = ({
     if (v.includes('radar') || v.includes('scan') || v.includes('audit')) {
       return (
         <svg viewBox="0 0 680 175" className="w-full h-auto" role="img" aria-label={`Radar Scan Animation: ${moduleTitle}`}>
-          {[62, 42, 22].map((r) => (
-            <circle key={r} cx="170" cy="88" r={r} fill="none" stroke={pal.soft === '#fef3c7' ? '#fcd34d' : '#cbd5e1'} strokeWidth="2" />
+          {renderStageDefs()}
+          <rect width="680" height="175" rx="14" fill={`url(#grid-${uid})`} />
+          {[64, 44, 24].map((r) => (
+            <circle key={r} cx="165" cy="88" r={r} fill="none" stroke="#cbd5e1" strokeWidth="1.8" strokeDasharray={r === 44 ? '4 4' : undefined} />
           ))}
-          <motion.line x1="170" y1="88" x2="225" y2="56" stroke={pal.primary} strokeWidth="3" animate={{ rotate: stepIndex * 90 }} style={{ originX: '170px', originY: '88px' }} />
-          <circle cx="170" cy="88" r="7" fill={pal.primary} />
+          <motion.g
+            animate={{ rotate: 360 }}
+            transition={{ duration: isPlaying ? 2.2 : 4.5, repeat: Infinity, ease: 'linear' }}
+            style={{ originX: '165px', originY: '88px' }}
+          >
+            <path d="M165 88 L165 24 A64 64 0 0 1 220 56 Z" fill={pal.primary} fillOpacity="0.18" />
+            <line x1="165" y1="88" x2="165" y2="24" stroke={pal.primary} strokeWidth="3" />
+          </motion.g>
+          {/* Pinging blips */}
+          {[
+            { cx: 192, cy: 62, delay: 0 },
+            { cx: 138, cy: 112, delay: 0.7 },
+            { cx: 198, cy: 108, delay: 1.4 },
+          ].map((b, idx) => (
+            <motion.circle
+              key={idx}
+              cx={b.cx}
+              cy={b.cy}
+              r="5"
+              fill={pal.accent}
+              animate={{ r: [4, 9, 4], opacity: [1, 0.25, 1] }}
+              transition={{ duration: 1.8, delay: b.delay, repeat: Infinity }}
+            />
+          ))}
+          <circle cx="165" cy="88" r="6" fill={pal.primary} />
           {[0, 1, 2, 3].map((i) => {
             const labels = [s0, s1, s2, s3];
             const active = i === stepIndex;
-            const y = 30 + i * 34;
+            const y = 26 + i * 35;
             return (
-              <motion.g key={i} animate={{ x: active ? 6 : 0 }}>
-                <rect x="290" y={y} width="320" height="26" rx="10" fill={active ? pal.primary : i < stepIndex ? '#ecfdf5' : '#fff'} stroke={active ? pal.primary : '#cbd5e1'} strokeWidth="2" />
-                <text x="308" y={y + 17} fontSize="10" fontWeight="800" fill={active ? '#fff' : '#0f172a'}>
+              <motion.g key={i} animate={{ x: active ? [0, 7, 0] : 0 }} transition={{ duration: 1.5, repeat: Infinity }}>
+                <rect x="285" y={y} width="335" height="27" rx="10" fill={active ? `url(#grad-pri-${uid})` : i < stepIndex ? '#ecfdf5' : '#fff'} stroke={active ? pal.primary : '#cbd5e1'} strokeWidth="2" />
+                <text x="304" y={y + 17} fontSize="10" fontWeight="800" fill={active ? '#fff' : '#0f172a'}>
                   {i + 1}. {labels[i]}
                 </text>
               </motion.g>
@@ -99,17 +180,41 @@ export const TopicSvgVisual: React.FC<TopicSvgVisualProps> = ({
     if (v.includes('gauge') || v.includes('meter') || v.includes('score')) {
       const pct = (stepIndex + 1) / 4;
       const dash = 220;
+      const needleDeg = -90 + pct * 180;
       return (
         <svg viewBox="0 0 680 175" className="w-full h-auto" role="img" aria-label={`Gauge Animation: ${moduleTitle}`}>
-          <path d="M120 130 A 70 70 0 0 1 260 130" fill="none" stroke="#e2e8f0" strokeWidth="16" strokeLinecap="round" />
-          <motion.path d="M120 130 A 70 70 0 0 1 260 130" fill="none" stroke={pal.primary} strokeWidth="16" strokeLinecap="round" strokeDasharray={dash} animate={{ strokeDashoffset: dash * (1 - pct) }} />
-          <text x="190" y="116" textAnchor="middle" fontSize="20" fontWeight="900" fill="#0f172a">{Math.round(pct * 100)}%</text>
-          <text x="190" y="136" textAnchor="middle" fontSize="10" fontWeight="700" fill="#64748b">{short(stepLabel, 14)}</text>
+          {renderStageDefs()}
+          <rect width="680" height="175" rx="14" fill={`url(#grid-${uid})`} />
+          <path d="M110 132 A 72 72 0 0 1 254 132" fill="none" stroke="#e2e8f0" strokeWidth="16" strokeLinecap="round" />
+          <motion.path
+            d="M110 132 A 72 72 0 0 1 254 132"
+            fill="none"
+            stroke={`url(#grad-pri-${uid})`}
+            strokeWidth="16"
+            strokeLinecap="round"
+            strokeDasharray={dash}
+            animate={{ strokeDashoffset: dash * (1 - pct) }}
+            transition={{ duration: 0.7 }}
+          />
+          <motion.line
+            x1="182"
+            y1="132"
+            x2="182"
+            y2="74"
+            stroke={pal.accent}
+            strokeWidth="4"
+            strokeLinecap="round"
+            animate={{ rotate: needleDeg }}
+            transition={{ type: 'spring', stiffness: 120 }}
+            style={{ originX: '182px', originY: '132px' }}
+          />
+          <circle cx="182" cy="132" r="8" fill="#0f172a" />
+          <text x="182" y="156" textAnchor="middle" fontSize="13" fontWeight="900" fill="#0f172a">{Math.round(pct * 100)}% · {short(stepLabel, 12)}</text>
           {[s0, s1, s2, s3].map((lbl, i) => (
-            <g key={i}>
-              <rect x={320 + (i % 2) * 155} y={36 + Math.floor(i / 2) * 58} width="142" height="44" rx="12" fill={i === stepIndex ? pal.primary : '#fff'} stroke={i <= stepIndex ? pal.primary : '#cbd5e1'} strokeWidth="2" />
-              <text x={391 + (i % 2) * 155} y={62 + Math.floor(i / 2) * 58} textAnchor="middle" fontSize="10" fontWeight="800" fill={i === stepIndex ? '#fff' : '#0f172a'}>{lbl}</text>
-            </g>
+            <motion.g key={i} animate={{ scale: i === stepIndex ? [1, 1.03, 1] : 1 }} transition={{ duration: 1.4, repeat: Infinity }}>
+              <rect x={315 + (i % 2) * 160} y={32 + Math.floor(i / 2) * 60} width="146" height="46" rx="13" fill={i === stepIndex ? `url(#grad-pri-${uid})` : '#fff'} stroke={i <= stepIndex ? pal.primary : '#cbd5e1'} strokeWidth="2" />
+              <text x={388 + (i % 2) * 160} y={59 + Math.floor(i / 2) * 60} textAnchor="middle" fontSize="10" fontWeight="800" fill={i === stepIndex ? '#fff' : '#0f172a'}>{lbl}</text>
+            </motion.g>
           ))}
         </svg>
       );
@@ -117,17 +222,28 @@ export const TopicSvgVisual: React.FC<TopicSvgVisualProps> = ({
 
     if (v.includes('matrix') || v.includes('grid')) {
       const cells = [
-        { x: 185, y: 26, lbl: s0 },
-        { x: 350, y: 26, lbl: s1 },
-        { x: 185, y: 94, lbl: s2 },
-        { x: 350, y: 94, lbl: s3 },
+        { x: 175, y: 24, lbl: s0 },
+        { x: 355, y: 24, lbl: s1 },
+        { x: 175, y: 98, lbl: s2 },
+        { x: 355, y: 98, lbl: s3 },
       ];
       return (
         <svg viewBox="0 0 680 175" className="w-full h-auto" role="img" aria-label={`Matrix Grid Animation: ${moduleTitle}`}>
+          {renderStageDefs()}
+          <rect width="680" height="175" rx="14" fill={`url(#grid-${uid})`} />
+          <line x1="328" y1="52" x2="355" y2="52" stroke={pal.primary} strokeWidth="3" />
+          <line x1="430" y1="80" x2="430" y2="98" stroke={pal.primary} strokeWidth="3" />
+          <line x1="328" y1="126" x2="355" y2="126" stroke={pal.accent} strokeWidth="3" />
+          <motion.circle
+            r="6"
+            fill={pal.accent}
+            animate={{ cx: [250, 430, 430, 250], cy: [52, 52, 126, 126] }}
+            transition={{ duration: pulseDur * 2, repeat: Infinity, ease: 'easeInOut' }}
+          />
           {cells.map((c, i) => (
-            <motion.g key={i} animate={{ scale: stepIndex === i ? 1.04 : 1 }}>
-              <rect x={c.x} y={c.y} width="148" height="54" rx="14" fill={stepIndex === i ? pal.primary : i < stepIndex ? '#ecfdf5' : '#fff'} stroke={stepIndex === i ? pal.primary : '#cbd5e1'} strokeWidth="2.5" />
-              <text x={c.x + 74} y={c.y + 31} textAnchor="middle" fontSize="11" fontWeight="800" fill={stepIndex === i ? '#fff' : '#0f172a'}>{c.lbl}</text>
+            <motion.g key={i} animate={{ scale: stepIndex === i ? [1, 1.05, 1] : 1 }} transition={{ duration: 1.4, repeat: Infinity }}>
+              <rect x={c.x} y={c.y} width="154" height="56" rx="14" fill={stepIndex === i ? `url(#grad-pri-${uid})` : i < stepIndex ? '#ecfdf5' : '#fff'} stroke={stepIndex === i ? pal.primary : '#cbd5e1'} strokeWidth="2.5" />
+              <text x={c.x + 77} y={c.y + 32} textAnchor="middle" fontSize="11" fontWeight="800" fill={stepIndex === i ? '#fff' : '#0f172a'}>{c.lbl}</text>
             </motion.g>
           ))}
         </svg>
@@ -137,21 +253,39 @@ export const TopicSvgVisual: React.FC<TopicSvgVisualProps> = ({
     if (v.includes('wave') || v.includes('signal') || v.includes('stream')) {
       return (
         <svg viewBox="0 0 680 175" className="w-full h-auto" role="img" aria-label={`Signal Wave Animation: ${moduleTitle}`}>
+          {renderStageDefs()}
+          <rect width="680" height="175" rx="14" fill={`url(#grid-${uid})`} />
+          <path d="M55 88 Q 125 28, 195 88 T 335 88 T 475 88 T 615 88" fill="none" stroke="#cbd5e1" strokeWidth="3" />
           <motion.path
-            d="M60 88 Q 130 34, 200 88 T 340 88 T 480 88 T 620 88"
+            d="M55 88 Q 125 28, 195 88 T 335 88 T 475 88 T 615 88"
             fill="none"
-            stroke={pal.primary}
-            strokeWidth="4"
-            animate={{ pathLength: (stepIndex + 1) / 4 }}
+            stroke={`url(#grad-pri-${uid})`}
+            strokeWidth="5"
+            strokeDasharray="16 10"
+            animate={{ strokeDashoffset: [0, -52] }}
+            transition={{ duration: pulseDur, repeat: Infinity, ease: 'linear' }}
           />
           {[0, 1, 2, 3].map((i) => {
             const x = 110 + i * 150;
             const labels = [s0, s1, s2, s3];
+            const active = stepIndex === i;
             return (
               <g key={i}>
-                <motion.circle cx={x} cy="88" r={stepIndex === i ? 20 : 15} fill={stepIndex >= i ? pal.primary : '#fff'} stroke={pal.primary} strokeWidth="3" />
+                {active && (
+                  <motion.circle
+                    cx={x}
+                    cy="88"
+                    r="20"
+                    fill="none"
+                    stroke={pal.accent}
+                    strokeWidth="2.5"
+                    animate={{ r: [18, 34, 18], opacity: [0.9, 0, 0.9] }}
+                    transition={{ duration: pulseDur, repeat: Infinity }}
+                  />
+                )}
+                <circle cx={x} cy="88" r={active ? 20 : 15} fill={stepIndex >= i ? `url(#grad-pri-${uid})` : '#fff'} stroke={pal.primary} strokeWidth="3" />
                 <text x={x} y="92" textAnchor="middle" fontSize="10" fontWeight="900" fill={stepIndex >= i ? '#fff' : pal.primary}>{i + 1}</text>
-                <text x={x} y="132" textAnchor="middle" fontSize="10" fontWeight="800" fill="#334155">{labels[i]}</text>
+                <text x={x} y="136" textAnchor="middle" fontSize="10" fontWeight="800" fill="#334155">{labels[i]}</text>
               </g>
             );
           })}
@@ -162,13 +296,40 @@ export const TopicSvgVisual: React.FC<TopicSvgVisualProps> = ({
     if (v.includes('vault') || v.includes('lock') || v.includes('key')) {
       return (
         <svg viewBox="0 0 680 175" className="w-full h-auto" role="img" aria-label={`Vault Animation: ${moduleTitle}`}>
-          <rect x="260" y="34" width="160" height="108" rx="22" fill={stepIndex >= 2 ? '#ecfdf5' : '#fff'} stroke={pal.primary} strokeWidth="3.5" />
-          <motion.circle cx="340" cy="88" r="28" fill="none" stroke={pal.accent} strokeWidth="5" strokeDasharray="12 6" animate={{ rotate: stepIndex * 45 }} style={{ originX: '340px', originY: '88px' }} />
-          <text x="340" y="92" textAnchor="middle" fontSize="10" fontWeight="900" fill="#0f172a">{stepIndex >= 2 ? 'LOCKED' : 'VERIFY'}</text>
-          <rect x="60" y="64" width="140" height="48" rx="12" fill={stepIndex === 0 ? pal.soft : '#fff'} stroke={pal.primary} strokeWidth="2" />
-          <text x="130" y="92" textAnchor="middle" fontSize="10" fontWeight="800" fill="#0f172a">{s0}</text>
-          <rect x="480" y="64" width="140" height="48" rx="12" fill={stepIndex === 3 ? '#ecfdf5' : '#fff'} stroke={pal.accent} strokeWidth="2" />
-          <text x="550" y="92" textAnchor="middle" fontSize="10" fontWeight="800" fill="#0f172a">{s3}</text>
+          {renderStageDefs()}
+          <rect width="680" height="175" rx="14" fill={`url(#grid-${uid})`} />
+          <line x1="200" y1="88" x2="260" y2="88" stroke={pal.primary} strokeWidth="3" strokeDasharray="5 4" />
+          <line x1="420" y1="88" x2="480" y2="88" stroke={pal.accent} strokeWidth="3" strokeDasharray="5 4" />
+          <rect x="260" y="30" width="160" height="114" rx="22" fill={stepIndex >= 2 ? '#ecfdf5' : '#fff'} stroke={pal.primary} strokeWidth="3.5" />
+          <motion.circle
+            cx="340"
+            cy="87"
+            r="36"
+            fill="none"
+            stroke={pal.primary}
+            strokeWidth="4"
+            strokeDasharray="14 8"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
+            style={{ originX: '340px', originY: '87px' }}
+          />
+          <motion.circle
+            cx="340"
+            cy="87"
+            r="24"
+            fill="none"
+            stroke={pal.accent}
+            strokeWidth="4"
+            strokeDasharray="10 6"
+            animate={{ rotate: -360 }}
+            transition={{ duration: 4, repeat: Infinity, ease: 'linear' }}
+            style={{ originX: '340px', originY: '87px' }}
+          />
+          <text x="340" y="91" textAnchor="middle" fontSize="10" fontWeight="900" fill="#0f172a">{stepIndex >= 2 ? 'SEALED' : 'VERIFY'}</text>
+          <rect x="55" y="63" width="145" height="50" rx="14" fill={stepIndex === 0 ? `url(#grad-pri-${uid})` : '#fff'} stroke={pal.primary} strokeWidth="2.5" />
+          <text x="127" y="92" textAnchor="middle" fontSize="10" fontWeight="800" fill={stepIndex === 0 ? '#fff' : '#0f172a'}>{s0}</text>
+          <rect x="480" y="63" width="145" height="50" rx="14" fill={stepIndex === 3 ? `url(#grad-acc-${uid})` : '#fff'} stroke={pal.accent} strokeWidth="2.5" />
+          <text x="552" y="92" textAnchor="middle" fontSize="10" fontWeight="800" fill={stepIndex === 3 ? '#fff' : '#0f172a'}>{s3}</text>
         </svg>
       );
     }
@@ -176,30 +337,46 @@ export const TopicSvgVisual: React.FC<TopicSvgVisualProps> = ({
     if (v.includes('split') || v.includes('compare') || v.includes('balance')) {
       return (
         <svg viewBox="0 0 680 175" className="w-full h-auto" role="img" aria-label={`Comparison Animation: ${moduleTitle}`}>
-          <rect x="70" y="38" width="210" height="98" rx="16" fill={stepIndex <= 1 ? pal.soft : '#fff'} stroke={pal.primary} strokeWidth="2.5" />
-          <text x="175" y="76" textAnchor="middle" fontSize="11" fontWeight="900" fill={pal.primary}>{s0}</text>
-          <text x="175" y="102" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">{s1}</text>
-          <motion.circle cx="340" cy="87" r="22" fill={pal.primary} animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 1.5, repeat: Infinity }} />
+          {renderStageDefs()}
+          <rect width="680" height="175" rx="14" fill={`url(#grid-${uid})`} />
+          <motion.g animate={{ y: stepIndex <= 1 ? [0, -4, 0] : 0 }} transition={{ duration: 1.8, repeat: Infinity }}>
+            <rect x="65" y="38" width="215" height="98" rx="16" fill={stepIndex <= 1 ? pal.soft : '#fff'} stroke={pal.primary} strokeWidth="2.5" />
+            <text x="172" y="76" textAnchor="middle" fontSize="11" fontWeight="900" fill={pal.primary}>{s0}</text>
+            <text x="172" y="102" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">{s1}</text>
+          </motion.g>
+          <motion.circle cx="340" cy="87" r="24" fill={`url(#grad-pri-${uid})`} animate={{ scale: [1, 1.12, 1] }} transition={{ duration: pulseDur, repeat: Infinity }} />
           <text x="340" y="91" textAnchor="middle" fontSize="11" fontWeight="900" fill="#fff">VS</text>
-          <rect x="400" y="38" width="210" height="98" rx="16" fill={stepIndex >= 2 ? '#ecfdf5' : '#fff'} stroke={pal.accent} strokeWidth="2.5" />
-          <text x="505" y="76" textAnchor="middle" fontSize="11" fontWeight="900" fill={pal.accent}>{s2}</text>
-          <text x="505" y="102" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">{s3}</text>
+          <motion.g animate={{ y: stepIndex >= 2 ? [0, -4, 0] : 0 }} transition={{ duration: 1.8, repeat: Infinity }}>
+            <rect x="400" y="38" width="215" height="98" rx="16" fill={stepIndex >= 2 ? '#ecfdf5' : '#fff'} stroke={pal.accent} strokeWidth="2.5" />
+            <text x="507" y="76" textAnchor="middle" fontSize="11" fontWeight="900" fill={pal.accent}>{s2}</text>
+            <text x="507" y="102" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">{s3}</text>
+          </motion.g>
         </svg>
       );
     }
 
     if (v.includes('curve') || v.includes('growth') || v.includes('chart')) {
-      const pts = ['90,132', '240,108', '390,72', '560,34'];
+      const pts = ['90,132', '240,104', '390,70', '560,32'];
       return (
         <svg viewBox="0 0 680 175" className="w-full h-auto" role="img" aria-label={`Growth Curve Animation: ${moduleTitle}`}>
+          {renderStageDefs()}
+          <rect width="680" height="175" rx="14" fill={`url(#grid-${uid})`} />
           <line x1="70" y1="142" x2="600" y2="142" stroke="#94a3b8" strokeWidth="2" />
-          <polyline fill="none" stroke={pal.accent} strokeWidth="4" points={pts.slice(0, stepIndex + 1).join(' ')} />
+          <polygon points={`90,142 ${pts.slice(0, stepIndex + 1).join(' ')} ${pts[stepIndex].split(',')[0]},142`} fill={`url(#grad-area-${uid})`} />
+          <polyline fill="none" stroke={`url(#grad-acc-${uid})`} strokeWidth="4.5" points={pts.slice(0, stepIndex + 1).join(' ')} />
+          <motion.circle
+            r="6"
+            fill={pal.accent}
+            filter={`url(#glow-${uid})`}
+            animate={{ cx: [90, 240, 390, 560], cy: [132, 104, 70, 32] }}
+            transition={{ duration: pulseDur * 1.8, repeat: Infinity, ease: 'easeInOut' }}
+          />
           {pts.map((pt, i) => {
             const [cx, cy] = pt.split(',').map(Number);
             const labels = [s0, s1, s2, s3];
             return (
               <g key={i}>
-                <circle cx={cx} cy={cy} r={stepIndex === i ? 10 : 7} fill={stepIndex >= i ? pal.primary : '#cbd5e1'} />
+                <circle cx={cx} cy={cy} r={stepIndex === i ? 10 : 7} fill={stepIndex >= i ? pal.primary : '#cbd5e1'} stroke="#fff" strokeWidth="2" />
                 <text x={cx} y="160" textAnchor="middle" fontSize="10" fontWeight="800" fill="#334155">{labels[i]}</text>
               </g>
             );
@@ -210,38 +387,61 @@ export const TopicSvgVisual: React.FC<TopicSvgVisualProps> = ({
 
     if (v.includes('mesh') || v.includes('network') || v.includes('graph')) {
       const nodes = [
-        { x: 120, y: 88, t: s0 },
-        { x: 280, y: 44, t: s1 },
-        { x: 280, y: 132, t: s2 },
-        { x: 460, y: 88, t: s3 },
+        { x: 125, y: 88, t: s0 },
+        { x: 310, y: 44, t: s1 },
+        { x: 310, y: 132, t: s2 },
+        { x: 515, y: 88, t: s3 },
       ];
       return (
         <svg viewBox="0 0 680 175" className="w-full h-auto" role="img" aria-label={`Network Mesh Animation: ${moduleTitle}`}>
-          <line x1="120" y1="88" x2="280" y2="44" stroke={stepIndex >= 1 ? pal.primary : '#cbd5e1'} strokeWidth="2.5" />
-          <line x1="120" y1="88" x2="280" y2="132" stroke={stepIndex >= 2 ? pal.primary : '#cbd5e1'} strokeWidth="2.5" />
-          <line x1="280" y1="44" x2="460" y2="88" stroke={stepIndex >= 3 ? pal.accent : '#cbd5e1'} strokeWidth="2.5" />
-          <line x1="280" y1="132" x2="460" y2="88" stroke={stepIndex >= 3 ? pal.accent : '#cbd5e1'} strokeWidth="2.5" />
+          {renderStageDefs()}
+          <rect width="680" height="175" rx="14" fill={`url(#grid-${uid})`} />
+          <line x1="125" y1="88" x2="310" y2="44" stroke={stepIndex >= 1 ? pal.primary : '#cbd5e1'} strokeWidth="2.5" />
+          <line x1="125" y1="88" x2="310" y2="132" stroke={stepIndex >= 2 ? pal.primary : '#cbd5e1'} strokeWidth="2.5" />
+          <line x1="310" y1="44" x2="515" y2="88" stroke={stepIndex >= 3 ? pal.accent : '#cbd5e1'} strokeWidth="2.5" />
+          <line x1="310" y1="132" x2="515" y2="88" stroke={stepIndex >= 3 ? pal.accent : '#cbd5e1'} strokeWidth="2.5" />
+          <motion.circle r="5.5" fill={pal.primary} animate={{ cx: [125, 310, 515], cy: [88, 44, 88] }} transition={{ duration: pulseDur * 1.4, repeat: Infinity }} />
+          <motion.circle r="5.5" fill={pal.accent} animate={{ cx: [125, 310, 515], cy: [88, 132, 88] }} transition={{ duration: pulseDur * 1.4, delay: 0.4, repeat: Infinity }} />
           {nodes.map((n, i) => (
-            <g key={i}>
-              <rect x={n.x - 56} y={n.y - 20} width="112" height="40" rx="12" fill={stepIndex === i ? pal.primary : '#fff'} stroke={stepIndex >= i ? pal.primary : '#cbd5e1'} strokeWidth="2.5" />
+            <motion.g key={i} animate={{ scale: stepIndex === i ? [1, 1.05, 1] : 1 }} transition={{ duration: 1.4, repeat: Infinity }}>
+              <rect x={n.x - 58} y={n.y - 21} width="116" height="42" rx="13" fill={stepIndex === i ? `url(#grad-pri-${uid})` : '#fff'} stroke={stepIndex >= i ? pal.primary : '#cbd5e1'} strokeWidth="2.5" />
               <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="10" fontWeight="800" fill={stepIndex === i ? '#fff' : '#0f172a'}>{n.t}</text>
-            </g>
+            </motion.g>
           ))}
         </svg>
       );
     }
 
-    // Default pipeline variant
+    // Default pipeline variant with animated conveyor dashes + sliding packet
     return (
       <svg viewBox="0 0 680 175" className="w-full h-auto" role="img" aria-label={`Pipeline Animation: ${moduleTitle}`}>
+        {renderStageDefs()}
+        <rect width="680" height="175" rx="14" fill={`url(#grid-${uid})`} />
+        <motion.line
+          x1="80"
+          y1="88"
+          x2="600"
+          y2="88"
+          stroke={pal.primary}
+          strokeWidth="4"
+          strokeDasharray="10 8"
+          animate={{ strokeDashoffset: [0, -36] }}
+          transition={{ duration: pulseDur, repeat: Infinity, ease: 'linear' }}
+        />
+        <motion.circle
+          cy="88"
+          r="6"
+          fill={pal.accent}
+          animate={{ cx: [90, 590] }}
+          transition={{ duration: pulseDur * 1.8, repeat: Infinity, ease: 'linear' }}
+        />
         {[s0, s1, s2, s3].map((lbl, i) => {
           const x = 45 + i * 155;
           return (
-            <g key={i}>
-              {i < 3 && <line x1={x + 125} y1="88" x2={x + 155} y2="88" stroke={stepIndex > i ? pal.accent : '#cbd5e1'} strokeWidth="4" />}
-              <motion.rect x={x} y="52" width="125" height="72" rx="16" fill={stepIndex === i ? pal.primary : i < stepIndex ? '#ecfdf5' : '#fff'} stroke={stepIndex >= i ? pal.primary : '#cbd5e1'} strokeWidth="2.5" animate={{ y: stepIndex === i ? 46 : 52 }} />
+            <motion.g key={i} animate={{ y: stepIndex === i ? [0, -5, 0] : 0 }} transition={{ duration: 1.5, repeat: Infinity }}>
+              <rect x={x} y="52" width="125" height="72" rx="16" fill={stepIndex === i ? `url(#grad-pri-${uid})` : i < stepIndex ? '#ecfdf5' : '#fff'} stroke={stepIndex >= i ? pal.primary : '#cbd5e1'} strokeWidth="2.5" />
               <text x={x + 62} y="92" textAnchor="middle" fontSize="10" fontWeight="800" fill={stepIndex === i ? '#fff' : '#0f172a'}>{lbl}</text>
-            </g>
+            </motion.g>
           );
         })}
       </svg>
