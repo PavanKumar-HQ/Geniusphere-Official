@@ -95,5 +95,7 @@ test('Teach the Machine lab is wired into InteractiveLearning and LabsHub', () =
   assert.ok(hub.includes('teach-the-machine'), 'LabsHub must list teach-the-machine');
   assert.ok(tm.includes('<aside') && tm.includes('SIDEBAR_MODULES'), 'TeachMachineLab must have a sidebar menu with 10 modules/assessments');
   assert.ok(art.includes('WorkshopProcessStage'), 'TeachMachineArtwork must export WorkshopProcessStage for step-by-step ML simulation');
-  assert.ok(tm.includes('WorkshopProcessStage') && tm.includes('simStep'), 'TeachMachineLab must render WorkshopProcessStage with step-by-step simulation controls');
+  assert.ok(art.includes('ModuleSpecificStage') && art.includes('m1-explore') && art.includes('m9-mislabel-test'), 'TeachMachineArtwork must export ModuleSpecificStage with distinct animations per sidebar module');
+  assert.ok(tm.includes('ModuleSpecificStage') && tm.includes('simStep'), 'TeachMachineLab must render ModuleSpecificStage with step-by-step simulation controls');
+  assert.ok(tm.includes('isSidebarCollapsed'), 'TeachMachineLab must allow collapsing the sidebar to extend the workspace');
 });

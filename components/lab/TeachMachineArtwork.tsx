@@ -588,3 +588,238 @@ export const WorkshopProcessStage: React.FC<WorkshopProcessStageProps> = ({
     </div>
   );
 };
+
+export interface ModuleSpecificStageProps extends WorkshopProcessStageProps {
+  activeModuleId: string;
+}
+
+export const ModuleSpecificStage: React.FC<ModuleSpecificStageProps> = (props) => {
+  const { activeModuleId, simStep, trainedModel, testAnimal, prediction } = props;
+
+  // 1. Explore: Feature Anatomy Comparison across Cat, Dog, Bird
+  if (activeModuleId === 'm1-explore') {
+    const groups = [
+      { title: 'CATS', variant: 'tabby-cat' as const, clue: 'Whiskers + Pointy Ears', x: 40, c: '#0F766E' },
+      { title: 'DOGS', variant: 'golden-dog' as const, clue: 'Floppy/Pointy Ears + Fur', x: 265, c: '#0284C7' },
+      { title: 'BIRDS', variant: 'bluejay-bird' as const, clue: 'Beak + Wings + Feathers', x: 490, c: '#D97706' },
+    ];
+    return (
+      <div className="w-full rounded-2xl bg-[#FFFDF9] border border-stone-200 p-4">
+        <svg viewBox="0 0 720 245" className="w-full h-auto" role="img" aria-label="Feature Anatomy Explorer">
+          <rect width="720" height="245" rx="14" fill="#FAF7F2" />
+          {groups.map((g, i) => {
+            const active = simStep >= i;
+            return (
+              <g key={g.title}>
+                <rect x={g.x} y="24" width="190" height="196" rx="18" fill="#FFFFFF" stroke={active ? g.c : '#CBD5E1'} strokeWidth={active ? '3' : '2'} />
+                <text x={g.x + 95} y="48" textAnchor="middle" fontSize="11" fontWeight="900" fill={g.c}>{g.title}</text>
+                <svg x={g.x + 45} y="58" width={100} height={100} viewBox="0 0 100 100">
+                  <AnimalIllustration variant={g.variant} className="w-full h-full" />
+                </svg>
+                <rect x={g.x + 16} y="168" width="158" height="34" rx="10" fill={active ? '#F0FDFA' : '#F8FAFC'} stroke={active ? g.c : '#E2E8F0'} strokeWidth="1.5" />
+                <text x={g.x + 95} y="189" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#0F172A">{g.clue}</text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+    );
+  }
+
+  // 2. Label & Train Basics: Sorting Labelled Examples into Training Buckets
+  if (activeModuleId === 'm2-label-train') {
+    const buckets = [
+      { label: 'Cat Bucket', count: trainedModel.classCounts.cat, x: 60, c: '#0F766E', v: 'tabby-cat' as const },
+      { label: 'Dog Bucket', count: trainedModel.classCounts.dog, x: 270, c: '#0284C7', v: 'golden-dog' as const },
+      { label: 'Bird Bucket', count: trainedModel.classCounts.bird, x: 480, c: '#D97706', v: 'bluejay-bird' as const },
+    ];
+    return (
+      <div className="w-full rounded-2xl bg-[#FFFDF9] border border-stone-200 p-4">
+        <svg viewBox="0 0 720 245" className="w-full h-auto" role="img" aria-label="Labelled Bucket Sorting">
+          <rect width="720" height="245" rx="14" fill="#FAF7F2" />
+          <text x="360" y="30" textAnchor="middle" fontSize="11" fontWeight="900" fill="#0F766E">
+            TRAINING BUCKETS · {trainedModel.totalExamples} LABELLED EXAMPLES LOADED
+          </text>
+          {buckets.map((b, i) => (
+            <g key={b.label}>
+              <motion.g
+                initial={{ y: 0 }}
+                animate={{ y: simStep >= i + 1 ? [0, 8, 0] : 0 }}
+                transition={{ duration: 1.5, repeat: Infinity }}
+              >
+                <svg x={b.x + 48} y="42" width={84} height={84} viewBox="0 0 100 100">
+                  <AnimalIllustration variant={b.v} className="w-full h-full" />
+                </svg>
+              </motion.g>
+              <path d={`M ${b.x + 15} 135 L ${b.x + 165} 135 L ${b.x + 150} 215 L ${b.x + 30} 215 Z`} fill="#FFFFFF" stroke={b.c} strokeWidth="3" />
+              <text x={b.x + 90} y="166" textAnchor="middle" fontSize="11" fontWeight="900" fill={b.c}>{b.label}</text>
+              <text x={b.x + 90} y="192" textAnchor="middle" fontSize="15" fontWeight="900" fill="#0F172A">{b.count} examples</text>
+            </g>
+          ))}
+        </svg>
+      </div>
+    );
+  }
+
+  // 3, 4, 5, 8: Unseen Test Animal Spotlight (Cluster / Decision Branch / Edge Case)
+  if (
+    activeModuleId === 'm3-test-ginger' ||
+    activeModuleId === 'm4-test-buddy' ||
+    activeModuleId === 'm5-test-chirpy' ||
+    activeModuleId === 'm8-edge-penguin'
+  ) {
+    const targetColor =
+      testAnimal.trueLabel === 'cat' ? '#0F766E' : testAnimal.trueLabel === 'dog' ? '#0284C7' : '#D97706';
+    const topClues = prediction.influences.slice(0, 3);
+    return (
+      <div className="w-full rounded-2xl bg-[#FFFDF9] border border-stone-200 p-4">
+        <svg viewBox="0 0 720 245" className="w-full h-auto" role="img" aria-label={`Feature Match Radar for ${testAnimal.name}`}>
+          <rect width="720" height="245" rx="14" fill="#FAF7F2" />
+          {/* Left: Unseen Animal */}
+          <rect x="30" y="34" width="170" height="176" rx="20" fill="#FFFFFF" stroke={targetColor} strokeWidth="3" />
+          <svg x="65" y="48" width={100} height={100} viewBox="0 0 100 100">
+            <AnimalIllustration variant={testAnimal.artVariant} className="w-full h-full" />
+          </svg>
+          <text x="115" y="172" textAnchor="middle" fontSize="12" fontWeight="900" fill="#0F172A">{testAnimal.name}</text>
+          <text x="115" y="190" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#64748B">{testAnimal.subtitle}</text>
+
+          {/* Middle: Feature Rays */}
+          {[0, 1, 2].map((idx) => {
+            const y = 66 + idx * 54;
+            const clue = topClues[idx];
+            return (
+              <g key={idx}>
+                <line x1="200" y1="122" x2="290" y2={y} stroke={simStep >= idx + 1 ? targetColor : '#CBD5E1'} strokeWidth="2.5" strokeDasharray="5 4" />
+                <rect x="290" y={y - 18} width="180" height="36" rx="12" fill={simStep >= idx + 1 ? '#FFFFFF' : '#F8FAFC'} stroke={simStep >= idx + 1 ? targetColor : '#CBD5E1'} strokeWidth="2" />
+                <text x="380" y={y + 4} textAnchor="middle" fontSize="10" fontWeight="800" fill="#0F172A">
+                  {clue ? `${clue.label} (${clue.contribution >= 0 ? '+' : ''}${clue.contribution})` : 'Train model to inspect'}
+                </text>
+                <line x1="470" y1={y} x2="540" y2="122" stroke={simStep >= 3 ? targetColor : '#CBD5E1'} strokeWidth="2.5" />
+              </g>
+            );
+          })}
+
+          {/* Right: Prediction Target */}
+          <circle cx="615" cy="122" r="58" fill={prediction.predictedLabel ? targetColor : '#CBD5E1'} />
+          <text x="615" y="118" textAnchor="middle" fontSize="15" fontWeight="900" fill="#FFFFFF">
+            {prediction.predictedLabel ? prediction.predictedLabel.toUpperCase() : '—'}
+          </text>
+          <text x="615" y="138" textAnchor="middle" fontSize="10" fontWeight="800" fill="#FFFFFF">
+            {prediction.predictedLabel ? `${prediction.confidence}% match` : 'Not trained'}
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
+  // 7. Fix Data: Adding Koda (Husky) Shifts Decision Boundary
+  if (activeModuleId === 'm7-improve-husky') {
+    const huskyAdded = trainedModel.trainingIds.includes('train-husky');
+    return (
+      <div className="w-full rounded-2xl bg-[#FFFDF9] border border-stone-200 p-4">
+        <svg viewBox="0 0 720 245" className="w-full h-auto" role="img" aria-label="Decision Boundary Shift">
+          <rect width="720" height="245" rx="14" fill="#FAF7F2" />
+          <rect x="30" y="34" width="195" height="176" rx="18" fill="#FFFFFF" stroke={huskyAdded ? '#0F766E' : '#E05A47'} strokeWidth="3" />
+          <svg x="77" y="48" width={100} height={100} viewBox="0 0 100 100">
+            <AnimalIllustration variant="husky-dog" className="w-full h-full" />
+          </svg>
+          <text x="127" y="168" textAnchor="middle" fontSize="11" fontWeight="900" fill="#0F172A">Koda (Pointy-Eared Dog)</text>
+          <text x="127" y="188" textAnchor="middle" fontSize="10" fontWeight="800" fill={huskyAdded ? '#0F766E' : '#C2410C'}>
+            {huskyAdded ? 'Included in Dog Training ✓' : 'Missing from Training!'}
+          </text>
+
+          <line x1="225" y1="122" x2="320" y2="122" stroke={huskyAdded ? '#0F766E' : '#CBD5E1'} strokeWidth="4" strokeDasharray="6 4" />
+
+          {/* Boundary Box */}
+          <rect x="320" y="44" width="170" height="156" rx="18" fill="#FFFFFF" stroke="#0284C7" strokeWidth="2.5" />
+          <text x="405" y="72" textAnchor="middle" fontSize="10" fontWeight="900" fill="#0284C7">DECISION BOUNDARY</text>
+          <motion.line
+            x1="405"
+            y1="88"
+            y2="180"
+            stroke={huskyAdded ? '#0F766E' : '#E05A47'}
+            strokeWidth="4"
+            initial={{ x2: 405 }}
+            animate={{ x2: huskyAdded ? 445 : 365 }}
+            transition={{ duration: 0.6 }}
+          />
+          <text x="360" y="140" textAnchor="middle" fontSize="11" fontWeight="900" fill="#0F766E">CAT</text>
+          <text x="455" y="140" textAnchor="middle" fontSize="11" fontWeight="900" fill="#0284C7">DOG</text>
+
+          <line x1="490" y1="122" x2="545" y2="122" stroke={huskyAdded ? '#0F766E' : '#E05A47'} strokeWidth="4" />
+
+          <rect x="545" y="54" width="145" height="136" rx="18" fill={huskyAdded ? '#F0FDFA' : '#FFF1F2'} stroke={huskyAdded ? '#0F766E' : '#E05A47'} strokeWidth="3" />
+          <text x="617" y="98" textAnchor="middle" fontSize="10" fontWeight="800" fill="#475569">FENN RESULT</text>
+          <text x="617" y="128" textAnchor="middle" fontSize="18" fontWeight="900" fill={huskyAdded ? '#0F766E' : '#C2410C'}>
+            {prediction.predictedLabel ? prediction.predictedLabel.toUpperCase() : '—'}
+          </text>
+          <text x="617" y="154" textAnchor="middle" fontSize="10" fontWeight="800" fill="#334155">
+            {huskyAdded ? 'Fixed! Actual: Dog ✓' : 'Needs Husky + Retrain'}
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
+  // 9. Label-Flip Experiment: Mislabelled Examples Corrupt Memory
+  if (activeModuleId === 'm9-mislabel-test') {
+    const mislabelledCount = trainedModel.totalExamples > 0 ? Math.max(0, trainedModel.trainingIds.length - trainedModel.classCounts.bird - trainedModel.classCounts.dog - trainedModel.classCounts.cat) : 0;
+    return (
+      <div className="w-full rounded-2xl bg-[#FFFDF9] border border-stone-200 p-4">
+        <svg viewBox="0 0 720 245" className="w-full h-auto" role="img" aria-label="Label Poisoning Experiment">
+          <rect width="720" height="245" rx="14" fill="#FAF7F2" />
+          <rect x="50" y="42" width="180" height="160" rx="18" fill="#FFFFFF" stroke="#E05A47" strokeWidth="3" />
+          <svg x="90" y="52" width={100} height={100} viewBox="0 0 100 100">
+            <AnimalIllustration variant="bluejay-bird" className="w-full h-full" />
+          </svg>
+          <text x="140" y="168" textAnchor="middle" fontSize="10" fontWeight="900" fill="#C2410C">If Bird is labelled "CAT"...</text>
+          <text x="140" y="186" textAnchor="middle" fontSize="9" fontWeight="700" fill="#64748B">Flip a label in Step 2 to test!</text>
+
+          <line x1="230" y1="122" x2="325" y2="122" stroke="#E05A47" strokeWidth="4" strokeDasharray="6 4" />
+
+          <rect x="325" y="42" width="345" height="160" rx="18" fill="#FFFFFF" stroke="#0F766E" strokeWidth="2.5" />
+          <text x="497" y="72" textAnchor="middle" fontSize="11" fontWeight="900" fill="#0F766E">
+            WHAT HAPPENS TO LEARNED WEIGHTS?
+          </text>
+          <text x="497" y="106" textAnchor="middle" fontSize="11" fontWeight="800" fill="#0F172A">
+            Beak &amp; Feathers get linked to "{prediction.predictedLabel?.toUpperCase() || 'CAT'}"
+          </text>
+          <text x="497" y="136" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">
+            Classifiers trust your labels — wrong labels teach wrong patterns.
+          </text>
+          <text x="497" y="168" textAnchor="middle" fontSize="10" fontWeight="800" fill="#C2410C">
+            Active training count: {trainedModel.totalExamples} ({mislabelledCount === 0 ? 'Try flipping a label!' : 'Labels updated'})
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
+  // 10. Final Mastery Assessment: 5-Stage ML Lifecycle Map
+  if (activeModuleId === 'm10-assessment') {
+    const nodes = ['Data', 'Labels', 'Train', 'Test', 'Improve'];
+    return (
+      <div className="w-full rounded-2xl bg-[#FFFDF9] border border-stone-200 p-4">
+        <svg viewBox="0 0 720 200" className="w-full h-auto" role="img" aria-label="ML Lifecycle Mastery Map">
+          <rect width="720" height="200" rx="14" fill="#FAF7F2" />
+          <line x1="80" y1="100" x2="640" y2="100" stroke="#0F766E" strokeWidth="4" strokeDasharray="6 4" />
+          {nodes.map((n, i) => {
+            const x = 90 + i * 135;
+            const active = simStep >= i;
+            return (
+              <g key={n}>
+                <circle cx={x} cy="100" r="36" fill={active ? '#0F766E' : '#FFFFFF'} stroke="#0F766E" strokeWidth="3" />
+                <text x={x} y="105" textAnchor="middle" fontSize="12" fontWeight="900" fill={active ? '#FFFFFF' : '#0F766E'}>
+                  {i + 1}. {n}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+    );
+  }
+
+  // 6. Investigate: Fenn Error (Full 5-Step Naive Bayes Conflict Simulator)
+  return <WorkshopProcessStage {...props} />;
+};

@@ -2,7 +2,8 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X, RotateCcw, Play, Pause, CheckCircle2, AlertTriangle, Sparkles,
-  Search, Sliders, Award, ChevronLeft, ChevronRight, HelpCircle, Info, Menu
+  Search, Sliders, Award, ChevronLeft, ChevronRight, HelpCircle, Info, Menu,
+  PanelLeftClose, PanelLeftOpen
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import {
@@ -18,7 +19,7 @@ import {
   type AnimalLabel,
   type TrainedModel,
 } from '../../utils/teachMachineClassifier';
-import { AnimalIllustration, WorkshopProcessStage } from './TeachMachineArtwork';
+import { AnimalIllustration, ModuleSpecificStage } from './TeachMachineArtwork';
 import { useGamification } from '../../hooks/useGamification';
 
 interface TeachMachineLabProps {
@@ -55,6 +56,7 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
   const [activeSidebarId, setActiveSidebarId] = useState<string>(SIDEBAR_MODULES[0].id);
   const [visitedSidebarIds, setVisitedSidebarIds] = useState<string[]>([SIDEBAR_MODULES[0].id]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   // Training examples state
   const [trainingExamples, setTrainingExamples] = useState<AnimalExample[]>(() =>
@@ -306,6 +308,15 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
           >
             <Menu size={20} />
           </button>
+          <button
+            type="button"
+            onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+            className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-extrabold shrink-0"
+            aria-label={isSidebarCollapsed ? 'Show sidebar menu' : 'Hide sidebar menu'}
+          >
+            {isSidebarCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+            <span>{isSidebarCollapsed ? 'Show Menu' : 'Hide Menu'}</span>
+          </button>
           <div className="min-w-0">
             <div className="text-[11px] font-bold uppercase tracking-wider text-teal-800">
               Technology · Artificial Intelligence <span className="hidden sm:inline text-slate-500">· Classes 7–9 · 15–20 mins</span>
@@ -371,8 +382,9 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
         </div>
       </nav>
 
-      {/* Split Layout: Left Sidebar (10 Workshop Modules & Assessments) + Scrollable Main Stage */}
+      {/* Split Layout: Collapsible Left Sidebar (10 Workshop Modules & Assessments) + Scrollable Main Stage */}
       <div className="flex-1 flex min-h-0 relative">
+        {!isSidebarCollapsed && (
         <aside className="hidden md:flex md:w-72 shrink-0 flex-col border-r border-stone-200 bg-[#FFFDF9] overflow-y-auto p-3.5">
           <div className="mb-3 p-3 rounded-2xl bg-[#FAF7F2] border border-stone-200">
             <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-700 mb-1.5">
@@ -415,6 +427,7 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
             })}
           </div>
         </aside>
+        )}
 
         {/* Mobile Drawer */}
         <AnimatePresence>
@@ -488,7 +501,8 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
             </div>
           </div>
 
-          <WorkshopProcessStage
+          <ModuleSpecificStage
+            activeModuleId={activeSidebarId}
             simStep={simStep}
             isPlaying={isSimPlaying}
             isTraining={isTrainingPulse}
