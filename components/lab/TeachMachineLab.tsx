@@ -308,15 +308,17 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
           >
             <Menu size={20} />
           </button>
-          <button
-            type="button"
-            onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-            className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-extrabold shrink-0"
-            aria-label={isSidebarCollapsed ? 'Show sidebar menu' : 'Hide sidebar menu'}
-          >
-            {isSidebarCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
-            <span>{isSidebarCollapsed ? 'Show Menu' : 'Hide Menu'}</span>
-          </button>
+          {isSidebarCollapsed && (
+            <button
+              type="button"
+              onClick={() => setIsSidebarCollapsed(false)}
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-extrabold shrink-0"
+              aria-label="Show sidebar menu"
+            >
+              <PanelLeftOpen size={16} />
+              <span>Open Menu</span>
+            </button>
+          )}
           <div className="min-w-0">
             <div className="text-[11px] font-bold uppercase tracking-wider text-teal-800">
               Technology · Artificial Intelligence <span className="hidden sm:inline text-slate-500">· Classes 7–9 · 15–20 mins</span>
@@ -349,9 +351,9 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
         </div>
       </header>
 
-      {/* 6-Step Progress Bar */}
-      <nav aria-label="Lab steps" className="bg-[#FFFDF9] border-b border-stone-200 px-4 md:px-8 py-3 overflow-x-auto">
-        <div className="max-w-5xl mx-auto flex items-center gap-2 min-w-max">
+      {/* 6-Step Progress Bar (wraps cleanly, zero horizontal scrollbar friction) */}
+      <nav aria-label="Lab steps" className="bg-[#FFFDF9] border-b border-stone-200 px-4 md:px-6 py-2.5">
+        <div className="max-w-5xl mx-auto flex flex-wrap items-center gap-1.5">
           {STEPS.map((st, idx) => {
             const active = idx === stepIdx;
             const done = idx < stepIdx || (idx === 5 && completed);
@@ -387,9 +389,20 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
         {!isSidebarCollapsed && (
         <aside className="hidden md:flex md:w-72 shrink-0 flex-col border-r border-stone-200 bg-[#FFFDF9] overflow-y-auto p-3.5">
           <div className="mb-3 p-3 rounded-2xl bg-[#FAF7F2] border border-stone-200">
-            <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-700 mb-1.5">
+            <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-700 mb-2">
               <span>WORKSHOP MODULES</span>
-              <span className="text-teal-700 tabular-nums">{visitedSidebarIds.length}/{SIDEBAR_MODULES.length}</span>
+              <div className="flex items-center gap-2">
+                <span className="text-teal-700 tabular-nums">{visitedSidebarIds.length}/{SIDEBAR_MODULES.length}</span>
+                <button
+                  type="button"
+                  onClick={() => setIsSidebarCollapsed(true)}
+                  className="p-1 rounded-lg bg-white hover:bg-stone-200 text-slate-600 border border-stone-200"
+                  title="Drop sidebar menu to expand workspace"
+                  aria-label="Hide sidebar menu"
+                >
+                  <PanelLeftClose size={14} />
+                </button>
+              </div>
             </div>
             <div className="h-2 w-full rounded-full bg-stone-200 overflow-hidden">
               <div
