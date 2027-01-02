@@ -10,11 +10,23 @@ interface TopicSvgVisualProps {
   stepLabels: string[];
   microcopy?: string;
   intensity?: number;
+  visualVariant?: string;
 }
 
 function short(text: string, max = 14): string {
   if (!text) return '';
   return text.length > max ? `${text.slice(0, max - 2)}..` : text;
+}
+
+function getDomainPalette(simulationId: string) {
+  if (simulationId.includes('ai')) return { primary: '#2563eb', secondary: '#0ea5e9', accent: '#10b981', soft: '#eff6ff' };
+  if (simulationId.includes('blockchain') || simulationId.includes('crypto')) return { primary: '#d97706', secondary: '#f59e0b', accent: '#10b981', soft: '#fef3c7' };
+  if (simulationId.includes('iot')) return { primary: '#0891b2', secondary: '#06b6d4', accent: '#10b981', soft: '#ecfeff' };
+  if (simulationId.includes('privacy')) return { primary: '#4f46e5', secondary: '#6366f1', accent: '#10b981', soft: '#eef2ff' };
+  if (simulationId.includes('finance') || simulationId.includes('stock') || simulationId.includes('fintech') || simulationId.includes('economy')) {
+    return { primary: '#059669', secondary: '#10b981', accent: '#0284c7', soft: '#ecfdf5' };
+  }
+  return { primary: '#7c3aed', secondary: '#8b5cf6', accent: '#059669', soft: '#f5f3ff' };
 }
 
 export const TopicSvgVisual: React.FC<TopicSvgVisualProps> = ({
@@ -26,12 +38,215 @@ export const TopicSvgVisual: React.FC<TopicSvgVisualProps> = ({
   stepLabels,
   microcopy,
   intensity = 70,
+  visualVariant,
 }) => {
   const scaleFactor = Math.max(0.35, Math.min(1.15, intensity / 75));
   const s0 = short(stepLabels[0] || 'Input', 13);
   const s1 = short(stepLabels[1] || 'Process', 13);
   const s2 = short(stepLabels[2] || 'Verify', 13);
   const s3 = short(stepLabels[3] || 'Output', 13);
+  const pal = getDomainPalette(simulationId);
+
+  const renderVariantSvg = (variant: string) => {
+    const v = variant.toLowerCase();
+    if (v.includes('shield') || v.includes('guard') || v.includes('defense')) {
+      return (
+        <svg viewBox="0 0 680 175" className="w-full h-auto" role="img" aria-label={`Shield Animation: ${moduleTitle}`}>
+          <line x1="120" y1="88" x2="310" y2="88" stroke={stepIndex >= 1 ? pal.primary : '#cbd5e1'} strokeWidth="4" strokeDasharray="6 4" />
+          <line x1="370" y1="88" x2="560" y2="88" stroke={stepIndex >= 3 ? pal.accent : '#cbd5e1'} strokeWidth="4" />
+          <motion.rect x="60" y="54" width="120" height="68" rx="14" fill={stepIndex === 0 ? pal.soft : '#fff'} stroke={pal.primary} strokeWidth="2.5" animate={{ x: stepIndex === 0 ? 64 : 60 }} />
+          <text x="120" y="92" textAnchor="middle" fontSize="10" fontWeight="800" fill="#0f172a">{s0}</text>
+          <motion.path
+            d="M340 30 L392 48 V92 C392 124 366 142 340 152 C314 142 288 124 288 92 V48 Z"
+            fill={stepIndex >= 2 ? pal.accent : pal.soft}
+            stroke={pal.primary}
+            strokeWidth="3"
+            animate={{ scale: stepIndex === 1 || stepIndex === 2 ? 1.07 : 1 }}
+          />
+          <text x="340" y="88" textAnchor="middle" fontSize="10" fontWeight="900" fill={stepIndex >= 2 ? '#fff' : pal.primary}>{short(s1, 10)}</text>
+          <text x="340" y="104" textAnchor="middle" fontSize="9" fontWeight="700" fill={stepIndex >= 2 ? '#ecfdf5' : '#64748b'}>{short(s2, 10)}</text>
+          <motion.rect x="500" y="54" width="120" height="68" rx="14" fill={stepIndex >= 3 ? pal.accent : '#f8fafc'} stroke={pal.accent} strokeWidth="2.5" animate={{ scale: stepIndex === 3 ? 1.04 : 1 }} />
+          <text x="560" y="92" textAnchor="middle" fontSize="10" fontWeight="800" fill={stepIndex >= 3 ? '#fff' : '#0f172a'}>{s3}</text>
+        </svg>
+      );
+    }
+
+    if (v.includes('radar') || v.includes('scan') || v.includes('audit')) {
+      return (
+        <svg viewBox="0 0 680 175" className="w-full h-auto" role="img" aria-label={`Radar Scan Animation: ${moduleTitle}`}>
+          {[62, 42, 22].map((r) => (
+            <circle key={r} cx="170" cy="88" r={r} fill="none" stroke={pal.soft === '#fef3c7' ? '#fcd34d' : '#cbd5e1'} strokeWidth="2" />
+          ))}
+          <motion.line x1="170" y1="88" x2="225" y2="56" stroke={pal.primary} strokeWidth="3" animate={{ rotate: stepIndex * 90 }} style={{ originX: '170px', originY: '88px' }} />
+          <circle cx="170" cy="88" r="7" fill={pal.primary} />
+          {[0, 1, 2, 3].map((i) => {
+            const labels = [s0, s1, s2, s3];
+            const active = i === stepIndex;
+            const y = 30 + i * 34;
+            return (
+              <motion.g key={i} animate={{ x: active ? 6 : 0 }}>
+                <rect x="290" y={y} width="320" height="26" rx="10" fill={active ? pal.primary : i < stepIndex ? '#ecfdf5' : '#fff'} stroke={active ? pal.primary : '#cbd5e1'} strokeWidth="2" />
+                <text x="308" y={y + 17} fontSize="10" fontWeight="800" fill={active ? '#fff' : '#0f172a'}>
+                  {i + 1}. {labels[i]}
+                </text>
+              </motion.g>
+            );
+          })}
+        </svg>
+      );
+    }
+
+    if (v.includes('gauge') || v.includes('meter') || v.includes('score')) {
+      const pct = (stepIndex + 1) / 4;
+      const dash = 220;
+      return (
+        <svg viewBox="0 0 680 175" className="w-full h-auto" role="img" aria-label={`Gauge Animation: ${moduleTitle}`}>
+          <path d="M120 130 A 70 70 0 0 1 260 130" fill="none" stroke="#e2e8f0" strokeWidth="16" strokeLinecap="round" />
+          <motion.path d="M120 130 A 70 70 0 0 1 260 130" fill="none" stroke={pal.primary} strokeWidth="16" strokeLinecap="round" strokeDasharray={dash} animate={{ strokeDashoffset: dash * (1 - pct) }} />
+          <text x="190" y="116" textAnchor="middle" fontSize="20" fontWeight="900" fill="#0f172a">{Math.round(pct * 100)}%</text>
+          <text x="190" y="136" textAnchor="middle" fontSize="10" fontWeight="700" fill="#64748b">{short(stepLabel, 14)}</text>
+          {[s0, s1, s2, s3].map((lbl, i) => (
+            <g key={i}>
+              <rect x={320 + (i % 2) * 155} y={36 + Math.floor(i / 2) * 58} width="142" height="44" rx="12" fill={i === stepIndex ? pal.primary : '#fff'} stroke={i <= stepIndex ? pal.primary : '#cbd5e1'} strokeWidth="2" />
+              <text x={391 + (i % 2) * 155} y={62 + Math.floor(i / 2) * 58} textAnchor="middle" fontSize="10" fontWeight="800" fill={i === stepIndex ? '#fff' : '#0f172a'}>{lbl}</text>
+            </g>
+          ))}
+        </svg>
+      );
+    }
+
+    if (v.includes('matrix') || v.includes('grid')) {
+      const cells = [
+        { x: 185, y: 26, lbl: s0 },
+        { x: 350, y: 26, lbl: s1 },
+        { x: 185, y: 94, lbl: s2 },
+        { x: 350, y: 94, lbl: s3 },
+      ];
+      return (
+        <svg viewBox="0 0 680 175" className="w-full h-auto" role="img" aria-label={`Matrix Grid Animation: ${moduleTitle}`}>
+          {cells.map((c, i) => (
+            <motion.g key={i} animate={{ scale: stepIndex === i ? 1.04 : 1 }}>
+              <rect x={c.x} y={c.y} width="148" height="54" rx="14" fill={stepIndex === i ? pal.primary : i < stepIndex ? '#ecfdf5' : '#fff'} stroke={stepIndex === i ? pal.primary : '#cbd5e1'} strokeWidth="2.5" />
+              <text x={c.x + 74} y={c.y + 31} textAnchor="middle" fontSize="11" fontWeight="800" fill={stepIndex === i ? '#fff' : '#0f172a'}>{c.lbl}</text>
+            </motion.g>
+          ))}
+        </svg>
+      );
+    }
+
+    if (v.includes('wave') || v.includes('signal') || v.includes('stream')) {
+      return (
+        <svg viewBox="0 0 680 175" className="w-full h-auto" role="img" aria-label={`Signal Wave Animation: ${moduleTitle}`}>
+          <motion.path
+            d="M60 88 Q 130 34, 200 88 T 340 88 T 480 88 T 620 88"
+            fill="none"
+            stroke={pal.primary}
+            strokeWidth="4"
+            animate={{ pathLength: (stepIndex + 1) / 4 }}
+          />
+          {[0, 1, 2, 3].map((i) => {
+            const x = 110 + i * 150;
+            const labels = [s0, s1, s2, s3];
+            return (
+              <g key={i}>
+                <motion.circle cx={x} cy="88" r={stepIndex === i ? 20 : 15} fill={stepIndex >= i ? pal.primary : '#fff'} stroke={pal.primary} strokeWidth="3" />
+                <text x={x} y="92" textAnchor="middle" fontSize="10" fontWeight="900" fill={stepIndex >= i ? '#fff' : pal.primary}>{i + 1}</text>
+                <text x={x} y="132" textAnchor="middle" fontSize="10" fontWeight="800" fill="#334155">{labels[i]}</text>
+              </g>
+            );
+          })}
+        </svg>
+      );
+    }
+
+    if (v.includes('vault') || v.includes('lock') || v.includes('key')) {
+      return (
+        <svg viewBox="0 0 680 175" className="w-full h-auto" role="img" aria-label={`Vault Animation: ${moduleTitle}`}>
+          <rect x="260" y="34" width="160" height="108" rx="22" fill={stepIndex >= 2 ? '#ecfdf5' : '#fff'} stroke={pal.primary} strokeWidth="3.5" />
+          <motion.circle cx="340" cy="88" r="28" fill="none" stroke={pal.accent} strokeWidth="5" strokeDasharray="12 6" animate={{ rotate: stepIndex * 45 }} style={{ originX: '340px', originY: '88px' }} />
+          <text x="340" y="92" textAnchor="middle" fontSize="10" fontWeight="900" fill="#0f172a">{stepIndex >= 2 ? 'LOCKED' : 'VERIFY'}</text>
+          <rect x="60" y="64" width="140" height="48" rx="12" fill={stepIndex === 0 ? pal.soft : '#fff'} stroke={pal.primary} strokeWidth="2" />
+          <text x="130" y="92" textAnchor="middle" fontSize="10" fontWeight="800" fill="#0f172a">{s0}</text>
+          <rect x="480" y="64" width="140" height="48" rx="12" fill={stepIndex === 3 ? '#ecfdf5' : '#fff'} stroke={pal.accent} strokeWidth="2" />
+          <text x="550" y="92" textAnchor="middle" fontSize="10" fontWeight="800" fill="#0f172a">{s3}</text>
+        </svg>
+      );
+    }
+
+    if (v.includes('split') || v.includes('compare') || v.includes('balance')) {
+      return (
+        <svg viewBox="0 0 680 175" className="w-full h-auto" role="img" aria-label={`Comparison Animation: ${moduleTitle}`}>
+          <rect x="70" y="38" width="210" height="98" rx="16" fill={stepIndex <= 1 ? pal.soft : '#fff'} stroke={pal.primary} strokeWidth="2.5" />
+          <text x="175" y="76" textAnchor="middle" fontSize="11" fontWeight="900" fill={pal.primary}>{s0}</text>
+          <text x="175" y="102" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">{s1}</text>
+          <motion.circle cx="340" cy="87" r="22" fill={pal.primary} animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 1.5, repeat: Infinity }} />
+          <text x="340" y="91" textAnchor="middle" fontSize="11" fontWeight="900" fill="#fff">VS</text>
+          <rect x="400" y="38" width="210" height="98" rx="16" fill={stepIndex >= 2 ? '#ecfdf5' : '#fff'} stroke={pal.accent} strokeWidth="2.5" />
+          <text x="505" y="76" textAnchor="middle" fontSize="11" fontWeight="900" fill={pal.accent}>{s2}</text>
+          <text x="505" y="102" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">{s3}</text>
+        </svg>
+      );
+    }
+
+    if (v.includes('curve') || v.includes('growth') || v.includes('chart')) {
+      const pts = ['90,132', '240,108', '390,72', '560,34'];
+      return (
+        <svg viewBox="0 0 680 175" className="w-full h-auto" role="img" aria-label={`Growth Curve Animation: ${moduleTitle}`}>
+          <line x1="70" y1="142" x2="600" y2="142" stroke="#94a3b8" strokeWidth="2" />
+          <polyline fill="none" stroke={pal.accent} strokeWidth="4" points={pts.slice(0, stepIndex + 1).join(' ')} />
+          {pts.map((pt, i) => {
+            const [cx, cy] = pt.split(',').map(Number);
+            const labels = [s0, s1, s2, s3];
+            return (
+              <g key={i}>
+                <circle cx={cx} cy={cy} r={stepIndex === i ? 10 : 7} fill={stepIndex >= i ? pal.primary : '#cbd5e1'} />
+                <text x={cx} y="160" textAnchor="middle" fontSize="10" fontWeight="800" fill="#334155">{labels[i]}</text>
+              </g>
+            );
+          })}
+        </svg>
+      );
+    }
+
+    if (v.includes('mesh') || v.includes('network') || v.includes('graph')) {
+      const nodes = [
+        { x: 120, y: 88, t: s0 },
+        { x: 280, y: 44, t: s1 },
+        { x: 280, y: 132, t: s2 },
+        { x: 460, y: 88, t: s3 },
+      ];
+      return (
+        <svg viewBox="0 0 680 175" className="w-full h-auto" role="img" aria-label={`Network Mesh Animation: ${moduleTitle}`}>
+          <line x1="120" y1="88" x2="280" y2="44" stroke={stepIndex >= 1 ? pal.primary : '#cbd5e1'} strokeWidth="2.5" />
+          <line x1="120" y1="88" x2="280" y2="132" stroke={stepIndex >= 2 ? pal.primary : '#cbd5e1'} strokeWidth="2.5" />
+          <line x1="280" y1="44" x2="460" y2="88" stroke={stepIndex >= 3 ? pal.accent : '#cbd5e1'} strokeWidth="2.5" />
+          <line x1="280" y1="132" x2="460" y2="88" stroke={stepIndex >= 3 ? pal.accent : '#cbd5e1'} strokeWidth="2.5" />
+          {nodes.map((n, i) => (
+            <g key={i}>
+              <rect x={n.x - 56} y={n.y - 20} width="112" height="40" rx="12" fill={stepIndex === i ? pal.primary : '#fff'} stroke={stepIndex >= i ? pal.primary : '#cbd5e1'} strokeWidth="2.5" />
+              <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="10" fontWeight="800" fill={stepIndex === i ? '#fff' : '#0f172a'}>{n.t}</text>
+            </g>
+          ))}
+        </svg>
+      );
+    }
+
+    // Default pipeline variant
+    return (
+      <svg viewBox="0 0 680 175" className="w-full h-auto" role="img" aria-label={`Pipeline Animation: ${moduleTitle}`}>
+        {[s0, s1, s2, s3].map((lbl, i) => {
+          const x = 45 + i * 155;
+          return (
+            <g key={i}>
+              {i < 3 && <line x1={x + 125} y1="88" x2={x + 155} y2="88" stroke={stepIndex > i ? pal.accent : '#cbd5e1'} strokeWidth="4" />}
+              <motion.rect x={x} y="52" width="125" height="72" rx="16" fill={stepIndex === i ? pal.primary : i < stepIndex ? '#ecfdf5' : '#fff'} stroke={stepIndex >= i ? pal.primary : '#cbd5e1'} strokeWidth="2.5" animate={{ y: stepIndex === i ? 46 : 52 }} />
+              <text x={x + 62} y="92" textAnchor="middle" fontSize="10" fontWeight="800" fill={stepIndex === i ? '#fff' : '#0f172a'}>{lbl}</text>
+            </g>
+          );
+        })}
+      </svg>
+    );
+  };
 
   const renderDomainSvg = () => {
     // === TECH: AI & NEURAL NETWORKS ===
@@ -351,7 +566,7 @@ export const TopicSvgVisual: React.FC<TopicSvgVisualProps> = ({
           <span>LAB {String(moduleIndex + 1).padStart(2, '0')} · {moduleTitle.toUpperCase()}</span>
         </div>
       </div>
-      {renderDomainSvg()}
+      {visualVariant ? renderVariantSvg(visualVariant) : renderDomainSvg()}
       <div className="flex flex-wrap items-center justify-between gap-2 px-2 text-xs bg-white/85 border border-slate-200/80 rounded-xl py-2">
         <span className="font-extrabold text-blue-700">
           Step {stepIndex + 1}: {stepLabel}

@@ -6,7 +6,7 @@ import {
 import {
   X, Play, Pause, RotateCcw, Award, Lightbulb, ShieldCheck, AlertTriangle,
   Cpu, Wifi, Thermometer, Lock, Unlock, ArrowRight, CheckCircle2, Zap, Menu,
-  ChevronLeft, ChevronRight
+  ChevronLeft, ChevronRight, Video, ExternalLink, HelpCircle
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { LAB_CONFIGS } from './LabData';
@@ -15,6 +15,7 @@ import { STUDENT_LAB_CONFIGS } from './StudentLabData';
 import { calculateCompoundGrowth, calculateBudgetSplit } from '../../utils/financeSim';
 import { calculateRuleOf72, calculateInflationBuyingPower } from '../../utils/advancedLabCalculators';
 import { TopicSvgVisual } from './TopicSvgVisual';
+import { SubtopicInteractiveSandbox } from './SubtopicSandboxes';
 import { useGamification } from '../../hooks/useGamification';
 
 const ALL_CONFIGS = { ...LAB_CONFIGS, ...TEACHING_LAB_CONFIGS, ...STUDENT_LAB_CONFIGS };
@@ -826,6 +827,9 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
   const [stepIndex, setStepIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [selectedQuizOption, setSelectedQuizOption] = useState<string | null>(null);
+  const [selectedSimOption, setSelectedSimOption] = useState<string | null>(null);
+  const [showVideoEmbed, setShowVideoEmbed] = useState(false);
   const [doneIds, setDoneIds] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem('gs_studio_completed');
@@ -842,6 +846,9 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
   useEffect(() => {
     setStepIndex(0);
     setIsPlaying(false);
+    setSelectedQuizOption(null);
+    setSelectedSimOption(null);
+    setShowVideoEmbed(false);
   }, [simulationId, moduleIndex]);
 
   useEffect(() => {
@@ -870,24 +877,33 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
   const renderSandbox = () => {
     if (simulationId === 'sim_ai_neural') {
       if (currentModule.id === 'hallucination-check') return <HallucinationVerifierSandbox />;
-      return <AISandbox />;
+      if (moduleIndex === 0) return <AISandbox />;
     }
     if (simulationId === 'sim_intro_finance') {
       if (currentModule.id === 'fin-2') return <NeedsVsWantsSandbox />;
       if (currentModule.id === 'fin-5') return <InflationSandbox />;
       if (currentModule.id === 'fin-6') return <RuleOf72Sandbox />;
-      return <CompoundWealthSandbox />;
+      if (moduleIndex === 0) return <CompoundWealthSandbox />;
     }
-    if (simulationId === 'sim_stock_market') return <CompoundWealthSandbox />;
-    if (simulationId === 'sim_finance_budget') return <BudgetSandbox />;
-    if (simulationId === 'sim_blockchain_hash' || simulationId === 'sim_crypto') return <BlockchainTamperSandbox />;
-    if (simulationId === 'sim_iot_smart') return <IoTSandbox />;
-    if (simulationId === 'sim_digital_privacy') return <PrivacySandbox />;
-    if (simulationId === 'sim_fintech') return <FinTechPaymentSandbox />;
-    if (simulationId === 'sim_global_economy') return <EconomySupplySandbox />;
-    if (simulationId === 'sim_office') return <SpreadsheetFormulaSandbox />;
-    if (simulationId === 'sim_time_matrix') return <TimeMatrixSandbox />;
-    return <SkillStrengthSandbox title={currentModule.title} />;
+    if (moduleIndex === 0) {
+      if (simulationId === 'sim_stock_market') return <CompoundWealthSandbox />;
+      if (simulationId === 'sim_finance_budget') return <BudgetSandbox />;
+      if (simulationId === 'sim_blockchain_hash' || simulationId === 'sim_crypto') return <BlockchainTamperSandbox />;
+      if (simulationId === 'sim_iot_smart') return <IoTSandbox />;
+      if (simulationId === 'sim_digital_privacy') return <PrivacySandbox />;
+      if (simulationId === 'sim_fintech') return <FinTechPaymentSandbox />;
+      if (simulationId === 'sim_global_economy') return <EconomySupplySandbox />;
+      if (simulationId === 'sim_office') return <SpreadsheetFormulaSandbox />;
+      if (simulationId === 'sim_time_matrix') return <TimeMatrixSandbox />;
+    }
+    return (
+      <SubtopicInteractiveSandbox
+        simulationId={simulationId}
+        moduleId={currentModule.id}
+        moduleTitle={currentModule.title}
+        moduleIndex={moduleIndex}
+      />
+    );
   };
 
   return (
@@ -1051,6 +1067,7 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
               stepLabels={steps.map((s) => s.label)}
               microcopy={steps[stepIndex]?.microcopy}
               intensity={60 + stepIndex * 12}
+              visualVariant={currentModule.visualVariant}
             />
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -1132,6 +1149,133 @@ export const GeniusLabStudio: React.FC<GeniusLabStudioProps> = ({ simulationId, 
             </div>
             {renderSandbox()}
           </div>
+
+          {/* Live Scenario Decision Sim & Subtopic Knowledge Test */}
+          {(currentModule.miniSim?.description || currentModule.quiz?.question) && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {currentModule.miniSim?.description && (
+                <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-sm space-y-3">
+                  <div className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 flex items-center gap-1.5">
+                    <ShieldCheck size={14} /> Live Scenario Challenge
+                  </div>
+                  <p className="text-xs font-semibold text-slate-700">{currentModule.miniSim.description}</p>
+                  <div className="space-y-2">
+                    {currentModule.miniSim.options.map((opt) => {
+                      const picked = selectedSimOption === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setSelectedSimOption(opt.id)}
+                          className={`w-full text-left p-3 rounded-xl border text-xs font-bold transition-all ${
+                            picked
+                              ? opt.isCorrect
+                                ? 'bg-emerald-50 border-emerald-400 text-emerald-900'
+                                : 'bg-rose-50 border-rose-300 text-rose-900'
+                              : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                          }`}
+                        >
+                          {opt.text}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {selectedSimOption && (() => {
+                    const chosen = currentModule.miniSim.options.find((o) => o.id === selectedSimOption);
+                    const ok = Boolean(chosen?.isCorrect);
+                    return (
+                      <div className={`p-3 rounded-xl border text-xs font-semibold ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800'}`}>
+                        {ok ? currentModule.miniSim.feedback.correct : currentModule.miniSim.feedback.incorrect}
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+
+              {currentModule.quiz?.question && (
+                <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-sm space-y-3">
+                  <div className="text-xs font-extrabold uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
+                    <HelpCircle size={14} /> Subtopic Quick Test
+                  </div>
+                  <p className="text-xs font-bold text-slate-900">{currentModule.quiz.question}</p>
+                  <div className="space-y-2">
+                    {currentModule.quiz.options.map((opt) => {
+                      const picked = selectedQuizOption === opt;
+                      const isCorrect = opt === currentModule.quiz.correctAnswer;
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => setSelectedQuizOption(opt)}
+                          className={`w-full text-left p-2.5 rounded-xl border text-xs font-semibold transition-all ${
+                            picked
+                              ? isCorrect
+                                ? 'bg-emerald-50 border-emerald-400 text-emerald-900'
+                                : 'bg-rose-50 border-rose-300 text-rose-900'
+                              : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {selectedQuizOption && (
+                    <div className={`p-3 rounded-xl border text-xs font-semibold ${selectedQuizOption === currentModule.quiz.correctAnswer ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800'}`}>
+                      {currentModule.quiz.explanation}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Topic Video Walkthrough */}
+          {currentModule.videoUrl && (
+            <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-sm space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Video size={16} className="text-rose-600" />
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                    Test Video & Concept Walkthrough: {currentModule.videoTitle || currentModule.title}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowVideoEmbed(!showVideoEmbed)}
+                    className="px-3.5 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold"
+                  >
+                    {showVideoEmbed ? 'Hide Video' : 'Watch Inline'}
+                  </button>
+                  <a
+                    href={currentModule.videoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold inline-flex items-center gap-1"
+                  >
+                    <span>Open YouTube</span>
+                    <ExternalLink size={12} />
+                  </a>
+                </div>
+              </div>
+              {showVideoEmbed && (() => {
+                const match = currentModule.videoUrl?.match(/(?:v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+                const vidId = match ? match[1] : null;
+                return vidId ? (
+                  <div className="aspect-video w-full rounded-2xl overflow-hidden border border-slate-200 bg-slate-950">
+                    <iframe
+                      title={currentModule.videoTitle || currentModule.title}
+                      src={`https://www.youtube.com/embed/${vidId}`}
+                      className="w-full h-full"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  </div>
+                ) : null;
+              })()}
+            </div>
+          )}
 
           {/* Step-by-Step Telemetry Breakdown */}
           <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-sm space-y-3">

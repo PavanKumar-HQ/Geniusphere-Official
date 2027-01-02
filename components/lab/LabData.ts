@@ -1,4 +1,5 @@
 import type { LabConfig, LabModule } from './LabTypes.ts';
+import { enrichLabModules } from './LabEnrichments.ts';
 
 const EMPTY_QUIZ = { question: '', options: [], correctAnswer: '', explanation: '' };
 const EMPTY_SIM = { description: '', options: [], feedback: { correct: '', incorrect: '' } };
@@ -335,3 +336,7 @@ export const LAB_CONFIGS: Record<string, LabConfig> = {
     ]),
   },
 };
+
+for (const [labId, cfg] of Object.entries(LAB_CONFIGS)) {
+  cfg.modules = enrichLabModules(labId, cfg.modules);
+}
