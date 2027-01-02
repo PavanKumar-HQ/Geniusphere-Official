@@ -90,7 +90,10 @@ test('Teach the Machine lab is wired into InteractiveLearning and LabsHub', () =
   const il = fs.readFileSync(path.join(rootDir, 'components/InteractiveLearning.tsx'), 'utf8');
   const hub = fs.readFileSync(path.join(rootDir, 'components/LabsHub.tsx'), 'utf8');
   const tm = fs.readFileSync(path.join(rootDir, 'components/lab/TeachMachineLab.tsx'), 'utf8');
+  const art = fs.readFileSync(path.join(rootDir, 'components/lab/TeachMachineArtwork.tsx'), 'utf8');
   assert.ok(il.includes('teach-the-machine'), 'InteractiveLearning must register teach-the-machine in SPECIAL_LABS');
   assert.ok(hub.includes('teach-the-machine'), 'LabsHub must list teach-the-machine');
   assert.ok(tm.includes('<aside') && tm.includes('SIDEBAR_MODULES'), 'TeachMachineLab must have a sidebar menu with 10 modules/assessments');
+  assert.ok(art.includes('WorkshopProcessStage'), 'TeachMachineArtwork must export WorkshopProcessStage for step-by-step ML simulation');
+  assert.ok(tm.includes('WorkshopProcessStage') && tm.includes('simStep'), 'TeachMachineLab must render WorkshopProcessStage with step-by-step simulation controls');
 });

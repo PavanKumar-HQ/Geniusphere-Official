@@ -1,7 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  X, RotateCcw, Play, CheckCircle2, AlertTriangle, Sparkles,
+  X, RotateCcw, Play, Pause, CheckCircle2, AlertTriangle, Sparkles,
   Search, Sliders, Award, ChevronLeft, ChevronRight, HelpCircle, Info, Menu
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
@@ -18,7 +18,7 @@ import {
   type AnimalLabel,
   type TrainedModel,
 } from '../../utils/teachMachineClassifier';
-import { AnimalIllustration, WorkshopMachineIllustration } from './TeachMachineArtwork';
+import { AnimalIllustration, WorkshopProcessStage } from './TeachMachineArtwork';
 import { useGamification } from '../../hooks/useGamification';
 
 interface TeachMachineLabProps {
@@ -63,6 +63,8 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
   const [trainedModel, setTrainedModel] = useState<TrainedModel>(() => trainClassifier([]));
   const [hasTrainedOnce, setHasTrainedOnce] = useState(false);
   const [isTrainingPulse, setIsTrainingPulse] = useState(false);
+  const [simStep, setSimStep] = useState(0);
+  const [isSimPlaying, setIsSimPlaying] = useState(false);
 
   // Testing state
   const [selectedTestId, setSelectedTestId] = useState<string>(TEST_ANIMALS[0].id);
@@ -138,11 +140,25 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
     );
   };
 
+  useEffect(() => {
+    if (!isSimPlaying) return;
+    const timer = setInterval(() => {
+      setSimStep((prev) => {
+        if (prev < 4) return prev + 1;
+        setIsSimPlaying(false);
+        return prev;
+      });
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [isSimPlaying]);
+
   const handleTrain = () => {
     setIsTrainingPulse(true);
     const nextModel = trainClassifier(trainingExamples);
     setTrainedModel(nextModel);
     setHasTrainedOnce(true);
+    setSimStep(0);
+    setIsSimPlaying(true);
     setTimeout(() => setIsTrainingPulse(false), 450);
   };
 
@@ -150,6 +166,8 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
     setTrainingExamples(TRAINING_ANIMALS.map((a) => ({ ...a, features: { ...a.features } })));
     setTrainedModel(trainClassifier([]));
     setHasTrainedOnce(false);
+    setSimStep(0);
+    setIsSimPlaying(false);
     setSelectedTestId(TEST_ANIMALS[0].id);
     setInvestigationClueOpen(false);
     setQuizAnswers({});
@@ -471,11 +489,112 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
             </div>
           </div>
 
-          <WorkshopMachineIllustration
-            trainedCount={trainedModel.totalExamples}
+          <WorkshopProcessStage
+            simStep={simStep}
+            isPlaying={isSimPlaying}
             isTraining={isTrainingPulse}
-            predictedLabel={stepIdx >= 2 ? prediction.predictedLabel : null}
+            trainedModel={trainedModel}
+            testAnimal={activeTestAnimal}
+            prediction={prediction}
           />
+
+          {/* Step-by-Step Simulation Playback Controls */}
+          <div className="bg-[#FAF7F2] border border-stone-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsSimPlaying(false);
+                  setSimStep(0);
+                }}
+                aria-label="Reset pipeline animation"
+                className="p-2.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-300 text-slate-700"
+              >
+                <RotateCcw size={15} />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isSimPlaying && simStep >= 4) setSimStep(0);
+                  setIsSimPlaying(!isSimPlaying);
+                }}
+                className="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold flex items-center gap-1.5"
+              >
+                {isSimPlaying ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
+                <span>{isSimPlaying ? 'Pause Sim' : 'Play Sim'}</span>
+              </button>
+            </div>
+
+            <div className="hidden sm:flex items-center gap-1.5 flex-1 justify-center">
+              {[0, 1, 2, 3, 4].map((idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    setIsSimPlaying(false);
+                    setSimStep(idx);
+                  }}
+                  aria-label={`Simulation step ${idx + 1}`}
+                  className={`h-2 rounded-full transition-all ${
+                    idx === simStep ? 'w-8 bg-teal-700' : idx < simStep ? 'w-3 bg-teal-400' : 'w-3 bg-stone-300'
+                  }`}
+                />
+              ))}
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsSimPlaying(false);
+                  setSimStep((s) => Math.max(0, s - 1));
+                }}
+                disabled={simStep === 0}
+                aria-label="Previous simulation step"
+                className="p-2 rounded-xl bg-white hover:bg-stone-100 disabled:opacity-40 border border-stone-300 text-slate-700"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsSimPlaying(false);
+                  setSimStep((s) => Math.min(4, s + 1));
+                }}
+                disabled={simStep >= 4}
+                aria-label="Next simulation step"
+                className="p-2 rounded-xl bg-white hover:bg-stone-100 disabled:opacity-40 border border-stone-300 text-slate-700"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          </div>
+
+          {/* Step-by-Step Live Explanation */}
+          {(() => {
+            const topInf = prediction.influences[0];
+            const stepExplanations = [
+              `Step 1 · Feature Extraction: The scanner reads visible traits on ${activeTestAnimal.name} (${ALL_FEATURES.filter((f) => activeTestAnimal.features[f]).map((f) => ANIMAL_FEATURE_LABELS[f]).join(', ')}).`,
+              `Step 2 · Training Memory Lookup: The Naive Bayes engine checks your ${trainedModel.totalExamples} selected training examples (${trainedModel.classCounts.cat} Cats, ${trainedModel.classCounts.dog} Dogs, ${trainedModel.classCounts.bird} Birds) to see how often each feature appeared.`,
+              trainedModel.totalExamples > 0
+                ? `Step 3 · Probability Calculation: Comparing all features produces Cat ${prediction.scores.cat}%, Dog ${prediction.scores.dog}%, and Bird ${prediction.scores.bird}%.`
+                : 'Step 3 · Probability Calculation: No training examples are loaded yet. Go to Step 2 and press Train Classifier!',
+              topInf
+                ? `Step 4 · Strongest Deciding Clue: "${topInf.label}" had the biggest impact (${topInf.contribution >= 0 ? '+' : ''}${topInf.contribution}) pushing toward ${prediction.predictedLabel?.toUpperCase()}.`
+                : 'Step 4 · Strongest Deciding Clue: Train the model to inspect which feature influenced the score most.',
+              prediction.predictedLabel
+                ? prediction.isCorrect
+                  ? `Step 5 · Verified Match: Predicted ${prediction.predictedLabel.toUpperCase()} (${prediction.confidence}% confidence) — matches the actual animal (${activeTestAnimal.trueLabel})!`
+                  : `Step 5 · Misclassification Alert: Predicted ${prediction.predictedLabel.toUpperCase()} (${prediction.confidence}%), but ${activeTestAnimal.name} is actually a ${activeTestAnimal.trueLabel.toUpperCase()}. Check Step 4 & Step 5 to fix your training data!`
+                : 'Step 5 · Prediction Verdict: Waiting for training data before making a prediction.',
+            ];
+            return (
+              <div className="p-3.5 rounded-2xl bg-white border border-stone-200 text-xs font-semibold text-slate-700 flex items-start gap-2.5">
+                <Info size={16} className="text-teal-700 shrink-0 mt-0.5" />
+                <span>{stepExplanations[simStep]}</span>
+              </div>
+            );
+          })()}
         </section>
 
         <AnimatePresence mode="wait">
