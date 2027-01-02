@@ -14,7 +14,13 @@ import { LAB_CONFIGS } from './lab/LabData';
 import { TEACHING_LAB_CONFIGS } from './lab/TeachingLabData';
 import { STUDENT_LAB_CONFIGS } from './lab/StudentLabData';
 
-const SPECIAL_LABS: Record<string, { bg: string; hideExit?: boolean; Component: React.LazyExoticComponent<React.ComponentType<{ onClose?: () => void }>> }> = {};
+const SPECIAL_LABS: Record<string, { bg: string; hideExit?: boolean; Component: React.LazyExoticComponent<React.ComponentType<{ onClose?: () => void }>> }> = {
+    'teach-the-machine': {
+        bg: 'bg-[#FAF7F2]',
+        hideExit: true,
+        Component: lazy(() => import('./lab/TeachMachineLab')),
+    },
+};
 
 const LabWrapper: React.FC<{
     children: React.ReactNode,

@@ -28,6 +28,14 @@ interface LabEntry {
 
 const LABS_LIST: LabEntry[] = [
   {
+    id: 'teach-the-machine',
+    title: 'AI Lab 01: Teach the Machine',
+    category: 'Technology',
+    level: 'Beginner',
+    description: 'Train a real feature-based classifier on animals, test unseen cases, and fix mistakes.',
+    icon: Cpu,
+  },
+  {
     id: 'python-lab',
     title: 'Python Code Lab',
     category: 'Technology',
