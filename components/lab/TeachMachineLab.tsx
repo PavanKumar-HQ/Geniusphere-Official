@@ -299,7 +299,7 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
           <button
             type="button"
             onClick={() => setIsSidebarOpen(true)}
-            className="lg:hidden p-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 shrink-0"
+            className="md:hidden p-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 shrink-0"
             aria-label="Open 10 workshop assessments menu"
           >
             <Menu size={20} />
@@ -374,7 +374,7 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
 
       {/* Split Layout: Left Sidebar (10 Workshop Modules & Assessments) + Scrollable Main Stage */}
       <div className="flex-1 flex min-h-0 relative">
-        <aside className="hidden lg:flex lg:w-72 shrink-0 flex-col border-r border-stone-200 bg-[#FFFDF9] overflow-y-auto p-3.5">
+        <aside className="hidden md:flex md:w-72 shrink-0 flex-col border-r border-stone-200 bg-[#FFFDF9] overflow-y-auto p-3.5">
           <div className="mb-3 p-3 rounded-2xl bg-[#FAF7F2] border border-stone-200">
             <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-700 mb-1.5">
               <span>WORKSHOP MODULES</span>
@@ -424,7 +424,7 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 bg-slate-900/40 lg:hidden flex"
+              className="fixed inset-0 z-50 bg-slate-900/40 md:hidden flex"
               onClick={() => setIsSidebarOpen(false)}
             >
               <motion.div

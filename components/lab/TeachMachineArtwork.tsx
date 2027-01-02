@@ -332,8 +332,9 @@ export const WorkshopProcessStage: React.FC<WorkshopProcessStageProps> = ({
         {/* Flowing Feature Particles (Step 0 -> 2) */}
         {simStep >= 1 && hasModel && (
           <motion.circle
-            cy="120"
-            r="5"
+            cx={170}
+            cy={120}
+            r={5}
             fill="#0F766E"
             animate={{ cx: [170, 242] }}
             transition={{ duration: 1.0, repeat: Infinity, ease: 'linear' }}
@@ -341,8 +342,9 @@ export const WorkshopProcessStage: React.FC<WorkshopProcessStageProps> = ({
         )}
         {simStep >= 2 && hasModel && (
           <motion.circle
-            cy="120"
-            r="5"
+            cx={478}
+            cy={120}
+            r={5}
             fill={isError ? '#E05A47' : '#0F766E'}
             animate={{ cx: [478, 550] }}
             transition={{ duration: 1.0, repeat: Infinity, ease: 'linear' }}
@@ -365,15 +367,17 @@ export const WorkshopProcessStage: React.FC<WorkshopProcessStageProps> = ({
         </text>
 
         {/* Embedded SVG preview box */}
-        <g transform="translate(51, 58) scale(0.8)">
-          <AnimalIllustration variant={testAnimal.artVariant} className="w-20 h-20" />
-        </g>
+        <svg x={51} y={58} width={80} height={80} viewBox="0 0 100 100">
+          <AnimalIllustration variant={testAnimal.artVariant} className="w-full h-full" />
+        </svg>
 
         {/* Scanning laser line on Step 0 */}
         {simStep === 0 && (
           <motion.line
-            x1="34"
-            x2="148"
+            x1={34}
+            x2={148}
+            y1={62}
+            y2={62}
             stroke="#0F766E"
             strokeWidth="2.5"
             strokeOpacity="0.8"
@@ -464,10 +468,11 @@ export const WorkshopProcessStage: React.FC<WorkshopProcessStageProps> = ({
               </text>
               <rect x="298" y={y + 2} width="130" height="12" rx="6" fill="#F1F5F9" />
               <motion.rect
-                x="298"
+                x={298}
                 y={y + 2}
-                height="12"
-                rx="6"
+                width={barW}
+                height={12}
+                rx={6}
                 fill={s.color}
                 animate={{ width: barW }}
                 transition={{ duration: 0.45 }}
