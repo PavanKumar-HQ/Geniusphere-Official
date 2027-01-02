@@ -351,39 +351,6 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
         </div>
       </header>
 
-      {/* 6-Step Progress Bar (wraps cleanly, zero horizontal scrollbar friction) */}
-      <nav aria-label="Lab steps" className="bg-[#FFFDF9] border-b border-stone-200 px-4 md:px-6 py-2.5">
-        <div className="max-w-5xl mx-auto flex flex-wrap items-center gap-1.5">
-          {STEPS.map((st, idx) => {
-            const active = idx === stepIdx;
-            const done = idx < stepIdx || (idx === 5 && completed);
-            return (
-              <button
-                key={st.id}
-                type="button"
-                onClick={() => setStepIdx(idx)}
-                className={`px-3.5 py-2 rounded-full text-xs font-extrabold border transition-all flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 ${
-                  active
-                    ? 'bg-teal-700 text-white border-teal-700 shadow-sm'
-                    : done
-                      ? 'bg-teal-50 text-teal-800 border-teal-200 hover:bg-teal-100'
-                      : 'bg-white text-slate-600 border-stone-300 hover:bg-stone-100'
-                }`}
-              >
-                <span
-                  className={`w-5 h-5 rounded-full text-[11px] font-black flex items-center justify-center ${
-                    active ? 'bg-white text-teal-800' : done ? 'bg-teal-600 text-white' : 'bg-stone-200 text-slate-700'
-                  }`}
-                >
-                  {st.num}
-                </span>
-                <span>{st.title}</span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-
       {/* Split Layout: Collapsible Left Sidebar (10 Workshop Modules & Assessments) + Scrollable Main Stage */}
       <div className="flex-1 flex min-h-0 relative">
         {!isSidebarCollapsed && (
