@@ -176,7 +176,7 @@ export const COURSES: Course[] = [
     duration: '10 Modules',
     tags: ['AI', 'ML', 'Innovation'],
     status: 'active',
-    simulationId: 'sim_ai_neural',
+    simulationId: 'teach-the-machine',
     modules: [
       { id: 'm1', title: 'What is AI?', description: 'Definitions and History', videoUrl: 'https://www.youtube.com/watch?v=ad79nYk2keg', duration: '05:20', contentMarkdown: "Intro to AI..." },
       { id: 'm2', title: 'Machine Learning vs AI', description: 'Understanding the difference', videoUrl: 'https://www.youtube.com/watch?v=ukzFI9rgwfU', duration: '06:00' },

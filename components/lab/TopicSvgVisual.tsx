@@ -178,8 +178,10 @@ export const TopicSvgVisual: React.FC<TopicSvgVisualProps> = ({
             transition={{ duration: pulseDur * 1.4, repeat: Infinity, ease: 'easeInOut' }}
           />
 
-          <motion.rect x="55" y="54" width="128" height="68" rx="16" fill={stepIndex === 0 ? `url(#grad-pri-${uid})` : '#fff'} stroke={pal.primary} strokeWidth="2.5" animate={{ y: stepIndex === 0 ? [54, 50, 54] : 54 }} transition={{ duration: 1.8, repeat: Infinity }} />
-          <text x="119" y="92" textAnchor="middle" fontSize="10" fontWeight="800" fill={stepIndex === 0 ? '#fff' : '#0f172a'}>{s0}</text>
+          <motion.g initial={{ y: 0 }} animate={{ y: stepIndex === 0 ? [0, -4, 0] : 0 }} transition={{ duration: 1.8, repeat: Infinity }}>
+            <rect x="55" y="54" width="128" height="68" rx="16" fill={stepIndex === 0 ? pal.primary : '#fff'} stroke={pal.primary} strokeWidth="2.5" />
+            <text x="119" y="92" textAnchor="middle" fontSize="10" fontWeight="800" fill={stepIndex === 0 ? '#FFFFFF' : '#0f172a'}>{s0}</text>
+          </motion.g>
 
           {/* Pulsing shield aura */}
           <motion.circle
