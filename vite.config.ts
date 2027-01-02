@@ -13,6 +13,11 @@ export default defineConfig(() => {
       react(),
       VitePWA({
         registerType: 'autoUpdate',
+        workbox: {
+          skipWaiting: true,
+          clientsClaim: true,
+          cleanupOutdatedCaches: true,
+        },
         includeAssets: ['favicon.ico', 'logo-192.png', 'logo-512.png', 'geniusphere-logo.jpg'],
         devOptions: {
           enabled: false

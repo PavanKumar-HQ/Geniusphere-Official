@@ -288,6 +288,8 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
     if ('testId' in mod && mod.testId) {
       setSelectedTestId(mod.testId);
     }
+    setSimStep(0);
+    setIsSimPlaying(trainedModel.totalExamples > 0);
     setIsSidebarOpen(false);
   };
 
@@ -305,11 +307,8 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
             <Menu size={20} />
           </button>
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-teal-800">
-              <span className="px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200">
-                Technology → Artificial Intelligence
-              </span>
-              <span className="hidden sm:inline text-slate-500">Classes 7–9 · 15–20 mins</span>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-teal-800">
+              Technology · Artificial Intelligence <span className="hidden sm:inline text-slate-500">· Classes 7–9 · 15–20 mins</span>
             </div>
             <h1 className="text-base md:text-xl font-extrabold text-slate-900 mt-0.5 truncate">
               AI Lab 01: Teach the Machine
@@ -477,13 +476,13 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
                 Simplified educational simulation — predictions are computed live from your selected training examples.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
-              <span className="px-2.5 py-1 rounded-full bg-stone-100 border border-stone-200 text-slate-700">
-                Cats: {labelCounts.cat} · Dogs: {labelCounts.dog} · Birds: {labelCounts.bird}
+            <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-600">
+              <span>
+                Cats: <strong className="text-slate-900">{labelCounts.cat}</strong> · Dogs: <strong className="text-slate-900">{labelCounts.dog}</strong> · Birds: <strong className="text-slate-900">{labelCounts.bird}</strong>
               </span>
               {trainedModel.totalExamples > 0 && (
-                <span className="px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800">
-                  Trained on {trainedModel.totalExamples} examples
+                <span className="text-teal-800 font-extrabold">
+                  · Trained on {trainedModel.totalExamples} examples
                 </span>
               )}
             </div>
@@ -608,9 +607,9 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
               className="bg-[#FFFDF9] border border-stone-200 rounded-3xl p-6 md:p-8 shadow-sm space-y-6"
             >
               <div className="space-y-3">
-                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                <div className="text-xs font-extrabold uppercase tracking-wider text-teal-800">
                   Step 1 of 6 · Explore the Classification Problem
-                </span>
+                </div>
                 <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900">
                   How can a machine tell a Cat, a Dog, and a Bird apart?
                 </h2>
@@ -663,9 +662,9 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
             >
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                  <div className="text-xs font-extrabold uppercase tracking-wider text-teal-800">
                     Step 2 of 6 · Train Using Labelled Examples
-                  </span>
+                  </div>
                   <h2 className="text-xl md:text-2xl font-extrabold text-slate-900 mt-2">
                     Select & Label Your Training Examples
                   </h2>
@@ -713,9 +712,9 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                  <div className="text-xs font-extrabold uppercase tracking-wider text-teal-800">
                     Step 3 of 6 · Test on Unfamiliar Examples
-                  </span>
+                  </div>
                   <h2 className="text-xl md:text-2xl font-extrabold text-slate-900 mt-2">
                     Pick an Unseen Animal to Predict
                   </h2>
@@ -742,7 +741,11 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
                     <button
                       key={t.id}
                       type="button"
-                      onClick={() => setSelectedTestId(t.id)}
+                      onClick={() => {
+                        setSelectedTestId(t.id);
+                        setSimStep(0);
+                        setIsSimPlaying(trainedModel.totalExamples > 0);
+                      }}
                       className={`p-3 rounded-2xl border text-left transition-all flex flex-col items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 ${
                         active
                           ? 'bg-white border-teal-700 ring-2 ring-teal-100 shadow-sm'
@@ -860,9 +863,9 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
               exit={{ opacity: 0, y: -8 }}
               className="bg-[#FFFDF9] border border-stone-200 rounded-3xl p-6 md:p-8 shadow-sm space-y-5"
             >
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-orange-50 text-[#C2410C] border border-orange-200">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-[#C2410C]">
                 Step 4 of 6 · Investigate Incorrect Predictions
-              </span>
+              </div>
               <h2 className="text-xl md:text-2xl font-extrabold text-slate-900">
                 Detective Check: Why Did the Classifier Get Confused on Fenn?
               </h2>
@@ -924,9 +927,9 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
             >
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
-                    Step 5 of 6 · Improve the Training Data & Retrain
-                  </span>
+                  <div className="text-xs font-extrabold uppercase tracking-wider text-teal-800">
+                    Step 5 of 6 · Improve the Training Data &amp; Retrain
+                  </div>
                   <h2 className="text-xl md:text-2xl font-extrabold text-slate-900 mt-2">
                     Add Missing Examples (Like Koda the Husky) & Retrain
                   </h2>
@@ -998,9 +1001,9 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                  <div className="text-xs font-extrabold uppercase tracking-wider text-teal-800">
                     Step 6 of 6 · Short Assessment
-                  </span>
+                  </div>
                   <h2 className="text-xl md:text-2xl font-extrabold text-slate-900 mt-2">
                     Check Your Understanding (5 Questions)
                   </h2>
