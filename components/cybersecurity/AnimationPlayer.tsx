@@ -1,902 +1,435 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import type { AttackModuleData } from '../../cybersecurity_types';
-import { ComputerIcon, ServerIcon, FileIcon, ShieldIcon, EnvelopeIcon, PadlockIcon, UserIcon, DatabaseIcon, InterceptorIcon, CodeIcon, CookieIcon, PhoneIcon, UsbIcon, SignatureIcon, PatchIcon, CommentIcon, EyeIcon, HorseIcon, PopupIcon, KeyboardIcon, DataBreachIcon, BrowserIcon, CursorIcon, RootkitIcon } from './icons';
+import {
+  ComputerIcon, ServerIcon, FileIcon, ShieldIcon, EnvelopeIcon,
+  PadlockIcon, UserIcon, DatabaseIcon, InterceptorIcon, CodeIcon,
+  CookieIcon, PhoneIcon, UsbIcon, PatchIcon, CommentIcon,
+  EyeIcon, HorseIcon, PopupIcon, KeyboardIcon, DataBreachIcon,
+  BrowserIcon, CursorIcon, RootkitIcon
+} from './icons';
 
 interface AnimationPlayerProps {
-    module: AttackModuleData;
-    currentStep: number;
-    showDefense: boolean;
-    reducedMotion: boolean;
-    isFocusPaused: boolean;
-    focusPoint?: { x: number, y: number };
+  module: AttackModuleData;
+  currentStep: number;
+  showDefense: boolean;
+  reducedMotion: boolean;
+  isFocusPaused: boolean;
+  focusPoint?: { x: number; y: number };
 }
 
-export const AnimationPlayer: React.FC<AnimationPlayerProps> = (props) => {
-    const { module } = props;
+interface ModuleVisualSpec {
+  sourceTitle: string;
+  payloadTitle: string;
+  payloadDetail: string;
+  targetTitle: string;
+  defenseLabel: string;
+  renderSourceIcon: (cls: string) => React.ReactNode;
+  renderTargetIcon: (cls: string) => React.ReactNode;
+}
 
-    const getAnimationComponent = () => {
-        switch (module.id) {
-            case 'phishing': return <PhishingAnimation {...props} />;
-            case 'malware': return <MalwareAnimation {...props} />;
-            case 'ransomware': return <RansomwareAnimation {...props} />;
-            case 'ddos': return <DdosAnimation {...props} />;
-            case 'mitm': return <MitmAnimation {...props} />;
-            case 'sqlinjection': return <SqlInjectionAnimation {...props} />;
-            case 'xss': return <XssAnimation {...props} />;
-            case 'password': return <PasswordAttackAnimation {...props} />;
-            case 'social': return <SocialEngineeringAnimation {...props} />;
-            case 'insider': return <InsiderThreatAnimation {...props} />;
-            case 'supplychain': return <SupplyChainAnimation {...props} />;
-            case 'zeroday': return <ZeroDayAnimation {...props} />;
-            case 'spyware': return <SpywareAnimation {...props} />;
-            case 'trojan': return <TrojanHorseAnimation {...props} />;
-            case 'adware': return <AdwareAnimation {...props} />;
-            case 'keylogger': return <KeyloggerAnimation {...props} />;
-            case 'databreach': return <DataBreachAnimation {...props} />;
-            case 'spoofing': return <SpoofingAnimation {...props} />;
-            case 'clickjacking': return <ClickjackingAnimation {...props} />;
-            case 'rootkit': return <RootkitAnimation {...props} />;
-            default: return <DefaultAnimation module={module} />;
-        }
-    };
+function getModuleVisualSpec(id: string): ModuleVisualSpec {
+  switch (id) {
+    case 'phishing':
+      return {
+        sourceTitle: 'Fake Sender',
+        payloadTitle: 'From: YourBnak@hax0r.net',
+        payloadDetail: 'Urgent link: "Click to unlock!"',
+        targetTitle: 'Student Device',
+        defenseLabel: 'URL & 2FA Filter',
+        renderSourceIcon: (c) => <EnvelopeIcon x={18} y={14} className={c} />,
+        renderTargetIcon: (c) => <ComputerIcon x={8} y={4} className={c} />,
+      };
+    case 'malware':
+      return {
+        sourceTitle: 'Untrusted Download',
+        payloadTitle: 'free_game_installer.exe',
+        payloadDetail: 'Hidden malicious payload',
+        targetTitle: 'Local System',
+        defenseLabel: 'Antivirus Sandbox',
+        renderSourceIcon: (c) => <FileIcon x={28} y={16} className={c} />,
+        renderTargetIcon: (c) => <ComputerIcon x={8} y={4} className={c} />,
+      };
+    case 'ransomware':
+      return {
+        sourceTitle: 'Encryptor Payload',
+        payloadTitle: 'LOCKING_FILES.exe',
+        payloadDetail: 'Encrypts docs + demands ransom',
+        targetTitle: 'User Files',
+        defenseLabel: 'Offline Backup Restore',
+        renderSourceIcon: (c) => <PadlockIcon x={22} y={10} className={c} />,
+        renderTargetIcon: (c) => <FileIcon x={28} y={16} className={c} />,
+      };
+    case 'ddos':
+      return {
+        sourceTitle: 'Botnet Swarm',
+        payloadTitle: '100,000+ req/sec',
+        payloadDetail: 'Floods server bandwidth',
+        targetTitle: 'Web Server',
+        defenseLabel: 'Rate-Limit Firewall',
+        renderSourceIcon: (c) => <ServerIcon x={8} y={10} className={c} />,
+        renderTargetIcon: (c) => <ServerIcon x={8} y={10} className={c} />,
+      };
+    case 'mitm':
+      return {
+        sourceTitle: 'Public Wi-Fi User',
+        payloadTitle: 'HTTP Plaintext Stream',
+        payloadDetail: 'Interceptor sniffs unencrypted data',
+        targetTitle: 'Bank Server',
+        defenseLabel: 'HTTPS + VPN Tunnel',
+        renderSourceIcon: (c) => <UserIcon x={14} y={4} className={c} />,
+        renderTargetIcon: (c) => <ServerIcon x={8} y={10} className={c} />,
+      };
+    case 'sqlinjection':
+      return {
+        sourceTitle: 'Login Form Input',
+        payloadTitle: "' OR 1=1 --",
+        payloadDetail: 'Alters SQL database query',
+        targetTitle: 'User Database',
+        defenseLabel: 'Parameterized Queries',
+        renderSourceIcon: (c) => <CodeIcon x={14} y={10} className={c} />,
+        renderTargetIcon: (c) => <DatabaseIcon x={14} y={6} className={c} />,
+      };
+    case 'xss':
+      return {
+        sourceTitle: 'Comment Input',
+        payloadTitle: '<script>steal()</script>',
+        payloadDetail: 'Injects script into browser DOM',
+        targetTitle: 'Session Cookies',
+        defenseLabel: 'Output Escaping + CSP',
+        renderSourceIcon: (c) => <CommentIcon x={14} y={10} className={c} />,
+        renderTargetIcon: (c) => <CookieIcon x={14} y={6} className={c} />,
+      };
+    case 'password':
+      return {
+        sourceTitle: 'Brute-Force Bot',
+        payloadTitle: 'Trying 123456, qwerty...',
+        payloadDetail: 'Tests millions of weak guesses',
+        targetTitle: 'Account Login',
+        defenseLabel: 'Passphrase + Lockout + 2FA',
+        renderSourceIcon: (c) => <KeyboardIcon x={8} y={12} className={c} />,
+        renderTargetIcon: (c) => <PadlockIcon x={22} y={10} className={c} />,
+      };
+    case 'social':
+      return {
+        sourceTitle: 'Impersonator Call',
+        payloadTitle: '"I am IT Support, read your OTP"',
+        payloadDetail: 'Uses urgency to bypass rules',
+        targetTitle: 'Employee Account',
+        defenseLabel: 'Verify Identity Out-of-Band',
+        renderSourceIcon: (c) => <PhoneIcon x={18} y={6} className={c} />,
+        renderTargetIcon: (c) => <UserIcon x={14} y={4} className={c} />,
+      };
+    case 'insider':
+      return {
+        sourceTitle: 'Trusted User',
+        payloadTitle: 'Unusual Bulk Export',
+        payloadDetail: 'Copies files outside normal role',
+        targetTitle: 'Private Vault',
+        defenseLabel: 'Least Privilege + Audit',
+        renderSourceIcon: (c) => <UserIcon x={14} y={4} className={c} />,
+        renderTargetIcon: (c) => <DatabaseIcon x={14} y={6} className={c} />,
+      };
+    case 'supplychain':
+      return {
+        sourceTitle: 'Compromised Update',
+        payloadTitle: 'library-v2.1-tampered',
+        payloadDetail: 'Backdoor inside trusted package',
+        targetTitle: 'App Build',
+        defenseLabel: 'Signed Checksums & SBOM',
+        renderSourceIcon: (c) => <UsbIcon x={18} y={10} className={c} />,
+        renderTargetIcon: (c) => <ServerIcon x={8} y={10} className={c} />,
+      };
+    case 'zeroday':
+      return {
+        sourceTitle: 'Unknown Flaw',
+        payloadTitle: 'CVE-UNKNOWN Exploit',
+        payloadDetail: 'Targets unpatched software bug',
+        targetTitle: 'Unpatched App',
+        defenseLabel: 'Auto-Patch + Behavior Guard',
+        renderSourceIcon: (c) => <CodeIcon x={14} y={10} className={c} />,
+        renderTargetIcon: (c) => <PatchIcon x={14} y={8} className={c} />,
+      };
+    case 'spyware':
+      return {
+        sourceTitle: 'Hidden Tracker',
+        payloadTitle: 'Silent Screen & Mic Capture',
+        payloadDetail: 'Exfiltrates private activity',
+        targetTitle: 'User Privacy',
+        defenseLabel: 'Permission Audit + Anti-Spyware',
+        renderSourceIcon: (c) => <EyeIcon x={14} y={10} className={c} />,
+        renderTargetIcon: (c) => <ComputerIcon x={8} y={4} className={c} />,
+      };
+    case 'trojan':
+      return {
+        sourceTitle: 'Disguised App',
+        payloadTitle: 'FreeWallpaperPack.app',
+        payloadDetail: 'Looks helpful, hides backdoor',
+        targetTitle: 'User Device',
+        defenseLabel: 'Verified App Store Only',
+        renderSourceIcon: (c) => <HorseIcon x={14} y={6} className={c} />,
+        renderTargetIcon: (c) => <ComputerIcon x={8} y={4} className={c} />,
+      };
+    case 'adware':
+      return {
+        sourceTitle: 'Bundled Installer',
+        payloadTitle: 'Aggressive Ad Popups',
+        payloadDetail: 'Redirects browser searches',
+        targetTitle: 'Web Browser',
+        defenseLabel: 'Ad-Block + Clean Extensions',
+        renderSourceIcon: (c) => <PopupIcon x={14} y={10} className={c} />,
+        renderTargetIcon: (c) => <BrowserIcon x={10} y={8} className={c} />,
+      };
+    case 'keylogger':
+      return {
+        sourceTitle: 'Keystroke Listener',
+        payloadTitle: 'Capturing keys: P-a-s-s...',
+        payloadDetail: 'Records typed passwords',
+        targetTitle: 'User Keyboard',
+        defenseLabel: 'Password Manager + 2FA',
+        renderSourceIcon: (c) => <KeyboardIcon x={8} y={12} className={c} />,
+        renderTargetIcon: (c) => <UserIcon x={14} y={4} className={c} />,
+      };
+    case 'databreach':
+      return {
+        sourceTitle: 'Unsecured Endpoint',
+        payloadTitle: 'Leaking 10,000+ Records',
+        payloadDetail: 'Exposes emails & hashed keys',
+        targetTitle: 'Customer DB',
+        defenseLabel: 'Encryption + Access Controls',
+        renderSourceIcon: (c) => <DataBreachIcon x={14} y={8} className={c} />,
+        renderTargetIcon: (c) => <DatabaseIcon x={14} y={6} className={c} />,
+      };
+    case 'spoofing':
+      return {
+        sourceTitle: 'Forged Identity',
+        payloadTitle: 'Caller ID: "Your Bank"',
+        payloadDetail: 'Fakes trusted caller or domain',
+        targetTitle: 'Recipient',
+        defenseLabel: 'SPF / DKIM / Callback Check',
+        renderSourceIcon: (c) => <InterceptorIcon x={14} y={8} className={c} />,
+        renderTargetIcon: (c) => <UserIcon x={14} y={4} className={c} />,
+      };
+    case 'clickjacking':
+      return {
+        sourceTitle: 'Invisible Overlay',
+        payloadTitle: 'Hidden Iframe Under "Play"',
+        payloadDetail: 'Tricks click onto hidden button',
+        targetTitle: 'User Click',
+        defenseLabel: 'X-Frame-Options: DENY',
+        renderSourceIcon: (c) => <CursorIcon x={18} y={10} className={c} />,
+        renderTargetIcon: (c) => <BrowserIcon x={10} y={8} className={c} />,
+      };
+    case 'rootkit':
+    default:
+      return {
+        sourceTitle: 'Kernel-Level Hider',
+        payloadTitle: 'Stealth OS Hook',
+        payloadDetail: 'Hides malicious processes',
+        targetTitle: 'Operating System',
+        defenseLabel: 'Secure Boot + Clean Reinstall',
+        renderSourceIcon: (c) => <RootkitIcon x={14} y={8} className={c} />,
+        renderTargetIcon: (c) => <ComputerIcon x={8} y={4} className={c} />,
+      };
+  }
+}
 
-    return (
-        <div className="aspect-video w-full bg-gradient-to-br from-slate-50 via-white to-sky-50/70 rounded-xl flex items-center justify-center p-4 relative overflow-hidden">
-            <CyberBackground />
-            {getAnimationComponent()}
-        </div>
-    );
-};
+export const AnimationPlayer: React.FC<AnimationPlayerProps> = ({
+  module,
+  currentStep,
+  showDefense,
+  reducedMotion,
+}) => {
+  const spec = getModuleVisualSpec(module.id);
+  const totalSteps = module.animationSteps.length;
+  const microcopy = showDefense
+    ? module.animationSteps[totalSteps - 1]?.microcopy || spec.defenseLabel
+    : module.animationSteps[currentStep]?.microcopy || module.animationSteps[currentStep]?.label;
 
-const CyberBackground = () => (
-    <svg width="100%" height="100%" className="absolute top-0 left-0 pointer-events-none">
+  const attackActive = currentStep >= 1 && !showDefense;
+  const targetCompromised = currentStep >= 3 && !showDefense;
+  const defenseActive = showDefense;
+
+  return (
+    <div className="aspect-video w-full bg-gradient-to-br from-slate-50 via-white to-sky-50/70 rounded-xl flex items-center justify-center p-3 md:p-4 relative overflow-hidden">
+      <svg viewBox="0 0 680 240" className="w-full h-full" role="img" aria-label={`Simulation: ${module.title}`}>
         <defs>
-            <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148, 163, 184, 0.25)" strokeWidth={0.7} />
-            </pattern>
+          <pattern id="cyber-grid-clean" width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#CBD5E1" strokeWidth="0.6" strokeOpacity="0.45" />
+          </pattern>
         </defs>
-        <rect width="100%" height="100%" fill="url(#grid)" />
-    </svg>
-);
 
+        <rect width="680" height="240" rx="14" fill="url(#cyber-grid-clean)" />
 
-const Microcopy: React.FC<{ text?: string }> = ({ text }) => {
-    if (!text) return null;
-    const width = Math.min(360, Math.max(150, text.length * 5.6 + 24));
-    const x = (400 - width) / 2;
-    return (
-        <g>
-            <rect x={x} y={172} width={width} height={22} rx={11} fill="#FFFFFF" fillOpacity={0.95} stroke="#0284C7" strokeWidth={1.2} />
-            <text x={200} y={186} textAnchor="middle" fill="#0F172A" fontSize={9.5} fontWeight={700} className="font-sans">
-                {text}
-            </text>
+        {/* Non-overlapping Connector Lines */}
+        <line
+          x1="184"
+          y1="108"
+          x2="240"
+          y2="108"
+          stroke={defenseActive ? '#10B981' : attackActive ? '#F43F5E' : '#CBD5E1'}
+          strokeWidth="3.5"
+          strokeDasharray="6 4"
+        />
+        <line
+          x1="440"
+          y1="108"
+          x2="496"
+          y2="108"
+          stroke={defenseActive ? '#10B981' : targetCompromised ? '#F43F5E' : '#CBD5E1'}
+          strokeWidth="3.5"
+          strokeDasharray="6 4"
+        />
+
+        {/* Animated Data Packets */}
+        {!reducedMotion && attackActive && (
+          <motion.circle
+            cx={188}
+            cy={108}
+            r={5}
+            fill="#E11D48"
+            initial={{ cx: 188 }}
+            animate={{ cx: targetCompromised ? [188, 492] : [188, 236] }}
+            transition={{ duration: 1.4, repeat: Infinity, ease: 'linear' }}
+          />
+        )}
+        {!reducedMotion && defenseActive && (
+          <motion.circle
+            cx={188}
+            cy={108}
+            r={5}
+            fill="#F59E0B"
+            initial={{ cx: 188 }}
+            animate={{ cx: [188, 236] }}
+            transition={{ duration: 1.1, repeat: Infinity, ease: 'linear' }}
+          />
+        )}
+
+        {/* ZONE 1 (LEFT): THREAT SOURCE */}
+        <rect
+          x="24"
+          y="36"
+          width="160"
+          height="144"
+          rx="18"
+          fill="#FFFFFF"
+          stroke={attackActive ? '#F43F5E' : '#CBD5E1'}
+          strokeWidth="2.5"
+        />
+        <text x="104" y="58" textAnchor="middle" fontSize="10" fontWeight="900" fill="#64748B">
+          1. SOURCE
+        </text>
+        <g transform="translate(66, 70)">
+          {spec.renderSourceIcon(attackActive ? 'text-rose-600' : 'text-amber-600')}
         </g>
-    )
-}
+        <text x="104" y="160" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#0F172A">
+          {spec.sourceTitle}
+        </text>
 
-const FocusHighlight: React.FC<{ point?: { x: number, y: number }, isPaused: boolean }> = ({ point, isPaused }) => {
-    if (!point || !isPaused) return null;
-    return (
-        <circle cx={point.x} cy={point.y} r={18} fill="none" stroke="#0EA5E9" strokeWidth={1.8} strokeDasharray="4 4" opacity={0.65}>
-            <animate attributeName="stroke-dashoffset" from="0" to="16" dur="1.4s" repeatCount="indefinite" />
-        </circle>
-    )
-}
+        {/* ZONE 2 (CENTER): PAYLOAD / DEFENSE GATE */}
+        <rect
+          x="240"
+          y="36"
+          width="200"
+          height="144"
+          rx="18"
+          fill={defenseActive ? '#ECFDF5' : attackActive ? '#FFF1F2' : '#FFFFFF'}
+          stroke={defenseActive ? '#10B981' : attackActive ? '#F43F5E' : '#0284C7'}
+          strokeWidth="2.5"
+        />
+        <text
+          x="340"
+          y="58"
+          textAnchor="middle"
+          fontSize="10"
+          fontWeight="900"
+          fill={defenseActive ? '#047857' : '#0284C7'}
+        >
+          {defenseActive ? 'DEFENSE ACTIVE' : '2. INSPECTION'}
+        </text>
 
-type AnimationComponentProps = {
-    module: AttackModuleData;
-    currentStep: number;
-    showDefense: boolean;
-    reducedMotion: boolean;
-    isFocusPaused: boolean;
-    focusPoint?: { x: number, y: number };
-}
-
-const PhishingAnimation: React.FC<AnimationComponentProps> = ({ module, currentStep, showDefense, reducedMotion, isFocusPaused, focusPoint }) => {
-    const isAfter = (step: number) => currentStep >= step;
-    const microcopy = module.animationSteps[currentStep]?.microcopy;
-
-    const infectionHappens = isAfter(3) && !showDefense;
-    const defenseIsShown = showDefense && isAfter(4);
-
-    const computerColor = infectionHappens ? 'text-rose-600' : 'text-sky-600';
-
-    return (
-        <svg viewBox="0 0 400 200" className="w-full h-full">
-            {/* Connection line */}
-            <line x1="62" y1="98" x2="310" y2="98" stroke={defenseIsShown ? '#10B981' : infectionHappens ? '#F43F5E' : '#CBD5E1'} strokeWidth={2.5} strokeDasharray="5 4" />
-
-            <UserIcon x={20} y={76} className="text-sky-600" />
-            <g className={infectionHappens && !reducedMotion ? 'glitch' : ''}>
-                <ComputerIcon x={312} y={74} className={`transition-colors duration-500 ${computerColor}`} />
+        {defenseActive ? (
+          <>
+            <g transform="translate(316, 68) scale(0.78)">
+              <ShieldIcon className="text-emerald-600" />
             </g>
+            <text x="340" y="156" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#065F46">
+              {spec.defenseLabel}
+            </text>
+            <text x="340" y="170" textAnchor="middle" fontSize="9" fontWeight="700" fill="#047857">
+              Threat Blocked ✓
+            </text>
+          </>
+        ) : (
+          <>
+            <rect x="256" y="72" width="168" height="44" rx="10" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.5" />
+            <text x="340" y="92" textAnchor="middle" fontSize="10" fontWeight="900" fill="#B91C1C">
+              {spec.payloadTitle}
+            </text>
+            <text x="340" y="107" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#64748B">
+              {spec.payloadDetail}
+            </text>
+            <text x="340" y="142" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#0F172A">
+              Step {currentStep + 1} of {totalSteps}: {module.animationSteps[currentStep]?.label}
+            </text>
+            <text x="340" y="160" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#64748B">
+              {targetCompromised ? 'Alert: Reached Target!' : 'Analyzing traffic...'}
+            </text>
+          </>
+        )}
 
-            {isAfter(0) && (
-                <g className={reducedMotion ? '' : `transition-transform duration-1000 ${isAfter(1) ? 'translate-x-[70px]' : ''}`}>
-                    <EnvelopeIcon x={82} y={82} className="text-amber-600" />
-                </g>
-            )}
+        {/* ZONE 3 (RIGHT): TARGET SYSTEM */}
+        <rect
+          x="496"
+          y="36"
+          width="160"
+          height="144"
+          rx="18"
+          fill={defenseActive ? '#F0FDFA' : targetCompromised ? '#FFF1F2' : '#FFFFFF'}
+          stroke={defenseActive ? '#10B981' : targetCompromised ? '#E11D48' : '#CBD5E1'}
+          strokeWidth="2.5"
+        />
+        <text x="576" y="58" textAnchor="middle" fontSize="10" fontWeight="900" fill="#64748B">
+          3. TARGET
+        </text>
+        <g transform="translate(538, 70)">
+          {spec.renderTargetIcon(
+            defenseActive ? 'text-emerald-600' : targetCompromised ? 'text-rose-600' : 'text-sky-600'
+          )}
+        </g>
+        <text x="576" y="154" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#0F172A">
+          {spec.targetTitle}
+        </text>
+        <text
+          x="576"
+          y="169"
+          textAnchor="middle"
+          fontSize="9"
+          fontWeight="800"
+          fill={defenseActive ? '#059669' : targetCompromised ? '#E11D48' : '#64748B'}
+        >
+          {defenseActive ? 'Protected ✓' : targetCompromised ? 'Compromised!' : 'Monitoring'}
+        </text>
 
-            {isAfter(1) && !infectionHappens && (
-                <g className={`transition-opacity duration-500 ${defenseIsShown ? 'opacity-25' : 'opacity-100'}`}>
-                    <rect x={115} y={32} width={166} height={64} rx={10} fill="#FFFFFF" stroke="#F59E0B" strokeWidth={1.8} />
-                    <text x={125} y={50} fontSize={8} fontWeight={700} fill="#64748B">From:</text>
-                    <text x={125} y={62} fontSize={8.5} fill="#D97706" fontWeight={800}>YourBnak@hax0r.net</text>
-                    <text x={125} y={79} fontSize={9} fill="#E11D48" fontWeight={700} textDecoration="underline">
-                        Click Here To Claim!
-                    </text>
-                </g>
-            )}
-
-            {infectionHappens && !reducedMotion && [...Array(12)].map((_, i) => (
-                <circle key={i} r={2.2} fill="#E11D48" >
-                    <animateMotion path={`M 235 98 Q ${265 + (i % 3) * 8} ${82 + (i % 4) * 6}, 315 96`} dur={`${0.9 + (i % 3) * 0.25}s`} begin={`${i * 0.06}s`} fill="freeze" />
-                </circle>
-            ))}
-
-            {defenseIsShown && (
-                <g transform="translate(225, 68)">
-                    <ShieldIcon className="text-emerald-600 scale-125" />
-                    {!reducedMotion && <circle cx={24} cy={30} r={14} fill="none" stroke="#10B981" strokeWidth={2.5} opacity={0.5} />}
-                </g>
-            )}
-
-            <Microcopy text={!defenseIsShown ? microcopy : module.animationSteps[4].microcopy} />
-            <FocusHighlight point={focusPoint} isPaused={isFocusPaused} />
-        </svg>
-    );
-};
-
-const RansomwareAnimation: React.FC<AnimationComponentProps> = ({ module, currentStep, showDefense, reducedMotion, isFocusPaused, focusPoint }) => {
-    const isAfter = (step: number) => currentStep >= step;
-    const microcopy = module.animationSteps[currentStep]?.microcopy;
-    const infectionHappens = isAfter(1) && !showDefense;
-
-    return (
-        <svg viewBox="0 0 400 200" className="w-full h-full">
-            <g className={infectionHappens && !reducedMotion ? 'shake' : ''}>
-                <ComputerIcon x={170} y={80} className="text-cyan-400" />
-            </g>
-
-            {[...Array(3)].map((_, i) => (
-                <g key={i}>
-                    <FileIcon x={100 + i * 80} y={90} className={`transition-colors duration-500 ${infectionHappens ? 'text-slate-600' : 'text-cyan-400'}`} />
-                    <g className={`transition-opacity duration-500 ${infectionHappens ? 'opacity-100' : 'opacity-0'}`}>
-                        <PadlockIcon x={120 + i * 80} y={85} className="text-red-500" />
-                    </g>
-                </g>
-            ))}
-
-            {isAfter(2) && !showDefense && (
-                <rect x="0" y="0" width="400" height="200" fill="black" fillOpacity="0.8" />
-            )}
-            {isAfter(2) && !showDefense && (
-                // Fix: Use number for fontSize
-                <text x={200} y={100} textAnchor="middle" fill="#FF0080" fontSize={20} className={`font-bold font-mono ${!reducedMotion ? 'glitch' : ''}`}>
-                    Your files are locked.
-                </text>
-            )}
-
-            {showDefense && isAfter(4) && (
-                <>
-                    <DatabaseIcon x={30} y={40} className="text-green-400" />
-                    {!reducedMotion && [...Array(15)].map((_, i) => (
-                        // Fix: Use number for r attribute
-                        <circle key={i} r={2} fill="#32D74B" >
-                            <animateMotion path={`M 50 50 Q 100 20, ${120 + (i % 3 * 80)} 85`} dur="2s" begin={`${i * 0.1}s`} fill="freeze" />
-                        </circle>
-                    ))}
-                    {[...Array(3)].map((_, i) => (
-                        <g key={i}>
-                            <FileIcon x={100 + i * 80} y={90} className="text-cyan-400">
-                                <animate attributeName="opacity" from="0" to="1" dur="1s" begin={`${0.5 + i * 0.3}s`} fill="freeze" />
-                            </FileIcon>
-                            <g className={`transition-opacity duration-500 ${infectionHappens ? 'opacity-100' : 'opacity-0'}`}>
-                                <PadlockIcon x={120 + i * 80} y={85} className="text-red-500">
-                                    <animate attributeName="opacity" from="1" to="0" dur="1s" begin={`${0.5 + i * 0.3}s`} fill="freeze" />
-                                </PadlockIcon>
-                            </g>
-                        </g>
-                    ))}
-                </>
-            )}
-            <Microcopy text={microcopy} />
-            <FocusHighlight point={focusPoint} isPaused={isFocusPaused} />
-        </svg>
-    );
-};
-
-const DdosAnimation: React.FC<AnimationComponentProps> = ({ module, currentStep, showDefense, reducedMotion, isFocusPaused, focusPoint }) => {
-    const isAfter = (step: number) => currentStep >= step;
-    const microcopy = module.animationSteps[currentStep]?.microcopy;
-    const isOverloaded = isAfter(2) && !showDefense;
-    const serverColor = isOverloaded ? 'text-red-500' : 'text-cyan-400';
-
-    return (
-        <svg viewBox="0 0 400 200" className="w-full h-full">
-            <g>
-                <ServerIcon x={300} y={75} className={`transition-colors duration-500 ${serverColor}`} />
-                {isOverloaded && !reducedMotion && (
-                    // Fix: Use number for strokeWidth
-                    <circle cx="330" cy="95" r="30" fill="none" stroke="#FF3B30" strokeWidth={2} className="opacity-50">
-                        <animate attributeName="r" from="5" to="30" dur="1s" repeatCount="indefinite" />
-                        <animate attributeName="opacity" from="0.5" to="0" dur="1s" repeatCount="indefinite" />
-                    </circle>
-                )}
-            </g>
-            {/* Fix: Use number for fontSize */}
-            {isAfter(3) && !showDefense && <text x={310} y={130} fill="#FF3B30" fontSize={10}>OFFLINE</text>}
-
-            {isAfter(1) && [...Array(3)].map((_, i) => (
-                // Fix: Use number for strokeWidth
-                <path key={i} d="M 0 0 L 10 0" stroke="#00FFFF" strokeWidth={2}>
-                    {!reducedMotion && <animateMotion path={`M 20 ${80 + i * 20} L 300 ${90 + i * 5}`} dur="3s" repeatCount="indefinite" begin={`${i * 0.5}s`} />}
-                </path>
-            ))}
-
-            {isAfter(1) && !showDefense && [...Array(50)].map((_, i) => {
-                const startY = 10 + Math.random() * 180;
-                const endY = 75 + Math.random() * 40;
-                const isDeflected = showDefense && isAfter(4);
-                const path = isDeflected ? `M 20 ${startY} L 260 ${95 + (Math.random() - 0.5) * 50} L 200 ${startY - 50}` : `M 20 ${startY} L 300 ${endY}`;
-                return (
-                    // Fix: Use number for strokeWidth
-                    <path key={i} d="M 0 0 L 5 0" stroke="#FF0080" strokeWidth={1.5}>
-                        {!reducedMotion && <animateMotion path={path} dur={`${1 + Math.random()}s`} repeatCount="indefinite" begin={`${i * 0.05}s`} />}
-                    </path>
-                )
-            })}
-
-            {showDefense && isAfter(4) && (
-                <g>
-                    {/* Fix: Use numbers for SVG attributes */}
-                    <line x1={270} y1={50} x2={270} y2={150} stroke="#32D74B" strokeWidth={4} >
-                        {!reducedMotion && <animate attributeName="opacity" values="1;0.5;1" dur="1s" repeatCount="indefinite" />}
-                    </line>
-                    <text x={275} y={45} fill="#32D74B" fontSize={10}>Filter</text>
-                </g>
-            )}
-            <Microcopy text={microcopy} />
-            <FocusHighlight point={focusPoint} isPaused={isFocusPaused} />
-        </svg>
-    );
-};
-
-
-const SpywareAnimation: React.FC<AnimationComponentProps> = ({ module, currentStep, showDefense, reducedMotion, isFocusPaused, focusPoint }) => {
-    const isAfter = (step: number) => currentStep >= step;
-    const microcopy = module.animationSteps[currentStep]?.microcopy;
-
-    const cameraIsActive = isAfter(1) && !showDefense;
-    const dataIsStreaming = isAfter(3) && !showDefense;
-
-    return (
-        <svg viewBox="0 0 400 200" className="w-full h-full">
-            <defs>
-                <filter id="red-glow" x="-50%" y="-50%" width="200%" height="200%">
-                    <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur" />
-                    <feMerge>
-                        <feMergeNode in="blur" />
-                        <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                </filter>
-            </defs>
-            <style>{`
-              @keyframes pulse-red { 0%, 100% { fill: #ef4444; } 50% { fill: #f87171; } }
-              .pulsing-red { animation: pulse-red 1.5s ease-in-out infinite; }
-            `}</style>
-            <ComputerIcon x={170} y={80} className="text-cyan-400" />
-
-            {/* Camera Eye */}
-            {/* Fix: Use numbers for SVG attributes */}
-            <circle cx={200} cy={88} r={3} fill="black" />
-            <circle
-                cx={200}
-                cy={88}
-                r={1.5}
-                className={`transition-colors duration-500 ${cameraIsActive ? 'pulsing-red' : 'fill-slate-600'}`}
-                style={cameraIsActive && !reducedMotion ? { filter: 'url(#red-glow)' } : {}}
+        {/* DEDICATED BOTTOM CAPTION BAR (Never overlaps icons) */}
+        {microcopy && (
+          <g>
+            <rect
+              x="90"
+              y="196"
+              width="500"
+              height="30"
+              rx="15"
+              fill="#FFFFFF"
+              stroke={defenseActive ? '#10B981' : '#0284C7'}
+              strokeWidth="1.5"
             />
-
-            {/* Data Stream */}
-            {dataIsStreaming && !reducedMotion && [...Array(25)].map((_, i) => {
-                const duration = 1.5 + Math.random() * 1.5;
-                const controlX = 290 + (Math.random() - 0.5) * 40;
-                const controlY = 70 + (Math.random() - 0.5) * 40;
-                const path = `M 230 100 Q ${controlX} ${controlY}, 350 40`;
-                return (
-                    <circle key={i} r={1 + Math.random()} fill="#FF0080" opacity="0">
-                        <animateMotion
-                            path={path}
-                            dur={`${duration}s`}
-                            begin={`${i * 0.08}s`}
-                            repeatCount="indefinite" />
-                        <animate
-                            attributeName="opacity"
-                            values="0; 0.9; 0"
-                            dur={`${duration}s`}
-                            begin={`${i * 0.08}s`}
-                            repeatCount="indefinite" />
-                    </circle>
-                );
-            })}
-            {dataIsStreaming && reducedMotion && (
-                // Fix: Use number for strokeWidth
-                <path d="M 230 100 L 350 40" stroke="#FF0080" strokeWidth={1} strokeDasharray="3 3" />
-            )}
-
-            <InterceptorIcon x={350} y={20} className={`text-red-500 transition-opacity duration-500 ${dataIsStreaming ? 'opacity-100' : 'opacity-0'}`} />
-
-            {/* Fix: Use numbers for SVG attributes */}
-            <rect x={130} y={50} width={140} height={40} rx={5} className={`fill-yellow-400/20 stroke-yellow-400 transition-opacity duration-500 ${isAfter(0) && currentStep < 2 ? 'opacity-100' : 'opacity-0'}`} />
-            <text x={140} y={75} fill="yellow" fontSize={8} className={`transition-opacity duration-500 ${isAfter(0) && currentStep < 2 ? 'opacity-100' : 'opacity-0'}`}>"Allow camera access?"</text>
-
-            {showDefense && isAfter(4) && (
-                <ShieldIcon x={170} y={60} className="text-green-500" />
-            )}
-            <Microcopy text={microcopy} />
-            <FocusHighlight point={focusPoint} isPaused={isFocusPaused} />
-        </svg>
-    );
-};
-
-const SocialEngineeringAnimation: React.FC<AnimationComponentProps> = ({ module, currentStep, showDefense, reducedMotion, isFocusPaused, focusPoint }) => {
-    const isAfter = (step: number) => currentStep >= step;
-    const microcopy = module.animationSteps[currentStep]?.microcopy;
-    return (
-        <svg viewBox="0 0 400 200" className="w-full h-full">
-            <InterceptorIcon x={20} y={80} className="text-red-500" />
-            <UserIcon x={320} y={80} className="text-cyan-400" />
-            <PhoneIcon x={280} y={90} className={`transition-opacity duration-500 ${isAfter(0) ? 'opacity-100' : 'opacity-0'}`} />
-
-            <g className={`transition-opacity duration-500 ${isAfter(1) ? 'opacity-100' : 'opacity-0'}`}>
-                <CommentIcon x={150} y={40} />
-                {/* Fix: Use number for fontSize */}
-                <text x={160} y={60} fill="white" fontSize={8} className={`transition-opacity duration-500 ${isAfter(2) ? 'opacity-100' : 'opacity-0'}`}>"Please share your OTP"</text>
-            </g>
-
-            {isAfter(3) && !showDefense && (
-                // Fix: Use number for fontSize
-                <text x={250} y={105} fill="#FF0080" fontSize={12} fontFamily="monospace">
-                    123456
-                    {!reducedMotion && <animateMotion path="M 0 0 L -180 -10" dur="2s" begin="0.2s" fill="freeze" />}
-                </text>
-            )}
-
-            {showDefense && isAfter(4) && (
-                <>
-                    <PhoneIcon x={250} y={30} className="text-green-500" />
-                    {/* Fix: Use number for fontSize */}
-                    <text x={240} y={80} fill="#32D74B" fontSize={10}>Verifying...</text>
-                    {/* Fix: Use number for strokeWidth */}
-                    <line x1={160} y1={65} x2={280} y2={65} stroke="red" strokeWidth={2} className={`transition-opacity duration-500 ${showDefense ? 'opacity-100' : 'opacity-0'}`} />
-                </>
-            )}
-            <Microcopy text={microcopy} />
-            <FocusHighlight point={focusPoint} isPaused={isFocusPaused} />
-        </svg>
-    );
-};
-
-const TrojanHorseAnimation: React.FC<AnimationComponentProps> = ({ module, currentStep, showDefense, reducedMotion, isFocusPaused, focusPoint }) => {
-    const isAfter = (step: number) => currentStep >= step;
-    const microcopy = module.animationSteps[currentStep]?.microcopy;
-    const infectionHappens = isAfter(2) && !showDefense;
-    const computerColor = isAfter(3) && !showDefense ? 'text-red-500' : 'text-cyan-400';
-
-    return (
-        <svg viewBox="0 0 400 200" className="w-full h-full">
-            <ComputerIcon x={250} y={80} className={`transition-colors duration-500 ${computerColor}`} />
-
-            <g className={`transition-transform duration-1000 ${isAfter(1) ? 'translate-x-[180px]' : ''}`}>
-                <HorseIcon x={50} y={80} className="text-yellow-600" />
-            </g>
-
-            {infectionHappens && (
-                // Fix: Use number for strokeWidth
-                <path d="M 235 100 L 225 110 L 240 115" stroke="white" strokeWidth={1} fill="none" className="opacity-0">
-                    <animate attributeName="opacity" from="0" to="1" dur="0.2s" begin="0s" fill="freeze" />
-                </path>
-            )}
-
-            {infectionHappens && !reducedMotion && [...Array(20)].map((_, i) => (
-                // Fix: Use number for r attribute
-                <circle key={i} r={1.5} fill="#FF0080" cx="230" cy="110" className="opacity-0">
-                    <animate attributeName="opacity" from="0" to="1" dur="0.1s" begin={`${i * 0.05}s`} fill="freeze" />
-                    <animateMotion path={`M 0 0 Q ${Math.random() * 20} ${-20 + Math.random() * 20}, 40 -20`} dur={`${0.5 + Math.random() * 0.5}s`} begin={`${i * 0.05}s`} fill="freeze" />
-                </circle>
-            ))}
-
-            {isAfter(3) && !showDefense && !reducedMotion && (
-                // Fix: Use number for strokeWidth
-                <line x1={280} y1={80} x2={380} y2={20} stroke="#FF0080" strokeWidth={2}>
-                    <animate attributeName="opacity" values="0;1;0" dur="1.5s" repeatCount="indefinite" />
-                </line>
-            )}
-
-            {showDefense && isAfter(4) && (
-                <g>
-                    <ShieldIcon x={150} y={70} className="text-green-500 scale-125" />
-                    <rect x={230} y={80} width={40} height={50} className="fill-green-900/50" />
-                </g>
-            )}
-            <Microcopy text={microcopy} />
-            <FocusHighlight point={focusPoint} isPaused={isFocusPaused} />
-        </svg>
-    );
-};
-
-const MalwareAnimation: React.FC<AnimationComponentProps> = ({ module, currentStep, showDefense, reducedMotion }) => {
-    const isAfter = (step: number) => currentStep >= step;
-    const microcopy = module.animationSteps[currentStep]?.microcopy;
-    return (
-        <svg viewBox="0 0 400 200" className="w-full h-full">
-            <ComputerIcon x={150} y={75} className="text-cyan-400" />
-
-            <g className={`transition-opacity duration-500 ${isAfter(2) ? 'opacity-0' : 'opacity-100'}`}>
-                {!reducedMotion ? (
-                    <g className={`transition-transform duration-1000 ${isAfter(1) ? 'translate-x-[160px]' : ''}`}>
-                        <FileIcon x={20} y={90} className="text-blue-400" />
-                    </g>
-                ) : (
-                    <FileIcon x={isAfter(1) ? 180 : 20} y={90} className="text-blue-400 transition-all duration-500" />
-                )}
-            </g>
-
-            {isAfter(2) && !showDefense && [...Array(5)].map((_, i) => (
-                <FileIcon key={i} x={250 + (i * 25)} y={90} className={`transition-colors duration-500 ${isAfter(3) ? 'text-red-500' : 'text-slate-500'}`} />
-            ))}
-
-            {showDefense && isAfter(4) && (
-                <>
-                    {[...Array(5)].map((_, i) => (
-                        <FileIcon key={i} x={250 + (i * 25)} y={90} className="text-red-500">
-                            {!reducedMotion && <animate attributeName="fill" from="#ef4444" to="#64748b" dur="1s" begin={`${i * 0.2}s`} fill="freeze" />}
-                        </FileIcon>
-                    ))}
-                    {/* Fix: Use numbers for SVG attributes */}
-                    <rect x={0} y={70} width={10} height={80} fill="#32D74B" opacity={0.5} className={`${!isAfter(4) && 'hidden'}`}>
-                        {!reducedMotion && <animate attributeName="x" from="0" to="400" dur="2s" fill="freeze" />}
-                    </rect>
-                </>
-            )}
-            <Microcopy text={microcopy} />
-        </svg>
-    );
-};
-const MitmAnimation: React.FC<AnimationComponentProps> = ({ module, currentStep, showDefense, reducedMotion }) => {
-    const isAfter = (step: number) => currentStep >= step;
-    const microcopy = module.animationSteps[currentStep]?.microcopy;
-    const attackInProgress = isAfter(1) && !showDefense;
-
-    return (
-        <svg viewBox="0 0 400 200" className="w-full h-full">
-            <ComputerIcon x={20} y={80} className="text-cyan-400" />
-            <ComputerIcon x={320} y={80} className={`transition-colors duration-500 ${isAfter(3) && !showDefense ? 'text-red-500' : 'text-cyan-400'}`} />
-
-            {attackInProgress && <InterceptorIcon x={180} y={30} className="text-red-500" />}
-
-            {/* Data Stream */}
-            {!showDefense && !reducedMotion && [...Array(15)].map((_, i) => {
-                const isIntercepted = isAfter(2);
-                const startX = 70;
-                const endX = 320;
-                const midX = 195;
-                const midY = 50;
-
-                const path = isIntercepted
-                    ? `M ${startX} 100 Q ${startX} ${midY}, ${midX} ${midY} T ${endX} 100`
-                    : `M ${startX} 100 L ${endX} 100`;
-
-                const color = isAfter(3) ? '#FF0080' : '#00FFFF';
-
-                return (
-                    // Fix: Use number for r attribute
-                    <circle key={i} r={2} fill={color}>
-                        <animateMotion path={path} dur={`${2 + Math.random()}s`} begin={`${i * 0.15}s`} repeatCount="indefinite" />
-                    </circle>
-                )
-            })}
-
-
-            {showDefense && isAfter(4) && (
-                <>
-                    {/* Fix: Use numbers for SVG attributes */}
-                    <rect x={70} y={90} width={250} height={20} rx={10} stroke="#32D74B" strokeWidth={2} fill="none" strokeDasharray="10 5">
-                        {!reducedMotion && <animate attributeName="stroke-dashoffset" from="30" to="0" dur="1s" repeatCount="indefinite" />}
-                    </rect>
-                    <PadlockIcon x={180} y={40} className="text-green-500" />
-                    {!reducedMotion && [...Array(10)].map((_, i) => (
-                        // Fix: Use number for r attribute
-                        <circle key={i} r={2} fill="#32D74B">
-                            <animateMotion path="M 70 100 L 320 100" dur="2s" begin={`${i * 0.2}s`} repeatCount="indefinite" />
-                        </circle>
-                    ))}
-                </>
-            )}
-            <Microcopy text={microcopy} />
-        </svg>
-    );
-};
-const SqlInjectionAnimation: React.FC<AnimationComponentProps> = ({ module, currentStep, showDefense, reducedMotion }) => {
-    const isAfter = (step: number) => currentStep >= step;
-    const microcopy = module.animationSteps[currentStep]?.microcopy;
-    return (
-        <svg viewBox="0 0 400 200" className="w-full h-full">
-            <UserIcon x={20} y={80} className="text-cyan-400" />
-            {/* Fix: Use numbers for SVG attributes */}
-            <rect x={80} y={90} width={100} height={20} rx={2} fill="#1E293B" />
-            <DatabaseIcon x={280} y={80} className={`transition-colors duration-500 ${isAfter(3) && !showDefense ? 'text-red-500' : 'text-cyan-400'}`} />
-
-            <CodeIcon x={120} y={92} className={`transition-opacity duration-500 ${isAfter(2) ? 'opacity-100' : 'opacity-0'}`} />
-
-            {isAfter(3) && !showDefense && [...Array(5)].map((_, i) => (
-                // Fix: Use numbers for SVG attributes
-                <rect key={i} x={280} y={100} width={60} height={5} fill="#FF0080" className="opacity-0">
-                    {!reducedMotion && <animateMotion path={`M 0 0 L ${-50 - Math.random() * 50} 0`} dur="2s" begin={`${i * 0.2}s`} fill="freeze" />}
-                    <animate attributeName="opacity" from="0" to="1" dur="0.2s" begin={`${i * 0.2}s`} fill="freeze" />
-                </rect>
-            ))}
-
-            {showDefense && isAfter(4) && (
-                <g>
-                    {/* Fix: Use numbers for SVG attributes */}
-                    <line x1={220} y1={80} x2={220} y2={120} stroke="#32D74B" strokeWidth={4} />
-                    <text x={225} y={75} fill="#32D74B" fontSize={10}>Sanitizer</text>
-                    <CodeIcon x={180} y={92} className="text-red-500">
-                        {!reducedMotion && <animateMotion path="M 0 0 L 20 -20" dur="0.5s" begin="0.2s" fill="freeze" />}
-                    </CodeIcon>
-                </g>
-            )}
-            <Microcopy text={microcopy} />
-        </svg>
-    );
-};
-const XssAnimation: React.FC<AnimationComponentProps> = ({ module, currentStep, showDefense, reducedMotion }) => {
-    const isAfter = (step: number) => currentStep >= step;
-    const microcopy = module.animationSteps[currentStep]?.microcopy;
-    return (
-        <svg viewBox="0 0 400 200" className="w-full h-full">
-            <UserIcon x={20} y={80} className="text-red-500" />
-            <CommentIcon x={80} y={90} className={`transition-opacity duration-500 ${isAfter(2) ? 'opacity-100' : 'opacity-0'}`} />
-            <CodeIcon x={95} y={98} className={`transition-opacity duration-500 ${isAfter(2) ? 'opacity-100' : 'opacity-0'}`} />
-
-            {[...Array(3)].map((_, i) => (
-                <UserIcon key={i} x={280} y={20 + i * 60} className="text-cyan-400" />
-            ))}
-
-            {isAfter(3) && !showDefense && [...Array(3)].map((_, i) => (
-                <CookieIcon key={i} x={330} y={30 + i * 60} className="text-yellow-400">
-                    {!reducedMotion && <animateMotion path="M 0 0 L -200 50" dur="2s" begin={`${i * 0.2}s`} fill="freeze" />}
-                </CookieIcon>
-            ))}
-
-            {showDefense && isAfter(4) && (
-                <>
-                    <ShieldIcon x={150} y={70} className="text-green-500" />
-                    <CodeIcon x={95} y={98} className="text-red-500 opacity-50" />
-                    {/* Fix: Use number for strokeWidth */}
-                    <line x1={100} y1={100} x2={120} y2={120} stroke="red" strokeWidth={2} />
-                    <line x1={100} y1={120} x2={120} y2={100} stroke="red" strokeWidth={2} />
-                </>
-            )}
-            <Microcopy text={microcopy} />
-        </svg>
-    );
-};
-const PasswordAttackAnimation: React.FC<AnimationComponentProps> = ({ module, currentStep, showDefense, reducedMotion }) => {
-    const isAfter = (step: number) => currentStep >= step;
-    const microcopy = module.animationSteps[currentStep]?.microcopy;
-    return (
-        <svg viewBox="0 0 400 200" className="w-full h-full">
-            <CodeIcon x={20} y={80} className="text-red-500 scale-150" />
-            <PadlockIcon x={300} y={80} className={`text-cyan-400 scale-[2] ${isAfter(3) && !showDefense ? 'text-red-500' : ''}`} />
-
-            {isAfter(2) && !showDefense && [...Array(10)].map((_, i) => (
-                // Fix: Use number for r attribute
-                <circle key={i} r={2} fill="#FF0080" cx={60} cy={100}>
-                    {!reducedMotion && <animateMotion path={`M 0 0 L 250 0`} dur="1s" begin={`${i * 0.1}s`} repeatCount="indefinite" />}
-                </circle>
-            ))}
-
-            {showDefense && isAfter(4) && (
-                <>
-                    <ShieldIcon x={250} y={30} className="text-green-500" />
-                    {/* Fix: Use number for fontSize */}
-                    <text x={280} y={140} fill="#32D74B" fontSize={10}>2FA Enabled</text>
-                </>
-            )}
-            <Microcopy text={microcopy} />
-        </svg>
-    );
-};
-const InsiderThreatAnimation: React.FC<AnimationComponentProps> = ({ module, currentStep, showDefense, reducedMotion }) => {
-    const isAfter = (step: number) => currentStep >= step;
-    const microcopy = module.animationSteps[currentStep]?.microcopy;
-    return (
-        <svg viewBox="0 0 400 200" className="w-full h-full">
-            {/* Fix: Use numbers for SVG attributes */}
-            <rect x={10} y={10} width={380} height={180} rx={10} stroke="#00FFFF" strokeDasharray="5 5" fill="none" />
-            <text x={20} y={30} fill="#00FFFF" fontSize={10}>Company Network</text>
-            <UserIcon x={40} y={80} className="text-yellow-400" />
-
-            <FileIcon x={150} y={90} className="text-cyan-400" />
-            <FileIcon x={180} y={90} className="text-cyan-400" />
-
-            {isAfter(2) && !showDefense && (
-                // FIX: Wrap icon in a 'g' tag for positioning to avoid type conflicts with animation transforms.
-                <g transform="translate(300, 90)">
-                    <UsbIcon className="text-red-500">
-                        {!reducedMotion && (
-                            <animateTransform attributeName="transform" type="translate" from="0 0" to="-120 0" dur="2s" fill="freeze" additive="sum" />
-                        )}
-                    </UsbIcon>
-                </g>
-            )}
-
-            {showDefense && isAfter(4) && (
-                <>
-                    <FileIcon x={180} y={90} className="text-slate-600" />
-                    <PadlockIcon x={185} y={85} className="text-green-500" />
-                    {/* Fix: Use number for fontSize */}
-                    <text x={150} y={70} fill="#32D74B" fontSize={10}>Access Denied</text>
-                </>
-            )}
-            <Microcopy text={microcopy} />
-        </svg>
-    );
-};
-const SupplyChainAnimation: React.FC<AnimationComponentProps> = ({ module, currentStep, showDefense, reducedMotion }) => {
-    const isAfter = (step: number) => currentStep >= step;
-    const microcopy = module.animationSteps[currentStep]?.microcopy;
-    return (
-        <svg viewBox="0 0 400 200" className="w-full h-full">
-            <ServerIcon x={20} y={80} className={`transition-colors duration-500 ${isAfter(2) ? 'text-red-500' : 'text-cyan-400'}`} />
-            {/* Fix: Use number for fontSize */}
-            <text x={15} y={135} fontSize={8} fill="#FFF">Vendor</text>
-
-            {[...Array(5)].map((_, i) => (
-                <ComputerIcon key={i} x={200 + (i % 2 * 100)} y={20 + Math.floor(i / 2) * 60} className={`transition-colors duration-500 ${isAfter(3) && !showDefense ? 'text-red-500' : 'text-cyan-400'}`} />
-            ))}
-
-            {isAfter(3) && !showDefense && [...Array(5)].map((_, i) => (
-                // Fix: Use number for r attribute
-                <circle key={i} r={2} fill="#FF0080" cx={80} cy={100}>
-                    {!reducedMotion && <animateMotion path={`M 0 0 L ${120 + (i % 2 * 100)} ${-80 + Math.floor(i / 2) * 60}`} dur="2s" begin={`${i * 0.1}s`} fill="freeze" />}
-                </circle>
-            ))}
-
-            {showDefense && isAfter(4) && (
-                <SignatureIcon x={120} y={80} className="text-green-500" />
-            )}
-            <Microcopy text={microcopy} />
-        </svg>
-    );
-};
-const ZeroDayAnimation: React.FC<AnimationComponentProps> = ({ module, currentStep, showDefense, reducedMotion }) => {
-    const isAfter = (step: number) => currentStep >= step;
-    const microcopy = module.animationSteps[currentStep]?.microcopy;
-    return (
-        <svg viewBox="0 0 400 200" className="w-full h-full">
-            <ComputerIcon x={170} y={80} className={`transition-colors duration-500 ${isAfter(3) && !showDefense ? 'text-red-500' : 'text-cyan-400'}`} />
-            {/* Vulnerability */}
-            {/* Fix: Use numbers for SVG attributes */}
-            <circle cx={200} cy={100} r={5} fill="black" stroke="#FF0080" strokeWidth={1} className={`transition-opacity duration-500 ${isAfter(1) ? 'opacity-100' : 'opacity-0'}`} />
-
-            {isAfter(2) && !showDefense && (
-                // Fix: Use number for strokeWidth
-                <path d="M 50 100 L 195 100" stroke="#FF0080" strokeWidth={2} fill="none">
-                    <animate attributeName="stroke-dasharray" from="0 145" to="145 0" dur="1s" fill="freeze" />
-                </path>
-            )}
-
-            {showDefense && isAfter(4) && (
-                <>
-                    <PatchIcon x="190" y="90" className="text-green-500" />
-                    {/* Fix: Use number for strokeWidth */}
-                    <circle cx={200} cy={100} r={5} fill="none" stroke="#32D74B" strokeWidth={1} />
-                </>
-            )}
-            <Microcopy text={microcopy} />
-        </svg>
-    );
-};
-const AdwareAnimation: React.FC<AnimationComponentProps> = ({ module, currentStep, showDefense, reducedMotion }) => {
-    const isAfter = (step: number) => currentStep >= step;
-    const microcopy = module.animationSteps[currentStep]?.microcopy;
-    return (
-        <svg viewBox="0 0 400 200" className="w-full h-full">
-            {/* FIX: Wrap icon in 'g' tag for positioning to avoid conflicts between CSS and SVG transforms. */}
-            <g transform="translate(170, 80)" className={`transition-transform duration-500 ${isAfter(3) && !showDefense ? 'scale-95' : ''}`}>
-                <ComputerIcon>
-                    {isAfter(3) && !showDefense && !reducedMotion && <animateTransform attributeName="transform" type="translate" values="0 0; 1 -1; -1 1; 0 0" dur="0.3s" repeatCount="indefinite" additive="sum" />}
-                </ComputerIcon>
-            </g>
-
-            {isAfter(2) && !showDefense && [...Array(5)].map((_, i) => (
-                <PopupIcon key={i} x={Math.random() * 300} y={Math.random() * 150} className="text-magenta-500 opacity-0">
-                    {!reducedMotion && <animate attributeName="opacity" from="0" to="1" dur="0.5s" begin={`${i * 0.3}s`} fill="freeze" />}
-                </PopupIcon>
-            ))}
-
-            {showDefense && isAfter(4) && (
-                <>
-                    <ShieldIcon x={50} y={60} className="text-green-500" />
-                    {/* Fix: Use number for fontSize */}
-                    <text x={40} y={160} fill="#32D74B" fontSize={10}>Ad-Blocker</text>
-                </>
-            )}
-            <Microcopy text={microcopy} />
-        </svg>
-    );
-};
-const KeyloggerAnimation: React.FC<AnimationComponentProps> = ({ module, currentStep, showDefense, reducedMotion }) => {
-    const isAfter = (step: number) => currentStep >= step;
-    const microcopy = module.animationSteps[currentStep]?.microcopy;
-    return (
-        <svg viewBox="0 0 400 200" className="w-full h-full">
-            <UserIcon x={20} y={80} className="text-cyan-400" />
-            <KeyboardIcon x={100} y={100} className="text-slate-400" />
-            <InterceptorIcon x={320} y={20} className={`text-red-500 transition-opacity duration-500 ${isAfter(3) && !showDefense ? 'opacity-100' : 'opacity-0'}`} />
-
-            {isAfter(2) && !showDefense && [...Array(10)].map((_, i) => (
-                // FIX: Wrap text node in curly braces for correct JSX parsing.
-                // Fix: Use number for fontSize
-                <text key={i} x={105 + (i * 5)} y={110} fill="#FF0080" fontSize={8} className="opacity-0">
-                    {'*'}
-                    {!reducedMotion && <animate attributeName="opacity" values="0;1;0" dur="1s" begin={`${i * 0.2}s`} repeatCount="indefinite" />}
-                </text>
-            ))}
-
-            {isAfter(3) && !showDefense && !reducedMotion && (
-                // Fix: Use number for strokeWidth
-                <path d="M 150 100 Q 250 50, 350 40" stroke="#FF0080" strokeWidth={1} fill="none">
-                    <animate attributeName="stroke-dasharray" from="5 5" to="5 5" values="0 250; 250 0" dur="2s" begin="0.5s" fill="freeze" />
-                </path>
-            )}
-
-            {showDefense && isAfter(4) && (
-                // Fix: Use numbers for SVG attributes
-                <rect x={90} y={40} width={100} height={50} fill="#0B0C10" stroke="#32D74B" rx={5}>
-                    <animate attributeName="opacity" from="0" to="1" dur="0.5s" fill="freeze" />
-                </rect>
-            )}
-            {showDefense && isAfter(4) && (
-                // Fix: Use numbers for SVG attributes
-                <text x={100} y={35} fill="#32D74B" fontSize={10}>On-Screen Keyboard</text>
-            )}
-            <Microcopy text={microcopy} />
-        </svg>
-    );
-};
-
-const DataBreachAnimation: React.FC<AnimationComponentProps> = ({ module, currentStep, showDefense, reducedMotion }) => {
-    const isAfter = (step: number) => currentStep >= step;
-    const microcopy = module.animationSteps[currentStep]?.microcopy;
-    return (
-        <svg viewBox="0 0 400 200" className="w-full h-full">
-            <DatabaseIcon x={50} y={80} className={`transition-colors duration-500 ${isAfter(2) && !showDefense ? 'text-red-500' : 'text-cyan-400'}`} />
-            <InterceptorIcon x={320} y={20} className={`text-red-500 transition-opacity duration-500 ${isAfter(3) && !showDefense ? 'opacity-100' : 'opacity-0'}`} />
-
-            {isAfter(2) && !showDefense && [...Array(10)].map((_, i) => (
-                <DataBreachIcon key={i} x={100} y={100} className="text-red-500 opacity-0">
-                    {!reducedMotion && <animateMotion path={`M 0 0 L ${180 + Math.random() * 40} ${-60 + Math.random() * 20}`} dur="2s" begin={`${i * 0.1}s`} fill="freeze" />}
-                    <animate attributeName="opacity" from="0" to="1" dur="0.2s" begin={`${i * 0.1}s`} fill="freeze" />
-                </DataBreachIcon>
-            ))}
-
-            {showDefense && isAfter(4) && (
-                <>
-                    <PadlockIcon x={150} y={40} className="text-green-500 scale-150" />
-                    {/* Fix: Use number for fontSize */}
-                    <text x={120} y={140} fill="#32D74B" fontSize={10}>Data Encrypted</text>
-                </>
-            )}
-            <Microcopy text={microcopy} />
-        </svg>
-    );
-};
-
-const SpoofingAnimation: React.FC<AnimationComponentProps> = ({ module, currentStep, showDefense, reducedMotion }) => {
-    const isAfter = (step: number) => currentStep >= step;
-    const microcopy = module.animationSteps[currentStep]?.microcopy;
-    return (
-        <svg viewBox="0 0 400 200" className="w-full h-full">
-            <UserIcon x={20} y={80} className="text-cyan-400" />
-
-            <g className={`transition-opacity duration-500 ${isAfter(1) ? 'opacity-100' : 'opacity-0'}`}>
-                <BrowserIcon x={100} y={50} className="text-red-500" />
-                {/* Fix: Use number for fontSize */}
-                <text x={135} y={68} fill="white" fontSize={8}>mybanc.com</text>
-                <PadlockIcon x={115} y={60} className="text-red-500" />
-            </g>
-
-            {isAfter(2) && !showDefense && (
-                // Fix: Use number for strokeWidth
-                <path d="M 60 100 L 150 75" stroke="#FF0080" strokeWidth={2} fill="none">
-                    <animate attributeName="stroke-dasharray" from="0 100" to="100 0" dur="1s" fill="freeze" />
-                </path>
-            )}
-
-            {showDefense && isAfter(4) && (
-                <>
-                    <BrowserIcon x={100} y={50} className="text-green-500" />
-                    {/* Fix: Use number for fontSize */}
-                    <text x={135} y={68} fill="white" fontSize={8}>mybank.com</text>
-                    <PadlockIcon x={115} y={60} className="text-green-500" />
-                </>
-            )}
-            <Microcopy text={microcopy} />
-        </svg>
-    );
-};
-
-const ClickjackingAnimation: React.FC<AnimationComponentProps> = ({ module, currentStep, showDefense, reducedMotion }) => {
-    const isAfter = (step: number) => currentStep >= step;
-    const microcopy = module.animationSteps[currentStep]?.microcopy;
-    return (
-        <svg viewBox="0 0 400 200" className="w-full h-full">
-            {/* The hidden button */}
-            <g className={`transition-opacity duration-500 ${isAfter(1) ? 'opacity-100' : 'opacity-0'}`}>
-                {/* Fix: Use numbers for SVG attributes */}
-                <rect x={120} y={80} width={160} height={40} rx={5} fill="#FF0080" />
-                <text x={200} y={105} textAnchor="middle" fill="white" fontSize={12}>Buy Now!</text>
-            </g>
-            {/* The visible button */}
-            <g className={`transition-opacity duration-500 ${isAfter(2) ? 'opacity-20' : 'opacity-100'}`}>
-                {/* Fix: Use numbers for SVG attributes */}
-                <rect x={120} y={80} width={160} height={40} rx={5} fill="#00FFFF" />
-                <text x={200} y={105} textAnchor="middle" fill="black" fontSize={12}>Play Video</text>
-            </g>
-
-            <CursorIcon x={80} y={100} className={`text-white transition-transform duration-1000 ${isAfter(2) ? 'translate-x-[50px] translate-y-[-10px]' : ''}`} />
-
-            {showDefense && isAfter(4) && (
-                <>
-                    {/* Fix: Use number for strokeWidth */}
-                    <line x1={120} y1={80} x2={280} y2={120} stroke="red" strokeWidth={3} />
-                    <line x1={120} y1={120} x2={280} y2={80} stroke="red" strokeWidth={3} />
-                    {/* Fix: Use number for fontSize */}
-                    <text x={130} y={70} fill="#32D74B" fontSize={10}>Browser blocked frame</text>
-                </>
-            )}
-            <Microcopy text={microcopy} />
-        </svg>
-    );
-};
-
-const RootkitAnimation: React.FC<AnimationComponentProps> = ({ module, currentStep, showDefense, reducedMotion }) => {
-    const isAfter = (step: number) => currentStep >= step;
-    const microcopy = module.animationSteps[currentStep]?.microcopy;
-    return (
-        <svg viewBox="0 0 400 200" className="w-full h-full">
-            <ComputerIcon x={170} y={80} className={`transition-colors duration-500 ${isAfter(3) && !showDefense ? 'text-red-500' : 'text-cyan-400'}`} />
-            {/* Fix: Use numbers for SVG attributes */}
-            <rect x={180} y={90} width={40} height={10} fill="#0f172a" />
-            <text x={182} y={98} fill="#64748b" fontSize={6}>OS Core</text>
-
-            <RootkitIcon x={190} y={105} className={`text-red-500 transition-opacity duration-500 ${isAfter(1) && !showDefense ? 'opacity-100' : 'opacity-0'}`} />
-
-            {/* Antivirus Scan */}
-            <g className={`transition-opacity duration-500 ${isAfter(2) && currentStep < 4 ? 'opacity-100' : 'opacity-0'}`}>
-                {/* Fix: Use numbers for SVG attributes */}
-                <rect x={175} y={85} width={50} height={30} fill="none" stroke="#32D74B" strokeDasharray="2 2">
-                    {!reducedMotion && <animate attributeName="stroke-dashoffset" from="160" to="0" dur="2s" repeatCount="indefinite" />}
-                </rect>
-            </g>
-
-            {showDefense && isAfter(4) && (
-                <ShieldIcon x={100} y={60} className="text-green-500" />
-            )}
-            <Microcopy text={microcopy} />
-        </svg>
-    );
-};
-
-
-const DefaultAnimation: React.FC<{ module: AttackModuleData }> = ({ module }) => (
-    <div className="text-center text-slate-500">
-        <h3 className="text-xl font-bold">{module.title}</h3>
-        <p>Animation coming soon!</p>
+            <text x="340" y="215" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#0F172A">
+              {microcopy}
+            </text>
+          </g>
+        )}
+      </svg>
     </div>
-);
+  );
+};
