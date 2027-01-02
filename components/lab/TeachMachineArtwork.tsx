@@ -336,6 +336,7 @@ export const WorkshopProcessStage: React.FC<WorkshopProcessStageProps> = ({
             cy={120}
             r={5}
             fill="#0F766E"
+            initial={{ cx: 170 }}
             animate={{ cx: [170, 242] }}
             transition={{ duration: 1.0, repeat: Infinity, ease: 'linear' }}
           />
@@ -346,6 +347,7 @@ export const WorkshopProcessStage: React.FC<WorkshopProcessStageProps> = ({
             cy={120}
             r={5}
             fill={isError ? '#E05A47' : '#0F766E'}
+            initial={{ cx: 478 }}
             animate={{ cx: [478, 550] }}
             transition={{ duration: 1.0, repeat: Infinity, ease: 'linear' }}
           />
@@ -381,6 +383,7 @@ export const WorkshopProcessStage: React.FC<WorkshopProcessStageProps> = ({
             stroke="#0F766E"
             strokeWidth="2.5"
             strokeOpacity="0.8"
+            initial={{ y1: 62, y2: 62 }}
             animate={{ y1: [62, 134, 62], y2: [62, 134, 62] }}
             transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
           />
@@ -474,6 +477,7 @@ export const WorkshopProcessStage: React.FC<WorkshopProcessStageProps> = ({
                 height={12}
                 rx={6}
                 fill={s.color}
+                initial={{ width: barW }}
                 animate={{ width: barW }}
                 transition={{ duration: 0.45 }}
               />
