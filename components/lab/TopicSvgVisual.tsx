@@ -758,24 +758,87 @@ export const TopicSvgVisual: React.FC<TopicSvgVisualProps> = ({
     );
   };
 
+  const stepNames = [s0, s1, s2, s3];
+
   return (
-    <div className="w-full rounded-2xl bg-gradient-to-br from-sky-50/90 via-white to-indigo-50/90 border border-slate-200/80 p-3 md:p-5 space-y-3 shadow-inner">
+    <div className="w-full rounded-3xl bg-gradient-to-br from-white via-sky-50/70 to-emerald-50/40 border border-slate-200/90 p-3 md:p-5 space-y-3.5 shadow-sm">
+      {/* Top Floating Step-Progress Pill Bar (inspired by lab stage reference) */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-extrabold text-slate-700 shadow-sm">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
           <span>LAB {String(moduleIndex + 1).padStart(2, '0')} · {moduleTitle.toUpperCase()}</span>
         </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {stepNames.map((lbl, idx) => {
+            const active = idx === stepIndex;
+            const done = idx < stepIndex;
+            return (
+              <div key={idx} className="flex items-center gap-1.5">
+                <div
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition-all shadow-sm ${
+                    active
+                      ? 'bg-white border-blue-500 text-blue-700 ring-2 ring-blue-100'
+                      : done
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                        : 'bg-white/80 border-slate-200 text-slate-500'
+                  }`}
+                >
+                  <span
+                    className={`w-4 h-4 rounded-full text-[10px] font-black flex items-center justify-center ${
+                      active
+                        ? 'bg-blue-600 text-white'
+                        : done
+                          ? 'bg-emerald-500 text-white'
+                          : 'bg-slate-200 text-slate-600'
+                    }`}
+                  >
+                    {idx + 1}
+                  </span>
+                  <span>{lbl}</span>
+                </div>
+                {idx < 3 && (
+                  <div className={`hidden sm:block w-3 h-0.5 rounded-full ${idx < stepIndex ? 'bg-blue-500' : 'bg-slate-200'}`} />
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
-      {visualVariant ? renderVariantSvg(visualVariant) : renderDomainSvg()}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-2 text-xs bg-white/85 border border-slate-200/80 rounded-xl py-2">
-        <span className="font-extrabold text-blue-700">
-          Step {stepIndex + 1}: {stepLabel}
-        </span>
-        {microcopy && (
-          <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold">
-            {microcopy}
+
+      {/* Main Animated SVG Canvas */}
+      <div className="rounded-2xl bg-white/80 border border-slate-200/70 p-1.5 shadow-inner">
+        {visualVariant ? renderVariantSvg(visualVariant) : renderDomainSvg()}
+      </div>
+
+      {/* Clean Bottom Status Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 text-xs bg-white border border-slate-200/90 rounded-2xl shadow-sm">
+        <div className="flex items-center gap-2">
+          <span className={`w-2.5 h-2.5 rounded-full ${isPlaying ? 'bg-emerald-500 animate-ping' : 'bg-emerald-500'}`} />
+          <span className="font-extrabold text-slate-800">
+            {isPlaying ? 'Simulation Running' : 'Interactive Stage'} · Step {stepIndex + 1} of 4: <span className="text-blue-700">{stepLabel}</span>
           </span>
-        )}
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-1">
+            {[0, 1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className={`h-2 w-7 rounded-full transition-all ${
+                  i <= stepIndex
+                    ? 'bg-gradient-to-r from-emerald-500 to-blue-600'
+                    : 'bg-slate-200'
+                }`}
+              />
+            ))}
+          </div>
+          {microcopy && (
+            <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold">
+              {microcopy}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );
