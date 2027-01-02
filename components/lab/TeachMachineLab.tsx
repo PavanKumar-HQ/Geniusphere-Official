@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X, RotateCcw, Play, CheckCircle2, AlertTriangle, Sparkles,
-  Search, Sliders, Award, ChevronLeft, ChevronRight, HelpCircle, Info
+  Search, Sliders, Award, ChevronLeft, ChevronRight, HelpCircle, Info, Menu
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import {
@@ -34,11 +34,27 @@ const STEPS = [
   { id: 'assess', num: 6, title: 'Assessment' },
 ] as const;
 
+const SIDEBAR_MODULES = [
+  { id: 'm1-explore', title: 'Explore: Cat, Dog & Bird', step: 0 },
+  { id: 'm2-label-train', title: 'Label & Train Basics', step: 1 },
+  { id: 'm3-test-ginger', title: 'Test Unseen: Ginger (Cat)', step: 2, testId: 'test-ginger-cat' },
+  { id: 'm4-test-buddy', title: 'Test Unseen: Buddy (Dog)', step: 2, testId: 'test-lab-dog' },
+  { id: 'm5-test-chirpy', title: 'Test Unseen: Chirpy (Bird)', step: 2, testId: 'test-sparrow-bird' },
+  { id: 'm6-investigate-fenn', title: 'Investigate: Fenn Error', step: 3, testId: 'test-fenn-dog' },
+  { id: 'm7-improve-husky', title: 'Fix Data: Add Husky & Retrain', step: 4, testId: 'test-fenn-dog' },
+  { id: 'm8-edge-penguin', title: 'Edge Case: Pingu (Penguin)', step: 2, testId: 'test-penguin-bird' },
+  { id: 'm9-mislabel-test', title: 'Label-Flip Experiment', step: 1 },
+  { id: 'm10-assessment', title: 'Final Mastery Assessment (5 Qs)', step: 5 },
+] as const;
+
 const COMPLETION_KEY = 'teach-the-machine:lab-01';
 
 export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => {
   const { awardPoints } = useGamification();
   const [stepIdx, setStepIdx] = useState(0);
+  const [activeSidebarId, setActiveSidebarId] = useState<string>(SIDEBAR_MODULES[0].id);
+  const [visitedSidebarIds, setVisitedSidebarIds] = useState<string[]>([SIDEBAR_MODULES[0].id]);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // Training examples state
   const [trainingExamples, setTrainingExamples] = useState<AnimalExample[]>(() =>
@@ -247,20 +263,40 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
     </div>
   );
 
+  const handleSelectSidebarModule = (mod: (typeof SIDEBAR_MODULES)[number]) => {
+    setActiveSidebarId(mod.id);
+    setVisitedSidebarIds((prev) => (prev.includes(mod.id) ? prev : [...prev, mod.id]));
+    setStepIdx(mod.step);
+    if ('testId' in mod && mod.testId) {
+      setSelectedTestId(mod.testId);
+    }
+    setIsSidebarOpen(false);
+  };
+
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-slate-900 flex flex-col">
+    <div className="fixed inset-0 z-[1001] bg-[#FAF7F2] text-slate-900 flex flex-col overflow-hidden">
       {/* Top Sticky Header */}
-      <header className="sticky top-0 z-30 bg-[#FFFDF9]/95 backdrop-blur border-b border-stone-200 px-4 md:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-teal-800">
-            <span className="px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200">
-              Technology → Artificial Intelligence
-            </span>
-            <span className="text-slate-500">Classes 7–9 · 15–20 mins</span>
+      <header className="sticky top-0 z-30 bg-[#FFFDF9]/95 backdrop-blur border-b border-stone-200 px-4 md:px-6 py-3 flex items-center justify-between gap-3 shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <button
+            type="button"
+            onClick={() => setIsSidebarOpen(true)}
+            className="lg:hidden p-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 shrink-0"
+            aria-label="Open 10 workshop assessments menu"
+          >
+            <Menu size={20} />
+          </button>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-teal-800">
+              <span className="px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200">
+                Technology → Artificial Intelligence
+              </span>
+              <span className="hidden sm:inline text-slate-500">Classes 7–9 · 15–20 mins</span>
+            </div>
+            <h1 className="text-base md:text-xl font-extrabold text-slate-900 mt-0.5 truncate">
+              AI Lab 01: Teach the Machine
+            </h1>
           </div>
-          <h1 className="text-lg md:text-xl font-extrabold text-slate-900 mt-0.5">
-            AI Lab 01: Teach the Machine
-          </h1>
         </div>
 
         <div className="flex items-center gap-2">
@@ -318,8 +354,100 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
         </div>
       </nav>
 
+      {/* Split Layout: Left Sidebar (10 Workshop Modules & Assessments) + Scrollable Main Stage */}
+      <div className="flex-1 flex min-h-0 relative">
+        <aside className="hidden lg:flex lg:w-72 shrink-0 flex-col border-r border-stone-200 bg-[#FFFDF9] overflow-y-auto p-3.5">
+          <div className="mb-3 p-3 rounded-2xl bg-[#FAF7F2] border border-stone-200">
+            <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-700 mb-1.5">
+              <span>WORKSHOP MODULES</span>
+              <span className="text-teal-700 tabular-nums">{visitedSidebarIds.length}/{SIDEBAR_MODULES.length}</span>
+            </div>
+            <div className="h-2 w-full rounded-full bg-stone-200 overflow-hidden">
+              <div
+                className="h-full bg-teal-600 transition-all"
+                style={{ width: `${Math.round((visitedSidebarIds.length / SIDEBAR_MODULES.length) * 100)}%` }}
+              />
+            </div>
+          </div>
+          <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 px-2 mb-2">
+            10 Workshop Tasks &amp; Assessments
+          </div>
+          <div className="space-y-1.5">
+            {SIDEBAR_MODULES.map((mod, idx) => {
+              const active = mod.id === activeSidebarId;
+              const visited = visitedSidebarIds.includes(mod.id);
+              return (
+                <button
+                  key={mod.id}
+                  type="button"
+                  onClick={() => handleSelectSidebarModule(mod)}
+                  className={`w-full text-left p-3 rounded-2xl border transition-all flex items-start justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 ${
+                    active
+                      ? 'bg-teal-700 border-teal-700 text-white shadow-sm'
+                      : 'bg-[#FAF7F2] border-stone-200 text-slate-700 hover:bg-stone-100'
+                  }`}
+                >
+                  <span className="text-xs font-extrabold leading-snug">
+                    {idx + 1}. {mod.title}
+                  </span>
+                  {visited && (
+                    <CheckCircle2 size={14} className={active ? 'text-white shrink-0' : 'text-teal-600 shrink-0'} />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+
+        {/* Mobile Drawer */}
+        <AnimatePresence>
+          {isSidebarOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 bg-slate-900/40 lg:hidden flex"
+              onClick={() => setIsSidebarOpen(false)}
+            >
+              <motion.div
+                initial={{ x: -280 }}
+                animate={{ x: 0 }}
+                exit={{ x: -280 }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-72 max-w-[85vw] h-full bg-[#FFFDF9] border-r border-stone-200 p-4 overflow-y-auto shadow-2xl"
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                    10 Workshop Assessments
+                  </span>
+                  <button type="button" onClick={() => setIsSidebarOpen(false)} className="p-1.5 rounded-lg bg-stone-100">
+                    <X size={18} />
+                  </button>
+                </div>
+                <div className="space-y-1.5">
+                  {SIDEBAR_MODULES.map((mod, idx) => (
+                    <button
+                      key={mod.id}
+                      type="button"
+                      onClick={() => handleSelectSidebarModule(mod)}
+                      className={`w-full text-left p-3 rounded-2xl border text-xs font-extrabold ${
+                        mod.id === activeSidebarId
+                          ? 'bg-teal-700 border-teal-700 text-white'
+                          : 'bg-[#FAF7F2] border-stone-200 text-slate-700'
+                      }`}
+                    >
+                      {idx + 1}. {mod.title}
+                    </button>
+                  ))}
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
       {/* Main Content */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 md:px-8 py-6 md:py-8 space-y-6 pb-28">
+      <main className="flex-1 min-w-0 overflow-y-auto px-4 md:px-8 py-6 md:py-8 pb-28">
+      <div className="max-w-5xl mx-auto space-y-6">
         {/* Persistent AI Training Workshop Status Machine */}
         <section className="bg-[#FFFDF9] border border-stone-200 rounded-3xl p-4 md:p-6 shadow-sm space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -859,7 +987,9 @@ export const TeachMachineLab: React.FC<TeachMachineLabProps> = ({ onClose }) => 
             <ChevronRight size={16} />
           </button>
         </div>
+      </div>
       </main>
+      </div>
     </div>
   );
 };

@@ -89,6 +89,8 @@ test('TEACH_MACHINE_QUIZ has 5 conceptual and experiment-based questions', async
 test('Teach the Machine lab is wired into InteractiveLearning and LabsHub', () => {
   const il = fs.readFileSync(path.join(rootDir, 'components/InteractiveLearning.tsx'), 'utf8');
   const hub = fs.readFileSync(path.join(rootDir, 'components/LabsHub.tsx'), 'utf8');
+  const tm = fs.readFileSync(path.join(rootDir, 'components/lab/TeachMachineLab.tsx'), 'utf8');
   assert.ok(il.includes('teach-the-machine'), 'InteractiveLearning must register teach-the-machine in SPECIAL_LABS');
   assert.ok(hub.includes('teach-the-machine'), 'LabsHub must list teach-the-machine');
+  assert.ok(tm.includes('<aside') && tm.includes('SIDEBAR_MODULES'), 'TeachMachineLab must have a sidebar menu with 10 modules/assessments');
 });

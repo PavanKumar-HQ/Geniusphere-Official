@@ -75,6 +75,88 @@ export const TopicSvgVisual: React.FC<TopicSvgVisualProps> = ({
     </defs>
   );
 
+  const renderDomainStoryObject = () => {
+    // Domain-specific illustrated SVG object (Cybersecurity-lab style story cue)
+    if (simulationId === 'sim_ai_neural') {
+      return (
+        <svg viewBox="0 0 80 80" className="w-12 h-12 shrink-0" aria-hidden="true">
+          <rect x="16" y="20" width="48" height="42" rx="12" fill="#EFF6FF" stroke={pal.primary} strokeWidth="2.5" />
+          <line x1="40" y1="10" x2="40" y2="20" stroke={pal.primary} strokeWidth="2.5" />
+          <motion.circle cx="40" cy="8" r="4" fill={pal.accent} animate={{ scale: [1, 1.35, 1] }} transition={{ duration: 1.4, repeat: Infinity }} />
+          <circle cx="30" cy="38" r="4.5" fill={pal.primary} />
+          <circle cx="50" cy="38" r="4.5" fill={pal.primary} />
+          <path d="M29 50 Q40 56 51 50" fill="none" stroke={pal.accent} strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
+      );
+    }
+    if (simulationId === 'sim_blockchain_hash' || simulationId === 'sim_crypto') {
+      return (
+        <svg viewBox="0 0 80 80" className="w-12 h-12 shrink-0" aria-hidden="true">
+          <rect x="10" y="24" width="24" height="24" rx="6" fill="#FEF3C7" stroke={pal.primary} strokeWidth="2.5" />
+          <motion.rect x="46" y="24" width="24" height="24" rx="6" fill="#ECFDF5" stroke={pal.accent} strokeWidth="2.5" animate={{ y: [24, 21, 24] }} transition={{ duration: 1.6, repeat: Infinity }} />
+          <line x1="34" y1="36" x2="46" y2="36" stroke={pal.primary} strokeWidth="3" strokeDasharray="3 2" />
+          <text x="22" y="40" textAnchor="middle" fontSize="9" fontWeight="900" fill="#92400E">#1</text>
+          <text x="58" y="40" textAnchor="middle" fontSize="9" fontWeight="900" fill="#065F46">#2</text>
+        </svg>
+      );
+    }
+    if (simulationId === 'sim_iot_smart') {
+      return (
+        <svg viewBox="0 0 80 80" className="w-12 h-12 shrink-0" aria-hidden="true">
+          <circle cx="40" cy="48" r="10" fill={pal.primary} />
+          <motion.path d="M24 36 Q40 20 56 36" fill="none" stroke={pal.secondary} strokeWidth="3" strokeLinecap="round" animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1.3, repeat: Infinity }} />
+          <motion.path d="M16 26 Q40 6 64 26" fill="none" stroke={pal.accent} strokeWidth="2.5" strokeLinecap="round" animate={{ opacity: [0.2, 0.9, 0.2] }} transition={{ duration: 1.3, delay: 0.3, repeat: Infinity }} />
+        </svg>
+      );
+    }
+    if (simulationId === 'sim_digital_privacy') {
+      return (
+        <svg viewBox="0 0 80 80" className="w-12 h-12 shrink-0" aria-hidden="true">
+          <path d="M40 12 L62 20 V40 C62 55 51 64 40 69 C29 64 18 55 18 40 V20 Z" fill="#EEF2FF" stroke={pal.primary} strokeWidth="2.5" />
+          <rect x="31" y="36" width="18" height="15" rx="4" fill={pal.primary} />
+          <path d="M35 36 V31 A5 5 0 0 1 45 31 V36" fill="none" stroke={pal.primary} strokeWidth="2.5" />
+        </svg>
+      );
+    }
+    if (simulationId === 'sim_office') {
+      return (
+        <svg viewBox="0 0 80 80" className="w-12 h-12 shrink-0" aria-hidden="true">
+          <rect x="14" y="16" width="52" height="48" rx="8" fill="#FFFFFF" stroke={pal.primary} strokeWidth="2.5" />
+          <line x1="14" y1="30" x2="66" y2="30" stroke={pal.primary} strokeWidth="2" />
+          <line x1="36" y1="16" x2="36" y2="64" stroke="#CBD5E1" strokeWidth="2" />
+          <rect x="39" y="34" width="23" height="12" rx="3" fill="#DCFCE7" />
+          <text x="50" y="43" textAnchor="middle" fontSize="8" fontWeight="900" fill="#166534">=SUM</text>
+        </svg>
+      );
+    }
+    if (simulationId.includes('finance') || simulationId.includes('stock') || simulationId.includes('fintech')) {
+      return (
+        <svg viewBox="0 0 80 80" className="w-12 h-12 shrink-0" aria-hidden="true">
+          <motion.circle cx="40" cy="40" r="24" fill="#ECFDF5" stroke={pal.primary} strokeWidth="2.5" animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 1.8, repeat: Infinity }} />
+          <text x="40" y="47" textAnchor="middle" fontSize="22" fontWeight="900" fill={pal.primary}>$</text>
+        </svg>
+      );
+    }
+    if (simulationId === 'sim_global_economy') {
+      return (
+        <svg viewBox="0 0 80 80" className="w-12 h-12 shrink-0" aria-hidden="true">
+          <circle cx="40" cy="40" r="23" fill="#ECFEFF" stroke={pal.primary} strokeWidth="2.5" />
+          <ellipse cx="40" cy="40" rx="11" ry="23" fill="none" stroke={pal.secondary} strokeWidth="2" />
+          <line x1="17" y1="40" x2="63" y2="40" stroke={pal.secondary} strokeWidth="2" />
+        </svg>
+      );
+    }
+    return (
+      <svg viewBox="0 0 80 80" className="w-12 h-12 shrink-0" aria-hidden="true">
+        <rect x="14" y="18" width="52" height="36" rx="12" fill="#F5F3FF" stroke={pal.primary} strokeWidth="2.5" />
+        <polygon points="28,54 36,54 26,64" fill="#F5F3FF" stroke={pal.primary} strokeWidth="2" />
+        <circle cx="30" cy="36" r="3" fill={pal.primary} />
+        <circle cx="40" cy="36" r="3" fill={pal.secondary} />
+        <circle cx="50" cy="36" r="3" fill={pal.accent} />
+      </svg>
+    );
+  };
+
   const renderVariantSvg = (variant: string) => {
     const v = variant.toLowerCase();
 
@@ -764,9 +846,15 @@ export const TopicSvgVisual: React.FC<TopicSvgVisualProps> = ({
     <div className="w-full rounded-3xl bg-gradient-to-br from-white via-sky-50/70 to-emerald-50/40 border border-slate-200/90 p-3 md:p-5 space-y-3.5 shadow-sm">
       {/* Top Floating Step-Progress Pill Bar (inspired by lab stage reference) */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-extrabold text-slate-700 shadow-sm">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span>LAB {String(moduleIndex + 1).padStart(2, '0')} · {moduleTitle.toUpperCase()}</span>
+        <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-white border border-slate-200 text-[11px] font-extrabold text-slate-700 shadow-sm">
+          {renderDomainStoryObject()}
+          <div className="flex flex-col">
+            <span className="inline-flex items-center gap-1.5 text-emerald-700">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              LAB {String(moduleIndex + 1).padStart(2, '0')}
+            </span>
+            <span className="text-slate-900 text-xs">{moduleTitle}</span>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
