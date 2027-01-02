@@ -3,10 +3,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
     Shield, Lock, Zap, AlertTriangle, Terminal,
     ChevronRight, ChevronLeft, Play, Pause, RefreshCw,
-    CheckCircle, XCircle, Info, Hash, Menu, X
+    CheckCircle, XCircle, Info, Hash, Menu, X,
+    PanelLeftClose, PanelLeftOpen, Award, HelpCircle, ShieldCheck
 } from 'lucide-react';
+import confetti from 'canvas-confetti';
 import { ATTACK_MODULES } from '../../cybersecurity_constants';
 import { AnimationPlayer } from './AnimationPlayer';
+import { useGamification } from '../../hooks/useGamification';
 import type { AttackModuleData } from '../../cybersecurity_types';
 
 interface CybersecurityLabProps {
@@ -14,22 +17,53 @@ interface CybersecurityLabProps {
 }
 
 export const CybersecurityLab: React.FC<CybersecurityLabProps> = ({ onClose }) => {
+    const { awardPoints } = useGamification();
     const [selectedModuleId, setSelectedModuleId] = useState<string>(ATTACK_MODULES[0].id);
     const [currentStep, setCurrentStep] = useState(0);
     const [showDefense, setShowDefense] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+    const [selectedSimOption, setSelectedSimOption] = useState<string | null>(null);
+    const [selectedQuizOption, setSelectedQuizOption] = useState<string | null>(null);
+    const [completedIds, setCompletedIds] = useState<string[]>(() => {
+        try {
+            const saved = localStorage.getItem('gs_studio_completed');
+            return saved ? JSON.parse(saved) : [];
+        } catch {
+            return [];
+        }
+    });
 
     // Derived state
     const currentModule = ATTACK_MODULES.find(m => m.id === selectedModuleId) || ATTACK_MODULES[0];
     const totalSteps = currentModule.animationSteps.length;
+    const completionKey = `cyber-lab:${currentModule.id}`;
+    const isCompleted = completedIds.includes(completionKey);
+    const masteredCount = ATTACK_MODULES.filter((m) => completedIds.includes(`cyber-lab:${m.id}`)).length;
 
     // Reset state when module changes
     useEffect(() => {
         setCurrentStep(0);
         setShowDefense(false);
         setIsPlaying(false);
+        setSelectedSimOption(null);
+        setSelectedQuizOption(null);
     }, [selectedModuleId]);
+
+    const handleCompleteModule = () => {
+        if (!isCompleted) {
+            const next = [...completedIds, completionKey];
+            setCompletedIds(next);
+            try {
+                localStorage.setItem('gs_studio_completed', JSON.stringify(next));
+            } catch {
+                // ignore storage errors
+            }
+            awardPoints(25);
+            confetti({ particleCount: 70, spread: 60, origin: { y: 0.65 } });
+        }
+    };
 
     // Animation timer
     useEffect(() => {
@@ -90,32 +124,58 @@ export const CybersecurityLab: React.FC<CybersecurityLabProps> = ({ onClose }) =
             </div>
 
             {/* Sidebar - Module List */}
-            {/* Mobile: Drawer overlay */}
+            {!isSidebarCollapsed && (
             <div className={`
                 fixed inset-0 z-50 bg-white/95 backdrop-blur-xl transition-transform duration-300 md:relative md:translate-x-0 md:w-80 md:border-r md:border-slate-200/80 md:flex md:flex-col md:h-full md:z-auto
                 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
             `}>
-                <div className="p-6 border-b border-slate-200/80 bg-white/80 backdrop-blur-md sticky top-0 z-10 flex justify-between items-start">
-                    <div>
-                        <div className="flex items-center gap-3 mb-1">
-                            <div className="p-2 bg-rose-50 rounded-xl border border-rose-200">
-                                <Shield className="text-rose-600 w-6 h-6" />
+                <div className="p-5 border-b border-slate-200/80 bg-white/80 backdrop-blur-md sticky top-0 z-10 space-y-3">
+                    <div className="flex justify-between items-start gap-2">
+                        <div>
+                            <div className="flex items-center gap-2.5 mb-1">
+                                <div className="p-2 bg-rose-50 rounded-xl border border-rose-200">
+                                    <Shield className="text-rose-600 w-5 h-5" />
+                                </div>
+                                <h2 className="text-lg font-extrabold tracking-tight text-slate-900">Cybersecurity Lab</h2>
                             </div>
-                            <h2 className="text-xl font-extrabold tracking-tight text-slate-900">Cybersecurity Lab</h2>
+                            <p className="text-xs text-slate-500 font-semibold">Select a threat to simulate</p>
                         </div>
-                        <p className="text-xs text-slate-500 font-semibold">Select a threat to simulate</p>
+                        <button
+                            type="button"
+                            onClick={() => setIsSidebarCollapsed(true)}
+                            className="hidden md:inline-flex p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200"
+                            title="Hide sidebar menu"
+                            aria-label="Hide sidebar menu"
+                        >
+                            <PanelLeftClose size={16} />
+                        </button>
+                        {/* Close Sidebar Button (Mobile) */}
+                        <button
+                            type="button"
+                            onClick={() => setIsSidebarOpen(false)}
+                            className="md:hidden p-2 text-slate-600 hover:text-slate-900 bg-slate-100 rounded-lg"
+                        >
+                            <X size={20} />
+                        </button>
                     </div>
-                    {/* Close Sidebar Button (Mobile) */}
-                    <button
-                        onClick={() => setIsSidebarOpen(false)}
-                        className="md:hidden p-2 text-slate-600 hover:text-slate-900 bg-slate-100 rounded-lg"
-                    >
-                        <X size={20} />
-                    </button>
+                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-700 mb-1">
+                            <span>THREAT MASTERY</span>
+                            <span className="text-emerald-600 tabular-nums">{masteredCount}/{ATTACK_MODULES.length}</span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
+                            <div
+                                className="h-full bg-emerald-500 transition-all"
+                                style={{ width: `${Math.round((masteredCount / Math.max(1, ATTACK_MODULES.length)) * 100)}%` }}
+                            />
+                        </div>
+                    </div>
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-4 space-y-2 custom-scrollbar">
-                    {ATTACK_MODULES.map((module) => (
+                    {ATTACK_MODULES.map((module) => {
+                        const modDone = completedIds.includes(`cyber-lab:${module.id}`);
+                        return (
                         <button
                             key={module.id}
                             onClick={() => {
@@ -127,14 +187,18 @@ export const CybersecurityLab: React.FC<CybersecurityLabProps> = ({ onClose }) =
                                 : 'bg-white/80 border-slate-200/70 hover:bg-slate-50'
                                 }`}
                         >
-                            <div className="relative z-10 flex items-center justify-between">
+                            <div className="relative z-10 flex items-center justify-between gap-2">
                                 <span className={`text-sm font-bold ${selectedModuleId === module.id ? 'text-blue-700' : 'text-slate-700 group-hover:text-slate-900'}`}>
                                     {module.title}
                                 </span>
-                                {selectedModuleId === module.id && <ChevronRight size={16} className="text-blue-600" />}
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                    {modDone && <CheckCircle size={14} className="text-emerald-600" />}
+                                    {selectedModuleId === module.id && <ChevronRight size={16} className="text-blue-600" />}
+                                </div>
                             </div>
                         </button>
-                    ))}
+                        );
+                    })}
                 </div>
 
                 <div className="p-4 border-t border-slate-200/80">
@@ -143,6 +207,7 @@ export const CybersecurityLab: React.FC<CybersecurityLabProps> = ({ onClose }) =
                     </button>
                 </div>
             </div>
+            )}
 
             {/* Main Content Area */}
             <div className="flex-1 flex flex-col h-full relative overflow-y-auto">
@@ -170,6 +235,17 @@ export const CybersecurityLab: React.FC<CybersecurityLabProps> = ({ onClose }) =
                             </div>
 
                             <div className="flex flex-wrap items-center gap-2">
+                                {isSidebarCollapsed && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsSidebarCollapsed(false)}
+                                        className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-extrabold shadow-sm"
+                                        aria-label="Open sidebar menu"
+                                    >
+                                        <PanelLeftOpen size={15} />
+                                        <span>Open Menu</span>
+                                    </button>
+                                )}
                                 <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-50 text-blue-700 border border-blue-200 uppercase">MODULE: {currentModule.id}</span>
                                 <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1">
                                     <Terminal size={10} /> INTERACTIVE SIMULATION
@@ -225,19 +301,35 @@ export const CybersecurityLab: React.FC<CybersecurityLabProps> = ({ onClose }) =
                             </div>
 
                             <div className="flex items-center gap-4 w-full justify-between sm:justify-end">
-                                <div className="hidden sm:flex items-center gap-1 flex-1 justify-center px-4">
-                                    {currentModule.animationSteps.map((_, idx) => (
-                                        <div
+                                <div className="hidden sm:flex items-center gap-1.5 flex-1 justify-center px-4">
+                                    {currentModule.animationSteps.map((st, idx) => (
+                                        <button
                                             key={idx}
-                                            className={`h-1.5 rounded-full transition-all duration-300 ${idx === currentStep
+                                            type="button"
+                                            onClick={() => {
+                                                setIsPlaying(false);
+                                                setShowDefense(false);
+                                                setCurrentStep(idx);
+                                            }}
+                                            aria-label={`Jump to step ${idx + 1}: ${st.label}`}
+                                            className={`h-2 rounded-full transition-all duration-300 ${idx === currentStep && !showDefense
                                                 ? 'w-8 bg-blue-600'
-                                                : idx < currentStep
-                                                    ? 'w-2 bg-blue-400'
-                                                    : 'w-2 bg-slate-200'
+                                                : idx < currentStep || showDefense
+                                                    ? 'w-3 bg-blue-400'
+                                                    : 'w-3 bg-slate-200 hover:bg-slate-300'
                                                 }`}
                                         />
                                     ))}
-                                    <div className={`h-1.5 rounded-full transition-all duration-300 ${showDefense ? 'w-8 bg-emerald-500' : 'w-2 bg-slate-200'}`} />
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setIsPlaying(false);
+                                            setCurrentStep(totalSteps - 1);
+                                            setShowDefense(true);
+                                        }}
+                                        aria-label="Jump to Defense Strategy"
+                                        className={`h-2 rounded-full transition-all duration-300 ${showDefense ? 'w-8 bg-emerald-500' : 'w-3 bg-slate-200 hover:bg-emerald-200'}`}
+                                    />
                                 </div>
 
                                 <div className="flex items-center gap-2 ml-auto sm:ml-0">
@@ -277,6 +369,87 @@ export const CybersecurityLab: React.FC<CybersecurityLabProps> = ({ onClose }) =
                                 </div>
                             </motion.div>
                         </AnimatePresence>
+                        {/* Interactive Scenario Challenge (miniSim) & Knowledge Check (quiz) */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {currentModule.miniSim && (
+                                <div className="bg-white/95 border border-slate-200/80 rounded-2xl p-5 shadow-sm space-y-3">
+                                    <div className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 flex items-center gap-1.5">
+                                        <ShieldCheck size={15} /> Live Threat Decision
+                                    </div>
+                                    <p className="text-xs font-semibold text-slate-700 leading-relaxed">
+                                        {currentModule.miniSim.description}
+                                    </p>
+                                    <div className="space-y-2">
+                                        {currentModule.miniSim.options.map((opt) => {
+                                            const picked = selectedSimOption === opt.id;
+                                            return (
+                                                <button
+                                                    key={opt.id}
+                                                    type="button"
+                                                    onClick={() => setSelectedSimOption(opt.id)}
+                                                    className={`w-full text-left p-3 rounded-xl border text-xs font-bold transition-all ${
+                                                        picked
+                                                            ? opt.isCorrect
+                                                                ? 'bg-emerald-50 border-emerald-400 text-emerald-900'
+                                                                : 'bg-rose-50 border-rose-300 text-rose-900'
+                                                            : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                                                    }`}
+                                                >
+                                                    {opt.text}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                    {selectedSimOption && (() => {
+                                        const chosen = currentModule.miniSim.options.find((o) => o.id === selectedSimOption);
+                                        const ok = Boolean(chosen?.isCorrect);
+                                        return (
+                                            <div className={`p-3 rounded-xl border text-xs font-semibold ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800'}`}>
+                                                {ok ? currentModule.miniSim.feedback.correct : currentModule.miniSim.feedback.incorrect}
+                                            </div>
+                                        );
+                                    })()}
+                                </div>
+                            )}
+
+                            {currentModule.quiz && (
+                                <div className="bg-white/95 border border-slate-200/80 rounded-2xl p-5 shadow-sm space-y-3">
+                                    <div className="text-xs font-extrabold uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
+                                        <HelpCircle size={15} /> Quick Security Check
+                                    </div>
+                                    <p className="text-xs font-bold text-slate-900 leading-relaxed">
+                                        {currentModule.quiz.question}
+                                    </p>
+                                    <div className="space-y-2">
+                                        {currentModule.quiz.options.map((opt) => {
+                                            const picked = selectedQuizOption === opt;
+                                            const isRight = opt === currentModule.quiz.correctAnswer;
+                                            return (
+                                                <button
+                                                    key={opt}
+                                                    type="button"
+                                                    onClick={() => setSelectedQuizOption(opt)}
+                                                    className={`w-full text-left p-2.5 rounded-xl border text-xs font-semibold transition-all ${
+                                                        picked
+                                                            ? isRight
+                                                                ? 'bg-emerald-50 border-emerald-400 text-emerald-900'
+                                                                : 'bg-rose-50 border-rose-300 text-rose-900'
+                                                            : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                                                    }`}
+                                                >
+                                                    {opt}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                    {selectedQuizOption && (
+                                        <div className={`p-3 rounded-xl border text-xs font-semibold ${selectedQuizOption === currentModule.quiz.correctAnswer ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800'}`}>
+                                            {currentModule.quiz.explanation}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                     {/* Info Side Panel */}
@@ -318,12 +491,25 @@ export const CybersecurityLab: React.FC<CybersecurityLabProps> = ({ onClose }) =
                             </p>
                         </div>
 
-                        <div className="mt-auto bg-white/90 border border-slate-200/80 p-4 rounded-2xl text-center shadow-sm">
-                            <div className="text-[10px] text-slate-500 uppercase tracking-widest font-extrabold mb-2">Completion Badge</div>
+                        <div className="mt-auto bg-white/90 border border-slate-200/80 p-4 rounded-2xl text-center shadow-sm space-y-3">
+                            <div className="text-[10px] text-slate-500 uppercase tracking-widest font-extrabold">Completion Badge</div>
                             <div className="mx-auto w-14 h-14 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full flex items-center justify-center shadow-md">
                                 <Shield className="text-white" size={28} />
                             </div>
-                            <div className="mt-2 font-extrabold text-slate-900 text-sm">{currentModule.badge}</div>
+                            <div className="font-extrabold text-slate-900 text-sm">{currentModule.badge}</div>
+                            <button
+                                type="button"
+                                onClick={handleCompleteModule}
+                                disabled={isCompleted}
+                                className={`w-full py-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all ${
+                                    isCompleted
+                                        ? 'bg-emerald-100 text-emerald-800 border border-emerald-200 cursor-default'
+                                        : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'
+                                }`}
+                            >
+                                <Award size={15} />
+                                {isCompleted ? 'Completed (+25 XP)' : 'Complete & Earn +25 XP'}
+                            </button>
                         </div>
 
                     </div>
