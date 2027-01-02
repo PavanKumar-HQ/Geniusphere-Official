@@ -41,7 +41,7 @@ export const AnimationPlayer: React.FC<AnimationPlayerProps> = (props) => {
     };
 
     return (
-        <div className="aspect-video w-full bg-black rounded-md flex items-center justify-center p-4 relative overflow-hidden">
+        <div className="aspect-video w-full bg-gradient-to-br from-slate-50 via-white to-sky-50/70 rounded-xl flex items-center justify-center p-4 relative overflow-hidden">
             <CyberBackground />
             {getAnimationComponent()}
         </div>
@@ -49,11 +49,10 @@ export const AnimationPlayer: React.FC<AnimationPlayerProps> = (props) => {
 };
 
 const CyberBackground = () => (
-    <svg width="100%" height="100%" className="absolute top-0 left-0">
+    <svg width="100%" height="100%" className="absolute top-0 left-0 pointer-events-none">
         <defs>
-            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
-                {/* Fix: Use number for strokeWidth */}
-                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(0, 255, 255, 0.1)" strokeWidth={0.5} />
+            <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148, 163, 184, 0.25)" strokeWidth={0.7} />
             </pattern>
         </defs>
         <rect width="100%" height="100%" fill="url(#grid)" />
@@ -63,14 +62,14 @@ const CyberBackground = () => (
 
 const Microcopy: React.FC<{ text?: string }> = ({ text }) => {
     if (!text) return null;
+    const width = Math.min(360, Math.max(150, text.length * 5.6 + 24));
+    const x = (400 - width) / 2;
     return (
-        <g className="opacity-0">
-            {/* Fix: Use numbers for SVG attributes */}
-            <rect x={95} y={175} width={text.length * 5 + 10} height={20} rx={5} fill="rgba(11, 12, 16, 0.8)" stroke="#00FFFF" />
-            <text x={100} y={189} fill="#00FFFF" fontSize={10} className="font-sans">
+        <g>
+            <rect x={x} y={172} width={width} height={22} rx={11} fill="#FFFFFF" fillOpacity={0.95} stroke="#0284C7" strokeWidth={1.2} />
+            <text x={200} y={186} textAnchor="middle" fill="#0F172A" fontSize={9.5} fontWeight={700} className="font-sans">
                 {text}
             </text>
-            <animate attributeName="opacity" from="0" to="1" dur="0.5s" fill="freeze" />
         </g>
     )
 }
@@ -78,10 +77,8 @@ const Microcopy: React.FC<{ text?: string }> = ({ text }) => {
 const FocusHighlight: React.FC<{ point?: { x: number, y: number }, isPaused: boolean }> = ({ point, isPaused }) => {
     if (!point || !isPaused) return null;
     return (
-        // Fix: Use numbers for SVG attributes
-        <circle cx={point.x} cy={point.y} r={20} fill="none" stroke="yellow" strokeWidth={2} strokeDasharray="4 4" className="opacity-75">
-            <animate attributeName="stroke-dashoffset" from="0" to="16" dur="1s" repeatCount="indefinite" />
-            <animateTransform attributeName="transform" type="scale" from="1" to="1.2" additive="sum" begin="0s" dur="1s" repeatCount="indefinite" />
+        <circle cx={point.x} cy={point.y} r={18} fill="none" stroke="#0EA5E9" strokeWidth={1.8} strokeDasharray="4 4" opacity={0.65}>
+            <animate attributeName="stroke-dashoffset" from="0" to="16" dur="1.4s" repeatCount="indefinite" />
         </circle>
     )
 }
@@ -102,49 +99,46 @@ const PhishingAnimation: React.FC<AnimationComponentProps> = ({ module, currentS
     const infectionHappens = isAfter(3) && !showDefense;
     const defenseIsShown = showDefense && isAfter(4);
 
-    const computerColor = infectionHappens ? 'text-red-500' : 'text-cyan-400';
+    const computerColor = infectionHappens ? 'text-rose-600' : 'text-sky-600';
 
     return (
         <svg viewBox="0 0 400 200" className="w-full h-full">
-            <UserIcon x={20} y={80} className="text-cyan-400" />
+            {/* Connection line */}
+            <line x1="62" y1="98" x2="310" y2="98" stroke={defenseIsShown ? '#10B981' : infectionHappens ? '#F43F5E' : '#CBD5E1'} strokeWidth={2.5} strokeDasharray="5 4" />
+
+            <UserIcon x={20} y={76} className="text-sky-600" />
             <g className={infectionHappens && !reducedMotion ? 'glitch' : ''}>
-                <ComputerIcon x={300} y={75} className={`transition-colors duration-500 ${computerColor}`} />
+                <ComputerIcon x={312} y={74} className={`transition-colors duration-500 ${computerColor}`} />
             </g>
 
             {isAfter(0) && (
-                <g className={reducedMotion ? '' : `transition-transform duration-1000 ${isAfter(1) ? 'translate-x-[150px]' : ''}`}>
-                    <EnvelopeIcon x={100} y={90} />
+                <g className={reducedMotion ? '' : `transition-transform duration-1000 ${isAfter(1) ? 'translate-x-[70px]' : ''}`}>
+                    <EnvelopeIcon x={82} y={82} className="text-amber-600" />
                 </g>
             )}
 
             {isAfter(1) && !infectionHappens && (
-                <g className={`transition-opacity duration-500 ${defenseIsShown ? 'opacity-0' : 'opacity-100'}`}>
-                    {/* Fix: Use numbers for SVG attributes */}
-                    <rect x={110} y={40} width={160} height={70} rx={5} fill="#1E293B" />
-                    <text x={120} y={60} fontSize={8} fill="#E2E8F0">From:</text>
-                    <text x={120} y={70} fontSize={8} fill="#FBBF24" className="font-bold">YourBnak@hax0r.net</text>
-                    <text x={120} y={85} fontSize={10} fill="#67E8F9" textDecoration="underline" className="cursor-pointer">
+                <g className={`transition-opacity duration-500 ${defenseIsShown ? 'opacity-25' : 'opacity-100'}`}>
+                    <rect x={115} y={32} width={166} height={64} rx={10} fill="#FFFFFF" stroke="#F59E0B" strokeWidth={1.8} />
+                    <text x={125} y={50} fontSize={8} fontWeight={700} fill="#64748B">From:</text>
+                    <text x={125} y={62} fontSize={8.5} fill="#D97706" fontWeight={800}>YourBnak@hax0r.net</text>
+                    <text x={125} y={79} fontSize={9} fill="#E11D48" fontWeight={700} textDecoration="underline">
                         Click Here To Claim!
                     </text>
                 </g>
             )}
 
-            {infectionHappens && !reducedMotion && [...Array(20)].map((_, i) => (
-                // Fix: Use number for r attribute
-                <circle key={i} r={1.5} fill="#FF0080" >
-                    <animateMotion path={`M 270 100 Q ${280 + Math.random() * 10} ${80 + Math.random() * 20}, 300 95`} dur={`${1 + Math.random()}s`} begin={`${i * 0.05}s`} fill="freeze" />
+            {infectionHappens && !reducedMotion && [...Array(12)].map((_, i) => (
+                <circle key={i} r={2.2} fill="#E11D48" >
+                    <animateMotion path={`M 235 98 Q ${265 + (i % 3) * 8} ${82 + (i % 4) * 6}, 315 96`} dur={`${0.9 + (i % 3) * 0.25}s`} begin={`${i * 0.06}s`} fill="freeze" />
                 </circle>
             ))}
 
             {defenseIsShown && (
-                <>
-                    <g transform="translate(220, 70)" className="opacity-0">
-                        <ShieldIcon className="text-green-500 scale-150" />
-                        {/* Fix: Use numbers for SVG attributes */}
-                        {!reducedMotion && <circle cx={30} cy={45} r={10} fill="none" stroke="#32D74B" strokeWidth={3} className="shockwave" />}
-                        <animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="0.2s" fill="freeze" />
-                    </g>
-                </>
+                <g transform="translate(225, 68)">
+                    <ShieldIcon className="text-emerald-600 scale-125" />
+                    {!reducedMotion && <circle cx={24} cy={30} r={14} fill="none" stroke="#10B981" strokeWidth={2.5} opacity={0.5} />}
+                </g>
             )}
 
             <Microcopy text={!defenseIsShown ? microcopy : module.animationSteps[4].microcopy} />

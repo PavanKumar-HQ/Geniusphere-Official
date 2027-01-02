@@ -265,14 +265,11 @@ export const CybersecurityLab: React.FC<CybersecurityLabProps> = ({ onClose }) =
 
                     {/* Player Container */}
                     <div className="flex-1 flex flex-col gap-4">
-                        <div className="relative w-full aspect-video bg-black rounded-2xl border border-white/10 shadow-2xl overflow-hidden group">
-                            {/* Scanlines Effect */}
-                            <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] z-10 pointer-events-none bg-[length:100%_4px,3px_100%] opacity-20" />
-
-                            <div className="absolute top-4 left-4 z-20 flex gap-2">
-                                <div className="flex items-center gap-2 px-3 py-1 bg-black/60 backdrop-blur-md rounded-full border border-white/10 text-xs font-mono">
-                                    <div className={`w-2 h-2 rounded-full ${showDefense ? 'bg-green-500 shadow-[0_0_10px_#22c55e]' : 'bg-red-500 shadow-[0_0_10px_#ef4444] animate-pulse'}`}></div>
-                                    <span className={showDefense ? 'text-green-400' : 'text-red-400'}>
+                        <div className="relative w-full aspect-video bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden group">
+                            <div className="absolute top-3 left-3 z-20 flex gap-2">
+                                <div className="flex items-center gap-2 px-3 py-1 bg-white/95 backdrop-blur-md rounded-full border border-slate-200 text-xs font-mono shadow-sm">
+                                    <div className={`w-2 h-2 rounded-full ${showDefense ? 'bg-emerald-500' : 'bg-rose-500 animate-pulse'}`}></div>
+                                    <span className={showDefense ? 'text-emerald-700 font-bold' : 'text-rose-700 font-bold'}>
                                         {showDefense ? 'DEFENSE_ACTIVE' : 'ATTACK_IN_PROGRESS'}
                                     </span>
                                 </div>
