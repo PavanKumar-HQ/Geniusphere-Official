@@ -202,8 +202,8 @@ export const TopicSvgVisual: React.FC<TopicSvgVisualProps> = ({
             animate={{ scale: stepIndex === 1 || stepIndex === 2 ? [1, 1.06, 1] : 1 }}
             transition={{ duration: pulseDur, repeat: Infinity }}
           />
-          <text x="340" y="86" textAnchor="middle" fontSize="10" fontWeight="900" fill={stepIndex >= 2 ? '#fff' : pal.primary}>{short(s1, 10)}</text>
-          <text x="340" y="103" textAnchor="middle" fontSize="9" fontWeight="700" fill={stepIndex >= 2 ? '#ecfdf5' : '#64748b'}>{short(s2, 10)}</text>
+          <text x="340" y="86" textAnchor="middle" fontSize="10" fontWeight="900" fill={stepIndex >= 2 ? '#fff' : pal.primary}>{short(s1, 14)}</text>
+          <text x="340" y="103" textAnchor="middle" fontSize="9" fontWeight="700" fill={stepIndex >= 2 ? '#ecfdf5' : '#64748b'}>{short(s2, 14)}</text>
 
           <motion.rect x="496" y="54" width="128" height="68" rx="16" fill={stepIndex >= 3 ? `url(#grad-acc-${uid})` : '#fff'} stroke={pal.accent} strokeWidth="2.5" animate={{ scale: stepIndex === 3 ? [1, 1.04, 1] : 1 }} transition={{ duration: 1.5, repeat: Infinity }} />
           <text x="560" y="92" textAnchor="middle" fontSize="10" fontWeight="800" fill={stepIndex >= 3 ? '#fff' : '#0f172a'}>{s3}</text>

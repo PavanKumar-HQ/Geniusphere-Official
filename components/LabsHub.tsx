@@ -173,9 +173,9 @@ export const LabsHub: React.FC<LabsHubProps> = ({ onLaunchLab, onOpenPython, onB
 
   const [lastLabId, setLastLabId] = useState<string>(() => {
     try {
-      return localStorage.getItem('gs_last_lab_id') || 'sim_ai_neural';
+      return localStorage.getItem('gs_last_lab_id') || 'teach-the-machine';
     } catch {
-      return 'sim_ai_neural';
+      return 'teach-the-machine';
     }
   });
 
