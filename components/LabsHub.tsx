@@ -53,14 +53,6 @@ const LABS_LIST: LabEntry[] = [
     icon: Shield,
   },
   {
-    id: 'sim_ai_neural',
-    title: 'AI & Neural Networks Lab',
-    category: 'Technology',
-    level: 'Beginner',
-    description: 'Explore how neural networks learn patterns and make predictions.',
-    icon: Cpu,
-  },
-  {
     id: 'sim_iot_smart',
     title: 'IoT Cybersecurity Lab',
     category: 'Technology',
@@ -173,7 +165,8 @@ export const LabsHub: React.FC<LabsHubProps> = ({ onLaunchLab, onOpenPython, onB
 
   const [lastLabId, setLastLabId] = useState<string>(() => {
     try {
-      return localStorage.getItem('gs_last_lab_id') || 'teach-the-machine';
+      const saved = localStorage.getItem('gs_last_lab_id');
+      return saved && saved !== 'sim_ai_neural' ? saved : 'teach-the-machine';
     } catch {
       return 'teach-the-machine';
     }

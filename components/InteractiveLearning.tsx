@@ -20,6 +20,11 @@ const SPECIAL_LABS: Record<string, { bg: string; hideExit?: boolean; Component: 
         hideExit: true,
         Component: lazy(() => import('./lab/TeachMachineLab')),
     },
+    'sim_ai_neural': {
+        bg: 'bg-[#FAF7F2]',
+        hideExit: true,
+        Component: lazy(() => import('./lab/TeachMachineLab')),
+    },
 };
 
 const LabWrapper: React.FC<{
